@@ -15,6 +15,7 @@ import { Tholos, SITE } from './tholos.js';
 import { CelestialHerald } from './herald.js';
 import { SpatialConsole } from './console3d.js';
 import { SoundEngine } from './audio.js';
+import { ArchimedesHologram } from './hologram.js';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -130,7 +131,7 @@ controls.maxDistance = 7.8;
 controls.minDistance = 0.18;
 
 const THOLOS_POS = new THREE.Vector3(0, 0, -1.0);
-let tholos, mech, herald, panel, helpBoard;
+let tholos, mech, herald, panel, helpBoard, hologram;
 
 function currentScale() {
 	if (sim.customScale !== null) return sim.customScale;
@@ -207,6 +208,11 @@ function setExplodeValue(val01) {
 }
 
 const actions = {
+	masterclass: () => {
+		sound.resume();
+		hologram?.toggle();
+		syncDomButtons();
+	},
 	play: () => { sim.playing = !sim.playing; syncDomButtons(); },
 	slower: () => { sim.speedIdx = Math.max(0, sim.speedIdx - 1); panel.dirty = true; },
 	faster: () => { sim.speedIdx = Math.min(SPEEDS.length - 1, sim.speedIdx + 1); panel.dirty = true; },
@@ -285,6 +291,17 @@ const actions = {
 
 function syncDomButtons() {
 	if (!mech) return;
+	const tourOn = !!hologram?.active;
+	const bmt = $('btnMasterTop');
+	if (bmt) {
+		bmt.setAttribute('aria-pressed', String(tourOn));
+		bmt.textContent = tourOn ? '🗣 Arquímedes: En vivo' : '🗣 Holograma de Arquímedes';
+	}
+	const bmd = $('btnMasterDock');
+	if (bmd) {
+		bmd.setAttribute('aria-pressed', String(tourOn));
+		bmd.textContent = tourOn ? '🗣 Guía: Activa' : '🗣 Guía: Arquímedes';
+	}
 	const bp = $('btnPlay');
 	if (bp) bp.textContent = sim.playing ? '❚❚ Pausa' : '▶ Marcha';
 	const bc = $('btnCase');
@@ -316,6 +333,7 @@ function syncDomButtons() {
 
 function simView() {
 	return {
+		tourActive: !!hologram?.active,
 		playing: sim.playing,
 		dir: sim.dir,
 		caseLabel: mech.caseLabel(),
@@ -477,6 +495,15 @@ function haptic(st, strength = 0.5, ms = 35) {
 
 function onXRSelect(st, isDrag) {
 	const rc = rayFromCtrl(st);
+	if (hologram?.active && hologram.cartoucheMesh) {
+		const hitCart = rc.intersectObject(hologram.cartoucheMesh, false)[0];
+		if (hitCart) {
+			if (!isDrag && hologram.interactCartouche(hologram.hitTestCartouche(hitCart.uv))) {
+				haptic(st, 0.42, 30);
+			}
+			return;
+		}
+	}
 	const hitPanel = rc.intersectObject(panel.mesh, false)[0];
 	if (hitPanel) {
 		const res = panel.hitTest(hitPanel.uv);
@@ -659,10 +686,26 @@ function updateHandTracking(st) {
 	});
 	st.jointMesh.instanceMatrix.needsUpdate = true;
 
-	// Toque directo con el dedo índice sobre la Consola Espacial 3D
+	// Toque directo con el dedo índice sobre la Consola Espacial 3D o la Cartela del Holograma
 	const tip = j['index-finger-tip'];
 	if (tip) {
-		const local = panel.mesh.worldToLocal(tip.getWorldPosition(new THREE.Vector3()));
+		const tipWorld = tip.getWorldPosition(new THREE.Vector3());
+		if (hologram?.active && hologram.cartoucheMesh) {
+			const cLocal = hologram.cartoucheMesh.worldToLocal(tipWorld.clone());
+			const chw = hologram.cartPhysW / 2, chh = hologram.cartPhysH / 2;
+			const cIn = Math.abs(cLocal.x) < chw && Math.abs(cLocal.y) < chh;
+			if (cIn && cLocal.z < 0.014 && cLocal.z > -0.03) {
+				if (!st.pokingCart) {
+					const cHit = hologram.hitTestCartouche({ x: cLocal.x / (2 * chw) + 0.5, y: cLocal.y / (2 * chh) + 0.5 });
+					hologram.interactCartouche(cHit);
+					st.pokingCart = true;
+				}
+				return;
+			} else if (!cIn || cLocal.z > 0.03) {
+				st.pokingCart = false;
+			}
+		}
+		const local = panel.mesh.worldToLocal(tipWorld);
 		const hw = panel.physW / 2, hh = panel.physH / 2;
 		const inside = Math.abs(local.x) < hw && Math.abs(local.y) < hh;
 		if (inside && local.z < 0.014 && local.z > -0.03) {
@@ -679,6 +722,7 @@ let hoverTick = 0;
 function updateXRInputs(dt) {
 	const twoHandActive = updateTwoHandScale();
 	let consoleHover = null;
+	let cartHover = null;
 
 	for (const st of inputs) {
 		if (!st.source) {
@@ -690,20 +734,26 @@ function updateXRInputs(dt) {
 		updateXRGrab(st, twoHandActive && st.i === 1);
 
 		const rc = rayFromCtrl(st);
-		const hitPanel = rc.intersectObject(panel.mesh, false)[0];
+		const hitCart = hologram?.active && hologram.cartoucheMesh ? rc.intersectObject(hologram.cartoucheMesh, false)[0] : null;
+		const hitPanel = !hitCart ? rc.intersectObject(panel.mesh, false)[0] : null;
 		let len = 2.6;
-		if (hitPanel) {
+		if (hitCart) {
+			len = hitCart.distance;
+			cartHover = hologram.hitTestCartouche(hitCart.uv);
+			st.dot.position.copy(hitCart.point);
+		} else if (hitPanel) {
 			len = hitPanel.distance;
 			const h = panel.hitTest(hitPanel.uv);
 			consoleHover = h;
 			st.dot.position.copy(hitPanel.point);
 			if (st.selecting && h?.type === 'slider') panel.interact(h, true);
 		}
-		st.ray.visible = !st.grab && (!st.isHand || !!hitPanel);
+		const uiHit = hitCart || hitPanel;
+		st.ray.visible = !st.grab && (!st.isHand || !!uiHit);
 		st.ray.scale.z = len;
-		st.dot.visible = !!hitPanel;
+		st.dot.visible = !!uiHit;
 
-		if (!st.isHand && !hitPanel && st.handedness === 'right' && ++hoverTick % 4 === 0) {
+		if (!st.isHand && !uiHit && st.handedness === 'right' && ++hoverTick % 4 === 0) {
 			const g = rc.intersectObjects(mech.gearMeshes, false)[0];
 			mech.highlight(g ? g.object : null);
 			if (g) inspectGear(g.object.userData);
@@ -734,6 +784,7 @@ function updateXRInputs(dt) {
 		st.prevButtons = pressed;
 	}
 	panel.setHover(consoleHover);
+	hologram?.setCartoucheHover(cartHover);
 }
 
 function summonConsole() {
@@ -775,6 +826,20 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 	if (xrSession) return;
 	sound.resume();
 	const rc = mouseRay(e);
+
+	// 0. Cartela 3D del Holograma de Arquímedes
+	if (hologram?.active && hologram.cartoucheMesh) {
+		const hitCart = rc.intersectObject(hologram.cartoucheMesh, false)[0];
+		if (hitCart) {
+			const ch = hologram.hitTestCartouche(hitCart.uv);
+			if (ch) {
+				controls.enabled = false;
+				hologram.interactCartouche(ch);
+				pointerGesture = { mode: 'cartouche' };
+				return;
+			}
+		}
+	}
 
 	// 1. Consola 3D (botones o slider 3D)
 	const hitPanel = rc.intersectObject(panel.mesh, false)[0];
@@ -867,6 +932,17 @@ window.addEventListener('pointermove', (e) => {
 
 	// Hover normal en escritorio
 	const rc = mouseRay(e);
+	if (hologram?.active && hologram.cartoucheMesh) {
+		const hitCart = rc.intersectObject(hologram.cartoucheMesh, false)[0];
+		if (hitCart) {
+			const ch = hologram.hitTestCartouche(hitCart.uv);
+			hologram.setCartoucheHover(ch);
+			panel.setHover(null);
+			renderer.domElement.style.cursor = ch ? 'pointer' : '';
+			return;
+		}
+		hologram.setCartoucheHover(null);
+	}
 	const hitPanel = rc.intersectObject(panel.mesh, false)[0];
 	if (hitPanel) {
 		const h = panel.hitTest(hitPanel.uv);
@@ -914,6 +990,7 @@ window.addEventListener('keydown', (e) => {
 	if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 	const map = {
 		' ': 'play',
+		m: 'masterclass',
 		ArrowRight: 'faster',
 		ArrowLeft: 'slower',
 		r: 'reverse',
@@ -930,6 +1007,15 @@ window.addEventListener('keydown', (e) => {
 	if (act) {
 		e.preventDefault();
 		actions[act]();
+	} else if (hologram?.active && e.key === ']') {
+		e.preventDefault();
+		hologram.nextStep();
+	} else if (hologram?.active && e.key === '[') {
+		e.preventDefault();
+		hologram.prevStep();
+	} else if (hologram?.active && e.key === 'Escape') {
+		e.preventDefault();
+		hologram.stop();
 	}
 });
 
@@ -982,6 +1068,7 @@ function onXRSessionEnd() {
 	mech.root.rotation.set(0, 0, 0);
 	applyScale();
 	placeConsoleDefault();
+	hologram?.placeInTholos(THOLOS_POS);
 	for (const st of inputs) endXRGrab(st);
 }
 
@@ -1000,10 +1087,12 @@ function placeForXRSession() {
 		tholos.arCradle.position.set(mech.root.position.x - head.x, mech.root.position.y - 0.19, mech.root.position.z - head.z);
 		summonConsole();
 		panel.group.position.addScaledVector(new THREE.Vector3(dir.z, 0, -dir.x), 0.28);
+		hologram?.placeInAR(head, dir, mech.root.position);
 	} else {
 		tholos.root.position.copy(THOLOS_POS);
 		mechTargetPosition(mech.root.position);
 		placeConsoleDefault();
+		hologram?.placeInTholos(THOLOS_POS);
 	}
 	return true;
 }
@@ -1087,6 +1176,7 @@ function frame(now) {
 		}
 	}
 	herald.update(dt, camera);
+	hologram?.update(dt, now, camera);
 	panel.update(simView(), s, now);
 	updateDomHud(s, now);
 
@@ -1118,6 +1208,31 @@ function applyUrlParams() {
 	if (q.has('despiece')) setExplodeValue(+q.get('despiece') || 0.85);
 	if (q.get('rayosx') === '1') mech.xray = true;
 	if (q.get('avisos') === '0') { sim.notifications = false; herald.setEnabled(false); }
+	if (q.get('guia') === '1' || q.get('modo') === 'arquimedes') {
+		setTimeout(() => hologram?.start(0), 220);
+	}
+	syncDomButtons();
+}
+
+function syncTourDom(st) {
+	const tp = $('tourPanel');
+	if (tp) tp.hidden = !st.active;
+	if (st.active) {
+		const tk = $('tourKicker');
+		if (tk) tk.textContent = `CAPÍTULO ${st.roman} DE VIII · ${st.gr}`;
+		const tt = $('tourTitle');
+		if (tt) tt.textContent = st.title;
+		const ts = $('tourSubtitle');
+		if (ts) ts.textContent = `«${st.subtitle}»`;
+		const tf = $('tourProgressFill');
+		if (tf) tf.style.width = `${Math.round(st.progress * 100)}%`;
+		const bp = $('btnTourPause');
+		if (bp) bp.textContent = st.paused ? '▶ Seguir' : '❚❚ Pausa';
+		document.querySelectorAll('[data-tour-step]').forEach((btn) => {
+			if (Number(btn.dataset.tourStep) === st.stepIdx) btn.setAttribute('aria-current', 'step');
+			else btn.removeAttribute('aria-current');
+		});
+	}
 	syncDomButtons();
 }
 
@@ -1164,6 +1279,36 @@ async function init() {
 	});
 	herald.setEnabled(sim.notifications);
 
+	step('invocando el proyector holográfico de Arquímedes');
+	await nextFrame();
+	hologram = new ArchimedesHologram(scene, {
+		getMech: () => mech,
+		getTholos: () => tholos,
+		getSim: () => sim,
+		sound,
+		setTrain: (tid) => actions.setTrain(tid),
+		setExplode: (v) => setExplodeValue(v),
+		setXray: (on) => { mech.xray = !!on; syncDomButtons(); },
+		setFinish: (mode) => { mech.setFinish(mode); syncDomButtons(); },
+		setCaseState: (targetState) => {
+			if (mech.caseState === targetState) return;
+			const prev = mech.caseState;
+			mech.caseState = targetState;
+			if (targetState === 'closed') {
+				mech.coreFree = false;
+				setExplodeValue(0);
+			}
+			sound.playCaseSound(prev === 'closed' || targetState === 'closed' ? 'door' : 'slide');
+			syncDomButtons();
+		},
+		setSpeedIdx: (idx) => { sim.speedIdx = THREE.MathUtils.clamp(idx, 0, SPEEDS.length - 1); panel.dirty = true; },
+		setPlaying: (on) => { sim.playing = !!on; syncDomButtons(); },
+		setSightlines: (on) => { sim.sightlines = !!on; tholos.sightlinesVisible = !!on; syncDomButtons(); },
+		warpEclipse: (kind) => warpToEclipse(kind),
+		onStateChange: syncTourDom
+	});
+	hologram.placeInTholos(THOLOS_POS);
+
 	applyScale();
 	placeConsoleDefault();
 	controls.target.copy(mechTargetPosition()).add(new THREE.Vector3(0, 0.04, 0));
@@ -1191,6 +1336,25 @@ async function init() {
 		b.addEventListener('click', () => {
 			sound.resume();
 			actions[b.dataset.action]?.();
+		});
+	});
+	document.querySelectorAll('[data-tour-step]').forEach((b) => {
+		b.addEventListener('click', () => {
+			sound.resume();
+			const idx = Number(b.dataset.tourStep);
+			if (!hologram.active) hologram.start(idx);
+			else hologram.goToStep(idx, false);
+		});
+	});
+	document.querySelectorAll('[data-tour-cmd]').forEach((b) => {
+		b.addEventListener('click', () => {
+			sound.resume();
+			const cmd = b.dataset.tourCmd;
+			if (cmd === 'prev') hologram.prevStep();
+			else if (cmd === 'pause') hologram.togglePause();
+			else if (cmd === 'next') hologram.nextStep();
+			else if (cmd === 'replay') hologram.replayStep();
+			else if (cmd === 'close') hologram.stop();
 		});
 	});
 
@@ -1247,5 +1411,6 @@ window.__arquimedes = {
 	get mech() { return mech; },
 	get tholos() { return tholos; },
 	get herald() { return herald; },
+	get hologram() { return hologram; },
 	J2000
 };

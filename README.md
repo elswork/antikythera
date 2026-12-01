@@ -24,16 +24,17 @@ La aplicación permite explorar las órbitas solares y lunares, ver cómo intera
 
 ---
 
-## 🥽 Bóveda Celeste: VR / AR para Meta Quest (`/xr/`)
+## 🏛️ Tholos de Arquímedes: VR / AR y Holograma Guiado (`/arquimedes/`)
 
-Experiencia WebXR inmersiva (también funciona en escritorio con ratón):
+Experiencia WebXR inmersiva de nueva generación (compatible con Meta Quest VR, Portal AR *Passthrough*, *Hand Tracking* y escritorio 3D):
 
-* **Mecanismo fiel a la reconstrucción de Freeth et al. (2006, 2008, 2021):** 34 engranajes con su número de dientes real (b1 = 223, d2 = 127, e3 = 223, pin-y-ranura k1/k2…), dientes triangulares y ejes situados para que cada par engrane. Las relaciones son exactas (254/19 meses siderales por año, 5/19 vueltas metónicas, 1/76 calípica, ¼ olímpica, 4 vueltas por Saros, Exeligmos de 54 años). La disposición en planta es aproximada.
-* **Caja de madera con puertas:** ábrela, agarra el mecanismo y tira de él para sacarlo; despiece por capas y modo rayos X; gira la manivela con la mano.
-* **Sala abovedada (tholos) con planetario:** el cielo de Rodas (36°N) con 3.200 estrellas reales, constelaciones, Vía Láctea y precesión de la época. Sol, Luna (con fase y anomalía del pin-y-ranura), planetas y nodos se calculan **con los engranajes del mecanismo**, no con efemérides modernas. El mecanismo se calibra en una fecha y a partir de ahí deriva como el original. El botón «Recalibrar» lo vuelve a poner en hora.
-* **Eventos destacados con notificaciones luminosas:** eclipses (glifos Σ/Η del Saros calculados por el propio modelo), solsticios y equinoccios, parapegma (Pléyades, Sirio, Arturo…), juegos panhelénicos del dial de la Olimpiada, retrogradaciones, conjunciones y ciclos completos.
-* **VR:** sala completa. **AR (passthrough):** el mecanismo y un cielo holográfico en tu habitación.
-* **Música ambiente generativa** (Web Audio, sin ficheros): pads en La dórico, campanillas de bronce, eco y viento. Se activa o desactiva con «♪ Música».
+* **Modo Maestro — Holograma 3D de Arquímedes (`🗣 Holograma de Arquímedes` / tecla `M`):** Un holograma volumétrico tridimensional de Arquímedes con geometría sagrada de Siracusa (*Esfera inscrita en el Cilindro* y espiral $r = a\theta$), articulación vocal en tiempo real, audio espacial `HRTF` y **su propia voz soberana en castellano peninsular** explica el mecanismo paso a paso en **8 capítulos interactivos**, abriendo puertas, extrayendo el chasis, señalando con su estilete luminoso cada rueda y dial, girando el instrumento hacia su faz trasera y provocando un **eclipse solar total en vivo** bajo la cúpula del Tholos.
+* **Reconstrucción íntegra del Cosmos Frontal (Freeth et al., UCL 2021):** 35 engranajes clásicos más los **5 trenes epicíclicos planetarios reales** (Mercurio, Venus, Marte, Júpiter y Saturno) con pasadores dorados y agujas ranuradas que reproducen mecánicamente los bucles retrógrados, junto al diferencial lunar *pin-and-slot* (`k1/k2` sobre `e3` de 223 dientes y `d2` de 127 dientes).
+* **Caja relicario de cedro y bronce con raíles de latón:** ábrela, desliza el mecanismo, explora el despiece continuo (`0%–100%`), activa la tomografía en **Rayos X** o alterna entre **Oro Forjado (c. 150 a.C.)** y **Pátina del Naufragio**, y da cuerda a los siglos girando la manivela con tus propias manos.
+* **Peristilo del Egeo y eclipses físicos:** mar Egeo al pie de Anticitera, braseros encendidos, cielo Hipparcos de 3.200 estrellas, hilos de luz entre las agujas y los astros, corona solar perlada en eclipses de Sol y luna de sangre en eclipses lunares.
+* **Paisaje sonoro helenístico (Web Audio API):** lira dórica generativa con atenuación automática durante la voz de Arquímedes, escape mecánico diente a diente y campanas de bronce.
+
+*(Nota: la escena clásica previa permanece accesible únicamente mediante URL directa en `/xr/`).*
 
 Controles en Quest: gatillo para pulsar y señalar engranajes; grip o pellizco para agarrar el mecanismo, la caja o la manivela. Stick derecho: ↔ mueve el tiempo, ↕ despiece. Stick izquierdo: gira el mecanismo. Botones: A marcha/pausa, B trae el panel, X caja, Y rayos X. Con las manos, toca el panel con el índice.
 

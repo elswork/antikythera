@@ -27,12 +27,16 @@ export class SoundEngine {
 		this.sfxEnabled = true;
 		this.playing = false;
 		this.musicVolume = 0.28;
+		this.ducked = false;
 		this.chordIdx = 0;
 		this.nextChordAt = 0;
 		this.nextLyreAt = 0;
 		this.timer = null;
 		this.tickAccum = 0;
 		this.lastTickPerf = 0;
+		this.voiceAnalyser = null;
+		this.voicePanner = null;
+		this.voiceData = null;
 	}
 
 	ensure() {
@@ -55,6 +59,38 @@ export class SoundEngine {
 		this.sfxGain = ctx.createGain();
 		this.sfxGain.gain.value = 0.85;
 		this.sfxGain.connect(this.master);
+
+		// Bus espacial dedicado para la Voz Soberana del Holograma de Arquímedes (HRTF + reflexión corta de mármol)
+		this.voiceBus = ctx.createGain();
+		this.voiceBus.gain.value = 1.15;
+		this.voiceBus.connect(this.master);
+
+		this.voiceAnalyser = ctx.createAnalyser();
+		this.voiceAnalyser.fftSize = 256;
+		this.voiceAnalyser.smoothingTimeConstant = 0.68;
+		this.voiceData = new Uint8Array(this.voiceAnalyser.frequencyBinCount);
+
+		if (ctx.createPanner) {
+			const panner = ctx.createPanner();
+			panner.panningModel = 'HRTF';
+			panner.distanceModel = 'inverse';
+			panner.refDistance = 1.25;
+			panner.maxDistance = 14.0;
+			panner.rolloffFactor = 0.55;
+			panner.coneInnerAngle = 360;
+			this.voicePanner = panner;
+			this.voiceAnalyser.connect(panner);
+			panner.connect(this.voiceBus);
+
+			const voiceRoom = ctx.createConvolver();
+			voiceRoom.buffer = this.createImpulse(1.25, 3.6);
+			const voiceWet = ctx.createGain();
+			voiceWet.gain.value = 0.16;
+			panner.connect(voiceRoom);
+			voiceRoom.connect(voiceWet).connect(this.voiceBus);
+		} else {
+			this.voiceAnalyser.connect(this.voiceBus);
+		}
 
 		// Reverberación de bóveda de mármol (~4.8 s)
 		this.reverb = ctx.createConvolver();
@@ -251,9 +287,114 @@ export class SoundEngine {
 			this.schedulerTick();
 		}
 		this.playing = true;
+		const targetVol = this.ducked ? this.musicVolume * 0.3 : this.musicVolume;
 		this.musicGain.gain.cancelScheduledValues(ctx.currentTime);
 		this.musicGain.gain.setValueAtTime(this.musicGain.gain.value, ctx.currentTime);
-		this.musicGain.gain.linearRampToValueAtTime(this.musicVolume, ctx.currentTime + 3.2);
+		this.musicGain.gain.linearRampToValueAtTime(targetVol, ctx.currentTime + 3.2);
+	}
+
+	/** Atenúa suavemente la lira dórica mientras Arquímedes habla para máxima inteligibilidad vocal. */
+	setSpeechDucking(active) {
+		this.ducked = !!active;
+		if (!this.ctx || !this.playing || !this.musicEnabled) return;
+		const now = this.ctx.currentTime;
+		const target = this.ducked ? this.musicVolume * 0.28 : this.musicVolume;
+		this.musicGain.gain.cancelScheduledValues(now);
+		this.musicGain.gain.setValueAtTime(this.musicGain.gain.value, now);
+		this.musicGain.gain.linearRampToValueAtTime(target, now + (this.ducked ? 0.38 : 1.1));
+	}
+
+	/** Conecta un elemento HTMLAudioElement al bus espacial HRTF + analizador espectral del holograma. */
+	connectVoiceElement(audioEl) {
+		const ctx = this.ensure();
+		if (!ctx || !audioEl || audioEl.__archConnected) return;
+		try {
+			const src = ctx.createMediaElementSource(audioEl);
+			src.connect(this.voiceAnalyser);
+			audioEl.__archConnected = true;
+		} catch {
+			// Si el navegador ya vinculó el elemento o restringe MediaElementSource, suena directo
+		}
+	}
+
+	/** Actualiza posición 3D del emisor vocal y orientación del oyente (WebXR / cámara). */
+	updateSpatialVoice(worldPos, camera) {
+		if (!this.ctx || this.ctx.state !== 'running') return;
+		const t = this.ctx.currentTime;
+		if (this.voicePanner && worldPos) {
+			if (this.voicePanner.positionX) {
+				this.voicePanner.positionX.setTargetAtTime(worldPos.x, t, 0.04);
+				this.voicePanner.positionY.setTargetAtTime(worldPos.y, t, 0.04);
+				this.voicePanner.positionZ.setTargetAtTime(worldPos.z, t, 0.04);
+			} else {
+				this.voicePanner.setPosition(worldPos.x, worldPos.y, worldPos.z);
+			}
+		}
+		if (camera && this.ctx.listener) {
+			const L = this.ctx.listener;
+			const e = camera.matrixWorld.elements;
+			const px = e[12], py = e[13], pz = e[14];
+			const fx = -e[8], fy = -e[9], fz = -e[10];
+			const ux = e[4], uy = e[5], uz = e[6];
+			if (L.positionX) {
+				L.positionX.setTargetAtTime(px, t, 0.03);
+				L.positionY.setTargetAtTime(py, t, 0.03);
+				L.positionZ.setTargetAtTime(pz, t, 0.03);
+				L.forwardX.setTargetAtTime(fx, t, 0.03);
+				L.forwardY.setTargetAtTime(fy, t, 0.03);
+				L.forwardZ.setTargetAtTime(fz, t, 0.03);
+				L.upX.setTargetAtTime(ux, t, 0.03);
+				L.upY.setTargetAtTime(uy, t, 0.03);
+				L.upZ.setTargetAtTime(uz, t, 0.03);
+			} else if (L.setPosition) {
+				L.setPosition(px, py, pz);
+				L.setOrientation(fx, fy, fz, ux, uy, uz);
+			}
+		}
+	}
+
+	/** Energía vocal normalizada (0..1) en las bandas formantes de barítono (100 Hz – 2.8 kHz). */
+	sampleVoiceEnergy() {
+		if (!this.voiceAnalyser || !this.voiceData || !this.ctx || this.ctx.state !== 'running') return 0;
+		this.voiceAnalyser.getByteFrequencyData(this.voiceData);
+		let sum = 0, count = 0;
+		for (let i = 1; i <= 24 && i < this.voiceData.length; i++) {
+			sum += this.voiceData[i];
+			count++;
+		}
+		if (!count) return 0;
+		const avg = sum / (count * 255);
+		return Math.min(1, Math.max(0, (avg - 0.03) * 2.5));
+	}
+
+	/** Acorde etéreo de materialización, transición o cierre del holograma de Arquímedes. */
+	playHoloSound(kind = 'materialize') {
+		if (!this.sfxEnabled) return;
+		const ctx = this.ensure();
+		if (!ctx) return;
+		if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+		const t0 = ctx.currentTime;
+		const freqs = kind === 'materialize'
+			? [220, 329.63, 440, 659.25, 880]
+			: kind === 'dematerialize'
+			? [659.25, 440, 329.63, 220]
+			: [440, 659.25, 880];
+		const dur = kind === 'step' ? 0.42 : 0.95;
+		freqs.forEach((f, idx) => {
+			const o = ctx.createOscillator(), g = ctx.createGain();
+			o.type = idx % 2 === 0 ? 'sine' : 'triangle';
+			const delay = idx * (kind === 'step' ? 0.035 : 0.065);
+			o.frequency.setValueAtTime(f * 0.98, t0 + delay);
+			o.frequency.exponentialRampToValueAtTime(f, t0 + delay + dur * 0.6);
+			g.gain.setValueAtTime(0.0001, t0 + delay);
+			g.gain.linearRampToValueAtTime(0.045 / (1 + idx * 0.35), t0 + delay + 0.04);
+			g.gain.exponentialRampToValueAtTime(0.0001, t0 + delay + dur);
+			o.connect(g);
+			g.connect(this.sfxGain);
+			g.connect(this.sfxReverbSend);
+			o.start(t0 + delay);
+			o.stop(t0 + delay + dur + 0.05);
+		});
 	}
 
 	stopMusic() {

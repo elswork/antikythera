@@ -84,8 +84,14 @@ export class SpatialConsole {
 			{ id: 'reverse', label: sim.dir > 0 ? '⟲ Invertir' : '⟳ Directo' }
 		]);
 
-		// Fila de mecánica física y acabado
+		// Fila de modo maestro (Holograma de Arquímedes), mecánica física y acabado
 		row(988, 86, [
+			{
+				id: 'masterclass',
+				label: sim.tourActive ? '🗣 Guía: Activa' : '🗣 Arquímedes',
+				active: sim.tourActive,
+				accent: '#68e8ff'
+			},
 			{ id: 'case', label: sim.caseLabel },
 			{ id: 'xray', label: sim.xray ? '🔬 Rayos X: Sí' : '🔬 Rayos X: No', active: sim.xray },
 			{ id: 'finish', label: sim.finish === 'forged' ? '✨ Oro Forjado' : '🏺 Naufragio' }

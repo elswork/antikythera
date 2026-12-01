@@ -168,6 +168,17 @@
 		}
 		.btn-xr:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
 		.btn-xr.alt { background: rgba(244, 216, 138, 0.14); color: var(--gold); }
+		.btn-xr.master {
+			background: linear-gradient(135deg, rgba(64, 218, 255, 0.24), rgba(244, 216, 138, 0.22));
+			border-color: rgba(104, 232, 255, 0.72);
+			color: #e8fcff;
+			box-shadow: 0 0 18px rgba(72, 224, 255, 0.22);
+		}
+		.btn-xr.master[aria-pressed="true"] {
+			background: linear-gradient(135deg, rgba(64, 218, 255, 0.44), rgba(244, 216, 138, 0.34));
+			border-color: #84f0ff;
+			box-shadow: 0 0 24px rgba(88, 232, 255, 0.45);
+		}
 		.btn-xr:disabled { opacity: 0.36; cursor: not-allowed; }
 		.btn-xr.exit {
 			background: rgba(255, 90, 70, 0.14);
@@ -176,6 +187,104 @@
 			text-decoration: none;
 			display: inline-flex;
 			align-items: center;
+		}
+
+		/* Panel flotante 2D del Modo Maestro: Holograma de Arquímedes */
+		.tour-panel {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			padding: 12px 15px;
+			width: min(760px, 100%);
+			border-color: rgba(104, 232, 255, 0.55);
+			box-shadow: 0 12px 38px rgba(0, 0, 0, 0.62), 0 0 26px rgba(72, 224, 255, 0.16);
+		}
+		.tour-panel[hidden] { display: none !important; }
+		.tour-head {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+		}
+		.tour-avatar {
+			width: 48px;
+			height: 48px;
+			border-radius: 50%;
+			object-fit: cover;
+			border: 2px solid #72ecff;
+			box-shadow: 0 0 14px rgba(92, 230, 255, 0.5);
+			flex-shrink: 0;
+		}
+		.tour-meta { flex: 1; min-width: 0; }
+		.tour-kicker {
+			display: block;
+			font-size: 0.70rem;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+			color: #72ecff;
+			text-transform: uppercase;
+		}
+		.tour-title {
+			margin: 1px 0 5px;
+			font: 700 0.98rem 'Noto Serif', Georgia, serif;
+			color: var(--gold);
+		}
+		.tour-progress {
+			height: 5px;
+			border-radius: 999px;
+			background: rgba(255, 255, 255, 0.13);
+			overflow: hidden;
+		}
+		.tour-progress-fill {
+			height: 100%;
+			width: 0%;
+			background: linear-gradient(90deg, #52e5ff, #f4d88a);
+			transition: width 0.16s linear;
+		}
+		.tour-subtitle {
+			margin: 0;
+			font-size: 0.88rem;
+			line-height: 1.46;
+			color: #f3f8ff;
+			padding: 8px 11px;
+			border-radius: 10px;
+			background: rgba(16, 36, 62, 0.46);
+			border-left: 3px solid #68e8ff;
+		}
+		.tour-controls {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+		.tour-chapters, .tour-btns {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 5px;
+			align-items: center;
+		}
+		.tour-step-btn, .tour-ctrl-btn {
+			font: 600 0.75rem 'Plus Jakarta Sans', sans-serif;
+			padding: 5px 9px;
+			border-radius: 8px;
+			border: 1px solid rgba(104, 232, 255, 0.32);
+			background: rgba(255, 255, 255, 0.06);
+			color: #eaf6ff;
+			cursor: pointer;
+			transition: background 0.15s, border-color 0.15s;
+		}
+		.tour-step-btn:hover, .tour-ctrl-btn:hover {
+			background: rgba(104, 232, 255, 0.22);
+			border-color: #7ef0ff;
+		}
+		.tour-step-btn[aria-current="step"] {
+			background: rgba(104, 232, 255, 0.30);
+			border-color: var(--gold);
+			color: #fff8df;
+		}
+		.tour-ctrl-btn.danger {
+			border-color: rgba(255, 145, 125, 0.5);
+			color: #ffc2b3;
 		}
 
 		.bottom { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 100%; }
@@ -322,8 +431,6 @@
 					<span>Peristilo del Egeo · Epiciclos UCL 2021</span>
 					<span>·</span>
 					<a href="../">← Simulador 2D</a>
-					<span>·</span>
-					<a href="../xr/">Ver Bóveda clásica (/xr/)</a>
 				</div>
 			</div>
 			<div class="readout">
@@ -331,6 +438,7 @@
 				<small id="hudSpeed">—</small>
 			</div>
 			<div class="xr-buttons">
+				<button class="btn-xr master" id="btnMasterTop" type="button" data-action="masterclass" aria-pressed="false" title="Activar el Holograma 3D de Arquímedes con voz paso a paso (Atajo: M)">🗣 Holograma de Arquímedes</button>
 				<button class="btn-xr" id="btnVR" disabled>🥽 Entrar en VR</button>
 				<button class="btn-xr alt" id="btnAR" disabled>✨ Portal AR (Quest)</button>
 				<a class="btn-xr exit" href="../" title="Volver al simulador 2D">✕ Salir</a>
@@ -338,7 +446,42 @@
 		</header>
 
 		<div class="bottom">
+			<section class="card tour-panel" id="tourPanel" hidden aria-label="Clase magistral del Holograma de Arquímedes">
+				<div class="tour-head">
+					<img class="tour-avatar" src="./assets/arquimedes-holo.webp" alt="Holograma de Arquímedes">
+					<div class="tour-meta">
+						<span class="tour-kicker" id="tourKicker">CAPÍTULO I DE VIII · ΑΡΧΙΜΗΔΗΣ</span>
+						<h2 class="tour-title" id="tourTitle">El Relicario de Anticitera</h2>
+						<div class="tour-progress" aria-hidden="true">
+							<div class="tour-progress-fill" id="tourProgressFill"></div>
+						</div>
+					</div>
+				</div>
+				<p class="tour-subtitle" id="tourSubtitle">«Bienvenido al Tholos del Egeo…»</p>
+				<div class="tour-controls">
+					<div class="tour-chapters" role="tablist" aria-label="Capítulos de la explicación">
+						<button type="button" class="tour-step-btn" data-tour-step="0" title="Capítulo I: El Relicario">I</button>
+						<button type="button" class="tour-step-btn" data-tour-step="1" title="Capítulo II: 35 Ruedas">II</button>
+						<button type="button" class="tour-step-btn" data-tour-step="2" title="Capítulo III: Motor Solar">III</button>
+						<button type="button" class="tour-step-btn" data-tour-step="3" title="Capítulo IV: Epiciclos Planetarios">IV</button>
+						<button type="button" class="tour-step-btn" data-tour-step="4" title="Capítulo V: Anomalía Lunar">V</button>
+						<button type="button" class="tour-step-btn" data-tour-step="5" title="Capítulo VI: Espiral Metónica y Olimpiada">VI</button>
+						<button type="button" class="tour-step-btn" data-tour-step="6" title="Capítulo VII: Eclipses y Saros">VII</button>
+						<button type="button" class="tour-step-btn" data-tour-step="7" title="Capítulo VIII: Rayos X y Legado">VIII</button>
+					</div>
+					<div class="tour-btns">
+						<button type="button" class="tour-ctrl-btn" data-tour-cmd="prev" title="Capítulo anterior">⏮ Ant.</button>
+						<button type="button" class="tour-ctrl-btn" id="btnTourPause" data-tour-cmd="pause">❚❚ Pausa</button>
+						<button type="button" class="tour-ctrl-btn" data-tour-cmd="next" title="Capítulo siguiente">⏭ Sig.</button>
+						<button type="button" class="tour-ctrl-btn" data-tour-cmd="replay" title="Repetir capítulo">🔁 Repetir</button>
+						<button type="button" class="tour-ctrl-btn danger" data-tour-cmd="close" title="Cerrar Modo Maestro">✕ Cerrar</button>
+					</div>
+				</div>
+			</section>
+
 			<div class="card dock">
+				<button type="button" data-action="masterclass" id="btnMasterDock" aria-pressed="false" title="Invocar al Holograma de Arquímedes (M)">🗣 Guía: Arquímedes</button>
+				<span class="sep" aria-hidden="true"></span>
 				<button type="button" data-action="play" id="btnPlay">❚❚ Pausa</button>
 				<button type="button" data-action="slower" title="Reducir velocidad">◀◀</button>
 				<button type="button" data-action="faster" title="Aumentar velocidad">▶▶</button>
@@ -379,10 +522,10 @@
 				<span id="gearReadout">💡 Haz clic en las puertas, extrae el mecanismo o arrastra la manivela lateral para dar cuerda a los siglos.</span>
 				<span id="status">Comprobando WebXR…</span>
 			</div>
-			<div class="hint">Atajos: Espacio (pausa), ←/→ (velocidad), E (caja/extraer), D (despiece), X (rayos X), N (nombres), V (avisos sí/no), S (próx. eclipse solar), H (hoy).</div>
+			<div class="hint">Atajos: M (Holograma de Arquímedes), Espacio (pausa), ←/→ (velocidad), E (caja/extraer), D (despiece), X (rayos X), N (nombres), V (avisos sí/no), S (próx. eclipse solar), H (hoy).</div>
 		</div>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261130b"></script>
+	<script type="module" src="./js/main.js?v=20261201a"></script>
 </body>
 </html>
