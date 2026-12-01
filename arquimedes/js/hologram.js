@@ -507,6 +507,7 @@ export class ArchimedesHologram {
 		this.mechRotYTarget = null;
 		this.scaleTarget = null;
 		this.usingFallbackSpeech = false;
+		this.waitingAudioUnlock = false;
 		this.autoAdvanceTimer = 0;
 
 		// Director de cámara cinematográfico (solo escritorio/móvil; nunca en VR/AR)
@@ -1059,7 +1060,11 @@ export class ArchimedesHologram {
 
 		const defs = [
 			{ id: 'prev', label: '⏮ Ant.' },
-			{ id: 'pause', label: this.paused ? '▶ Seguir' : '❚❚ Pausa', active: !this.paused },
+			{
+				id: 'pause',
+				label: this.waitingAudioUnlock ? '🔊 Voz' : this.paused ? '▶ Seguir' : '❚❚ Pausa',
+				active: !this.paused || this.waitingAudioUnlock
+			},
 			{ id: 'next', label: '⏭ Sig.' },
 			{ id: 'replay', label: '🔁 Repetir' },
 			{ id: 'close', label: '✕ Cerrar', danger: true }
@@ -1121,7 +1126,10 @@ export class ArchimedesHologram {
 		this._lastClickAt = now;
 
 		if (hit.id === 'prev') this.prevStep();
-		else if (hit.id === 'pause') this.togglePause();
+		else if (hit.id === 'pause') {
+			if (this.waitingAudioUnlock) this.unlockBlockedAudio();
+			else this.togglePause();
+		}
 		else if (hit.id === 'next') this.nextStep();
 		else if (hit.id === 'replay') this.replayStep();
 		else if (hit.id === 'close') this.stop();
@@ -1153,6 +1161,7 @@ export class ArchimedesHologram {
 	playStepAudio(step) {
 		this.stopFallbackSpeech();
 		this.usingFallbackSpeech = false;
+		this.waitingAudioUnlock = false;
 		this.stepElapsed = 0;
 		this.stepDuration = step.fallbackDuration || 28;
 		this.autoAdvanceTimer = 0;
@@ -1168,12 +1177,36 @@ export class ArchimedesHologram {
 
 		const p = this.audioEl.play();
 		if (p && typeof p.catch === 'function') {
-			p.catch(() => {
-				if (this.active && !this.paused) {
-					this.startFallbackSpeech(step);
+			p.catch((err) => {
+				if (!this.active || this.paused) return;
+				// Si el navegador bloquea el autoarranque sonoro antes del primer gesto, esperar clic sin saltar a TTS robótico
+				if (err && (err.name === 'NotAllowedError' || /user.*interact|autoplay|allowed/i.test(String(err.message || '')))) {
+					this.waitingAudioUnlock = true;
+					this.hooks.sound?.setSpeechDucking?.(false);
+					this.cartDirty = true;
+					this.notifyUI();
+					return;
 				}
+				this.startFallbackSpeech(step);
 			});
 		}
+	}
+
+	unlockBlockedAudio() {
+		if (!this.active || !this.waitingAudioUnlock) return false;
+		this.waitingAudioUnlock = false;
+		const sound = this.hooks.sound;
+		sound?.resume?.();
+		sound?.connectVoiceElement?.(this.audioEl);
+		if (!this.paused) {
+			sound?.setSpeechDucking?.(true);
+			this.audioEl.play().catch(() => {
+				this.startFallbackSpeech(MASTERCLASS_STEPS[this.stepIdx]);
+			});
+		}
+		this.cartDirty = true;
+		this.notifyUI();
+		return true;
 	}
 
 	startFallbackSpeech(step) {
@@ -1234,6 +1267,7 @@ export class ArchimedesHologram {
 		if (!this.active) return;
 		this.active = false;
 		this.paused = false;
+		this.waitingAudioUnlock = false;
 		this.revealTarget = 0;
 		this.autoAdvanceTimer = 0;
 		this.mechRotYTarget = 0;
@@ -1260,6 +1294,7 @@ export class ArchimedesHologram {
 
 	togglePause() {
 		if (!this.active) return this.start(0);
+		if (this.waitingAudioUnlock) return this.unlockBlockedAudio();
 		this.paused = !this.paused;
 		this.autoAdvanceTimer = 0;
 		if (this.paused) {
@@ -1305,6 +1340,7 @@ export class ArchimedesHologram {
 		this.firedCues.clear();
 		this.autoAdvanceTimer = 0;
 		this.userManualCamera = false;
+		this.hooks.setEvidence?.(false);
 		if (!silentTransition) this.hooks.sound?.playHoloSound?.('step');
 
 		const step = MASTERCLASS_STEPS[this.stepIdx];
@@ -1338,6 +1374,7 @@ export class ArchimedesHologram {
 				if (cue.caseState !== undefined) this.hooks.setCaseState?.(cue.caseState);
 				if (cue.train !== undefined) this.hooks.setTrain?.(cue.train);
 				if (cue.xray !== undefined) this.hooks.setXray?.(cue.xray);
+				if (cue.evidence !== undefined) this.hooks.setEvidence?.(cue.evidence);
 				if (cue.explode !== undefined) this.hooks.setExplode?.(cue.explode);
 				if (cue.finish !== undefined) this.hooks.setFinish?.(cue.finish);
 				if (cue.speedIdx !== undefined) this.hooks.setSpeedIdx?.(cue.speedIdx);
@@ -1436,6 +1473,7 @@ export class ArchimedesHologram {
 		this.hooks.onStateChange?.({
 			active: this.active,
 			paused: this.paused,
+			waitingAudioUnlock: this.waitingAudioUnlock,
 			stepIdx: this.stepIdx,
 			totalSteps: MASTERCLASS_STEPS.length,
 			roman: step.roman,
@@ -1478,9 +1516,9 @@ export class ArchimedesHologram {
 		this.root.updateMatrixWorld(true);
 		this.holoLight.intensity = 1.4 * this.reveal * (0.85 + 0.4 * this.voiceEnergy);
 
-		// Avance temporal y cues del capítulo activo
+		// Avance temporal y cues del capítulo activo (si espera desbloqueo de voz, mantiene el inicio listo en 0:00)
 		const step = MASTERCLASS_STEPS[this.stepIdx];
-		if (this.active && !this.paused) {
+		if (this.active && !this.paused && !this.waitingAudioUnlock) {
 			this.stepElapsed += dt;
 			if (this.autoAdvanceTimer > 0) {
 				this.autoAdvanceTimer -= dt;

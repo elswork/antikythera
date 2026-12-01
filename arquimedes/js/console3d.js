@@ -84,16 +84,22 @@ export class SpatialConsole {
 			{ id: 'reverse', label: sim.dir > 0 ? '⟲ Invertir' : '⟳ Directo' }
 		]);
 
-		// Fila de modo maestro (Holograma de Arquímedes), mecánica física y acabado
+		// Fila de modo maestro (Holograma de Arquímedes), evidencia científica, mecánica y acabado
 		row(988, 86, [
 			{
 				id: 'masterclass',
-				label: sim.tourActive ? '🗣 Guía: Activa' : '🗣 Arquímedes',
+				label: sim.tourActive ? '🗣 Guía ✓' : '🗣 Arquímedes',
 				active: sim.tourActive,
 				accent: '#68e8ff'
 			},
 			{ id: 'case', label: sim.caseLabel },
-			{ id: 'xray', label: sim.xray ? '🔬 Rayos X: Sí' : '🔬 Rayos X: No', active: sim.xray },
+			{
+				id: 'evidence',
+				label: sim.evidence ? '🏺 Evidencia ✓' : '🏺 Evidencia',
+				active: sim.evidence,
+				accent: '#4be8a5'
+			},
+			{ id: 'xray', label: sim.xray ? '🔬 Rayos X ✓' : '🔬 Rayos X', active: sim.xray },
 			{ id: 'finish', label: sim.finish === 'forged' ? '✨ Oro Forjado' : '🏺 Naufragio' }
 		]);
 
@@ -183,21 +189,31 @@ export class SpatialConsole {
 			ctx.fillText(v, 325, y, W - 365);
 		});
 
-		// Ficha de inspección del engranaje apuntado
+		// Ficha de inspección del engranaje apuntado + procedencia arqueológica
 		ctx.fillStyle = 'rgba(255,255,255,0.05)';
 		ctx.beginPath();
-		ctx.roundRect(40, 582, W - 80, 118, 18);
+		ctx.roundRect(40, 576, W - 80, 134, 18);
 		ctx.fill();
 		const gi = this.info.gear;
 		ctx.fillStyle = '#7ef0b8';
-		ctx.font = '700 29px "Plus Jakarta Sans", system-ui, sans-serif';
-		ctx.fillText(gi ? `⚙ ${gi.info}` : '⚙ Apunta o haz clic sobre cualquier engranaje para inspeccionar su tren', 60, 626, W - 120);
-		ctx.fillStyle = 'rgba(225, 236, 232, 0.85)';
-		ctx.font = '500 25px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.font = '700 27px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.fillText(gi ? `⚙ ${gi.info}` : '⚙ Apunta o haz clic sobre cualquier engranaje para inspeccionar su origen', 60, 613, W - 120);
+		ctx.fillStyle = 'rgba(225, 236, 232, 0.88)';
+		ctx.font = '500 23px "Plus Jakarta Sans", system-ui, sans-serif';
 		ctx.fillText(
-			gi ? gi.role : 'También puedes agarrar las puertas, extraer el chasis o girar la manivela con la mano o el ratón.',
+			gi ? gi.role : 'Activa «🏺 Evidencia» para distinguir piezas conservadas frente a hipótesis deductivas (UCL 2021).',
 			60,
-			672,
+			651,
+			W - 120
+		);
+		ctx.fillStyle = gi?.evidenceHex || (sim.evidence ? '#4be8a5' : 'rgba(242, 217, 141, 0.82)');
+		ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.fillText(
+			gi && gi.evidenceBadge
+				? `${gi.evidenceBadge} — ${gi.sourceNote || ''}`
+				: '🟢 Evidencia física (Frag. A–D) · 🟡 Deducción documental · 🔵 Hipótesis mecánica UCL 2021',
+			60,
+			690,
 			W - 120
 		);
 

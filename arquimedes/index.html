@@ -148,9 +148,30 @@
 			color: var(--gold);
 			letter-spacing: 0.03em;
 		}
-		.brand-links { font-size: 0.78rem; color: rgba(238, 242, 250, 0.74); display: flex; flex-wrap: wrap; gap: 8px; }
+		.brand-links { font-size: 0.78rem; color: rgba(238, 242, 250, 0.74); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 		.brand-links a { color: var(--gold); text-decoration: none; }
 		.brand-links a:hover { text-decoration: underline; }
+		.brand-pill {
+			font: 600 0.75rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			padding: 3px 10px;
+			border-radius: 999px;
+			border: 1px solid rgba(75, 232, 165, 0.52);
+			background: rgba(45, 212, 152, 0.13);
+			color: #b8ffdf;
+			cursor: pointer;
+			transition: background 0.15s, border-color 0.15s, transform 0.15s;
+		}
+		.brand-pill:hover {
+			background: rgba(45, 212, 152, 0.25);
+			border-color: #6df2ba;
+			transform: translateY(-1px);
+		}
+		.brand-pill[aria-expanded="true"] {
+			background: rgba(45, 212, 152, 0.30);
+			border-color: #7ef7c4;
+			color: #effdf7;
+			box-shadow: 0 0 14px rgba(56, 217, 150, 0.32);
+		}
 
 		.readout { font: 600 1rem 'Noto Serif', Georgia, serif; text-align: right; }
 		.readout small { display: block; font: 500 0.76rem 'Plus Jakarta Sans', sans-serif; opacity: 0.74; }
@@ -286,6 +307,143 @@
 			border-color: rgba(255, 145, 125, 0.5);
 			color: #ffc2b3;
 		}
+		.tour-unlock-btn {
+			align-self: flex-start;
+			font: 700 0.80rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			padding: 6px 13px;
+			border-radius: 999px;
+			border: 1px solid #7ef0ff;
+			background: linear-gradient(135deg, rgba(82, 229, 255, 0.30), rgba(244, 216, 138, 0.26));
+			color: #fffdf5;
+			cursor: pointer;
+			box-shadow: 0 0 18px rgba(82, 229, 255, 0.35);
+			animation: pulseVoice 1.8s ease-in-out infinite;
+		}
+		.tour-unlock-btn[hidden] { display: none !important; }
+		@keyframes pulseVoice {
+			0%, 100% { box-shadow: 0 0 12px rgba(82, 229, 255, 0.28); }
+			50% { box-shadow: 0 0 24px rgba(82, 229, 255, 0.62); }
+		}
+
+		/* Panel flotante divulgativo: Ciencia y Límites de la Reconstrucción (UCL 2021) */
+		.science-panel {
+			position: fixed;
+			z-index: 16;
+			top: 86px;
+			left: 16px;
+			width: min(490px, calc(100vw - 32px));
+			max-height: calc(100vh - 190px);
+			overflow-y: auto;
+			padding: 15px 17px;
+			display: flex;
+			flex-direction: column;
+			gap: 11px;
+			background: rgba(7, 12, 26, 0.93);
+			border-color: rgba(75, 232, 165, 0.48);
+			box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(45, 212, 152, 0.14);
+		}
+		.science-panel[hidden], body.xr-active .science-panel { display: none !important; }
+		.science-head {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			gap: 10px;
+		}
+		.science-kicker {
+			display: block;
+			font-size: 0.69rem;
+			font-weight: 700;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: #6df2ba;
+		}
+		.science-head h2 {
+			margin: 2px 0 0;
+			font: 700 1.02rem 'Noto Serif', Georgia, serif;
+			color: var(--gold);
+		}
+		.science-close {
+			font: 700 0.8rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			padding: 4px 9px;
+			border-radius: 8px;
+			border: 1px solid rgba(255, 255, 255, 0.2);
+			background: rgba(255, 255, 255, 0.06);
+			color: #eef2fa;
+			cursor: pointer;
+			flex-shrink: 0;
+		}
+		.science-close:hover { border-color: var(--gold); background: rgba(244, 216, 138, 0.16); }
+		.science-block {
+			padding: 9px 11px;
+			border-radius: 11px;
+			background: rgba(255, 255, 255, 0.04);
+			border-left: 3px solid rgba(244, 216, 138, 0.65);
+			font-size: 0.81rem;
+			line-height: 1.46;
+			color: rgba(238, 242, 250, 0.92);
+		}
+		.science-block strong { color: #fff6dc; }
+		.science-block.cosmos-note { border-left-color: #5cd6ff; }
+		.science-block.limits-note { border-left-color: #4be8a5; }
+		.science-legend {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			padding: 9px 11px;
+			border-radius: 11px;
+			background: rgba(12, 22, 42, 0.68);
+			border: 1px solid rgba(255, 255, 255, 0.09);
+			font-size: 0.77rem;
+			line-height: 1.38;
+		}
+		.science-legend-title {
+			font-weight: 700;
+			font-size: 0.73rem;
+			text-transform: uppercase;
+			letter-spacing: 0.06em;
+			color: rgba(244, 216, 138, 0.9);
+		}
+		.legend-row { display: flex; align-items: baseline; gap: 8px; }
+		.legend-dot {
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			flex-shrink: 0;
+			transform: translateY(1px);
+		}
+		.legend-dot.preserved { background: #2dd498; box-shadow: 0 0 8px #2dd498; }
+		.legend-dot.deduced { background: #f5b841; box-shadow: 0 0 8px #f5b841; }
+		.legend-dot.hypothetical { background: #47d7ff; box-shadow: 0 0 8px #47d7ff; }
+		.science-actions {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+		}
+		.science-toggle-btn {
+			flex: 1;
+			font: 700 0.81rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			padding: 8px 12px;
+			border-radius: 10px;
+			border: 1px solid rgba(75, 232, 165, 0.6);
+			background: linear-gradient(135deg, rgba(45, 212, 152, 0.22), rgba(71, 215, 255, 0.18));
+			color: #ebfff7;
+			cursor: pointer;
+			transition: filter 0.15s, border-color 0.15s;
+		}
+		.science-toggle-btn:hover { filter: brightness(1.12); border-color: #7ef7c4; }
+		.science-toggle-btn[aria-pressed="true"] {
+			background: linear-gradient(135deg, rgba(45, 212, 152, 0.42), rgba(71, 215, 255, 0.34));
+			border-color: #98ffd6;
+			box-shadow: 0 0 16px rgba(45, 212, 152, 0.35);
+		}
+		.dock button.evidence-btn[aria-pressed="true"] {
+			border-color: #5ef2b8;
+			background: rgba(45, 212, 152, 0.26);
+			color: #ebfff7;
+			box-shadow: 0 0 14px rgba(45, 212, 152, 0.28);
+		}
 
 		.bottom { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 100%; }
 		.dock {
@@ -413,6 +571,7 @@
 			.readout { text-align: left; }
 			.hint { display: none; }
 			#toasts { top: 128px; right: 12px; width: min(290px, calc(100vw - 24px)); }
+			.science-panel { top: 124px; left: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 220px); }
 		}
 	</style>
 </head>
@@ -423,12 +582,48 @@
 	<!-- Estelas en segundo plano (z-index: 4, por detrás del HUD) -->
 	<div id="toasts" aria-live="polite"></div>
 
+	<!-- Ficha flotante: Fuentes científicas y límites de la reconstrucción (UCL, Scientific Reports 2021) -->
+	<aside class="card science-panel" id="sciencePanel" hidden aria-labelledby="scienceTitle">
+		<div class="science-head">
+			<div>
+				<span class="science-kicker">Rigor Arqueológico · UCL Scientific Reports (2021)</span>
+				<h2 id="scienceTitle">¿De dónde sale esta reconstrucción y cuáles son sus límites?</h2>
+			</div>
+			<button type="button" class="science-close" data-action="sciencePanel" title="Cerrar ficha (Esc)">✕</button>
+		</div>
+
+		<div class="science-block">
+			<strong>1. Los datos físicos (Rayos X e inscripciones):</strong> Del naufragio solo sobrevivieron <strong>82 fragmentos corroídos (~1/3 del aparato)</strong>. En 2005, la microtomografía de rayos X (CT) y la fotografía superficial PTM revelaron sus dientes internos y <strong>~3.500 letras griegas ocultas</strong>. En la placa frontal aparecieron dos cifras clave —<strong>462 años</strong> para Venus y <strong>442</strong> para Saturno— que permitieron al equipo del UCL (<em>Scientific Reports</em>, 2021) encajar una pieza suelta (<strong>Fragmento D</strong>, 63 dientes) y deducir matemáticamente los ciclos de los cinco planetas.
+		</div>
+
+		<div class="science-block cosmos-note">
+			<strong>2. Una parte del mecanismo, no todo el aparato:</strong> El modelo del UCL (2021) <strong>reconstruye únicamente el módulo planetario frontal perdido (<em>Cosmos</em>)</strong>, no la máquina entera. El tren lunar de Hiparco y las espirales traseras de calendarios y eclipses proceden de estudios previos sobre los engranajes conservados (<em>Nature</em>, 2006 y 2008).
+		</div>
+
+		<div class="science-block limits-note">
+			<strong>3. Evidencia física frente a hipótesis deductivas:</strong> Solo se conservan físicamente <strong>~30 ruedas de bronce</strong> (casi todas en el Fragmento A, más restos en B, C y D). Los epiciclos planetarios frontales, sus agujas ranuradas y los <strong>7 tubos coaxiales concéntricos</strong> no se han hallado físicamente: son <strong>hipótesis deductivas de ingeniería</strong>, matemáticamente fieles a las inscripciones pero abiertas a debate frente a otros diseños posibles.
+		</div>
+
+		<div class="science-legend" aria-label="Leyenda del modo Evidencia en 3D">
+			<span class="science-legend-title">Mapa cromático en el modelo 3D</span>
+			<div class="legend-row"><span class="legend-dot preserved"></span><span><strong>Verde — Evidencia física:</strong> ~30 ruedas reales (Frag. A y D), puentes y fase lunar (Frag. C).</span></div>
+			<div class="legend-row"><span class="legend-dot deduced"></span><span><strong>Ámbar — Deducción documental:</strong> Inscripciones CT, ejes conservados y enlaces restituidos (<code>a1</code>, <code>m3</code>, Olimpiada/Calípico).</span></div>
+			<div class="legend-row"><span class="legend-dot hypothetical"></span><span><strong>Cian — Hipótesis mecánica (UCL 2021):</strong> Trenes epicíclicos planetarios, agujas ranuradas y tubos coaxiales sin restos físicos.</span></div>
+		</div>
+
+		<div class="science-actions">
+			<button type="button" class="science-toggle-btn" id="btnScience3D" data-action="evidence" aria-pressed="false">🏺 Colorear Evidencia vs. Hipótesis en el 3D</button>
+		</div>
+	</aside>
+
 	<div class="hud">
 		<header class="card top">
 			<div class="brand">
 				<h1>🏛️ ΘΟΛΟΣ ΑΡΧΙΜΗΔΟΥΣ · Anticitera XR</h1>
 				<div class="brand-links">
-					<span>Peristilo del Egeo · Epiciclos UCL 2021</span>
+					<span>Peristilo del Egeo</span>
+					<span>·</span>
+					<button type="button" class="brand-pill" id="btnScienceTop" data-action="sciencePanel" aria-expanded="false" aria-controls="sciencePanel" title="Ver en qué datos científicos (Scientific Reports, 2021) se basa la reconstrucción y sus límites (Atajo: I)">📜 Ciencia y Límites · UCL 2021 ⓘ</button>
 					<span>·</span>
 					<a href="../">← Simulador 2D</a>
 				</div>
@@ -458,6 +653,7 @@
 					</div>
 				</div>
 				<p class="tour-subtitle" id="tourSubtitle">«Bienvenido al Tholos del Egeo…»</p>
+				<button type="button" class="tour-unlock-btn" id="btnUnlockVoice" hidden>🔊 Activar voz de Arquímedes (o pulsa en cualquier punto)</button>
 				<div class="tour-controls">
 					<div class="tour-chapters" role="tablist" aria-label="Capítulos de la explicación">
 						<button type="button" class="tour-step-btn" data-tour-step="0" title="Capítulo I: El Relicario">I</button>
@@ -493,6 +689,7 @@
 					<label for="explodeSlider">⚙ Despiece</label>
 					<input type="range" id="explodeSlider" class="arch-slider" min="0" max="100" step="1" value="0" aria-valuetext="0%">
 				</div>
+				<button type="button" class="evidence-btn" data-action="evidence" id="btnEvidence" aria-pressed="false" title="Colorear piezas conservadas frente a hipótesis deductivas UCL 2021 (Atajo: C)">🏺 Evidencia</button>
 				<button type="button" data-action="xray" id="btnXray" aria-pressed="false">🔬 Rayos X</button>
 				<button type="button" data-action="finish" id="btnFinish">✨ Oro Forjado</button>
 				<span class="sep" aria-hidden="true"></span>
@@ -519,13 +716,13 @@
 			</div>
 
 			<div class="meta-bar">
-				<span id="gearReadout">💡 Haz clic en las puertas, extrae el mecanismo o arrastra la manivela lateral para dar cuerda a los siglos.</span>
+				<span id="gearReadout">💡 Pasa el cursor por cualquier rueda para ver su función y si se conserva físicamente o es una hipótesis deductiva.</span>
 				<span id="status">Comprobando WebXR…</span>
 			</div>
-			<div class="hint">Atajos: M (Holograma de Arquímedes), Espacio (pausa), ←/→ (velocidad), E (caja/extraer), D (despiece), X (rayos X), N (nombres), V (avisos sí/no), S (próx. eclipse solar), H (hoy).</div>
+			<div class="hint">Atajos: M (Arquímedes), I (ciencia y límites), C (evidencia 3D), Espacio (pausa), ←/→ (velocidad), E (caja), D (despiece), X (rayos X), N (nombres), S (eclipse solar), H (hoy).</div>
 		</div>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261201e"></script>
+	<script type="module" src="./js/main.js?v=20261201f"></script>
 </body>
 </html>

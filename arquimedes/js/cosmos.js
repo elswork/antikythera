@@ -37,44 +37,71 @@ export const TRAINS = {
 };
 
 /* ------------------------------------------------------------------ */
+/*  Niveles de evidencia arqueológica y científica (UCL 2021 / CT)     */
+/* ------------------------------------------------------------------ */
+export const EVIDENCE_TIERS = {
+	preserved: {
+		id: 'preserved',
+		short: 'Conservado en fragmentos',
+		badge: '🟢 Evidencia física',
+		color: 0x2dd498,
+		hex: '#4be8a5'
+	},
+	deduced: {
+		id: 'deduced',
+		short: 'Deducción epigráfica / geométrica',
+		badge: '🟡 Deducción documental',
+		color: 0xf5b841,
+		hex: '#f8cb66'
+	},
+	hypothetical: {
+		id: 'hypothetical',
+		short: 'Hipótesis mecánica (UCL 2021)',
+		badge: '🔵 Hipótesis deductiva',
+		color: 0x47d7ff,
+		hex: '#6be4ff'
+	}
+};
+
+/* ------------------------------------------------------------------ */
 /*  Catálogo completo de engranajes (35 clásicos + trenes frontales)   */
 /* ------------------------------------------------------------------ */
 export const GEARS = {
-	a1: { n: 48, arbor: 'A', train: 'solar', info: 'a1 · Corona de entrada (48 dientes)', role: 'Engrana perpendicularmente con la rueda solar b1 (223/48 = 4,646 vueltas/año).' },
-	b1: { n: 223, arbor: 'B', train: 'solar', info: 'b1 · Gran Rueda Solar (223 dientes)', role: '1 revolución = 1 año trópico/egipcio. Porta la placa epicíclica del Cosmos frontal.' },
-	b2: { n: 64, arbor: 'B', train: 'lunar', info: 'b2 · Piñón maestro central (64 dientes)', role: 'Solidario con b1; alimenta en paralelo el tren sideral lunar y el calendario metónico.' },
-	c1: { n: 38, arbor: 'C', train: 'lunar', info: 'c1 · Receptor lunar (38 dientes)', role: 'Primera multiplicación del tren sideral 254/19 (64/38 · 48/24 · 127/32).' },
-	c2: { n: 48, arbor: 'C', train: 'lunar', info: 'c2 · Multiplicador lunar (48 dientes)', role: 'Solidario con c1; duplica la velocidad angular hacia el árbol D.' },
-	d1: { n: 24, arbor: 'D', train: 'lunar', info: 'd1 · Piñón intermedio lunar (24 dientes)', role: 'Recibe el giro de c2 en sentido inverso.' },
-	d2: { n: 127, arbor: 'D', train: 'lunar', info: 'd2 · Rueda de 127 dientes (mitad de 254)', role: 'Pieza maestra que codifica los 254 meses siderales de 19 años solares.' },
-	e2: { n: 32, arbor: 'E', train: 'lunar', info: 'e2 · Piñón lunar medio (32 dientes)', role: 'Gira exactamente a 254/19 revoluciones por año (mes sideral medio).' },
-	e5: { n: 50, arbor: 'E', train: 'lunar', info: 'e5 · Entrada al diferencial de Hiparco (50)', role: 'Transmite la longitud lunar media a la rueda del pasador k1.' },
-	k1: { n: 50, arbor: 'K1', train: 'lunar', info: 'k1 · Rueda del pasador excéntrico (50)', role: 'Su pasador (pin) empuja la ranura radial de k2 con 1,1 mm de excentricidad.' },
-	k2: { n: 50, arbor: 'K2', train: 'lunar', info: 'k2 · Rueda ranurada de anomalía (50)', role: 'Acelera en el perigeo y frena en el apogeo según la teoría lunar de Hiparco.' },
-	e6: { n: 50, arbor: 'E6', train: 'lunar', info: 'e6 · Salida lunar verdadera (50)', role: 'Recoge de k2 el movimiento anómalo ya sumado al giro de ápsides de e3.' },
-	e1: { n: 32, arbor: 'E6', train: 'lunar', info: 'e1 · Retorno coaxial lunar (32)', role: 'Devuelve la longitud verdadera de la Luna hacia el eje frontal B3.' },
-	b3: { n: 32, arbor: 'B3', train: 'lunar', info: 'b3 · Salida a la aguja y fase lunar (32)', role: 'Acciona la aguja lunar y el diferencial esférico plata/obsidiana de fases.' },
-	e3: { n: 223, arbor: 'EP', train: 'saros', info: 'e3 · Plataforma epicíclica de ápsides (223)', role: 'Porta k1 y k2 girando cada 8,88 años (precesión del perigeo lunar).' },
-	e4: { n: 188, arbor: 'EP', train: 'saros', info: 'e4 · Impulsor del Saros (188 dientes)', role: 'Solidario con e3; arranca la cadena hacia la espiral de eclipses.' },
-	f1: { n: 53, arbor: 'F', train: 'saros', info: 'f1 · Receptor del Saros (53 dientes)', role: 'Etapa intermedia (188/53 · 30/54) para lograr 4 vueltas cada 223 lunas.' },
-	f2: { n: 30, arbor: 'F', train: 'saros', info: 'f2 · Piñón del Saros (30 dientes)', role: 'Transmite el giro calibrado al árbol G del dial inferior trasero.' },
-	g1: { n: 54, arbor: 'G', train: 'saros', info: 'g1 · Árbol de la espiral del Saros (54)', role: 'Recorre las 223 celdas sinódicas en 4 vueltas para predecir eclipses Η y Σ.' },
-	g2: { n: 20, arbor: 'G', train: 'saros', info: 'g2 · Salida hacia el Exeligmos (20)', role: 'Divide entre 12 el giro del Saros para obtener el triple ciclo.' },
-	h1: { n: 60, arbor: 'H', train: 'saros', info: 'h1 · Reductor del Exeligmos I (60)', role: 'Primera reducción 1:3 del subdial de corrección horaria (+0h, +8h, +16h).' },
-	h2: { n: 15, arbor: 'H', train: 'saros', info: 'h2 · Piñón del Exeligmos II (15)', role: 'Segunda reducción 1:4 hacia i1.' },
-	i1: { n: 60, arbor: 'I', train: 'saros', info: 'i1 · Dial del Exeligmos (60 dientes)', role: '1 vuelta = 3 Saros (54 años y 33 días), corrigiendo el tercio de día de cada eclipse.' },
-	l1: { n: 38, arbor: 'L', train: 'metonic', info: 'l1 · Entrada metónica (38 dientes)', role: 'Recibe el giro de b2 para el calendario lunisolar de 19 años.' },
-	l2: { n: 53, arbor: 'L', train: 'metonic', info: 'l2 · Etapa metónica de 53 dientes', role: 'Su factor primo 53 se cancela luego con n1, sirviendo a la vez para alimentar m3.' },
-	m1: { n: 96, arbor: 'M', train: 'metonic', info: 'm1 · Rueda metónica intermedia (96)', role: 'Reduce la velocidad antes de dividir hacia el dial metónico y la plataforma e3.' },
-	m2: { n: 15, arbor: 'M', train: 'metonic', info: 'm2 · Piñón del dial metónico (15)', role: 'Engrana con n1 logrando exactamente 5/19 vueltas por año.' },
-	m3: { n: 27, arbor: 'M', train: 'saros', info: 'm3 · Piñón de precesión apsidal (27)', role: 'Mueve la gran plataforma e3 (223 dientes) a 1 revolución cada 8,8826 años.' },
-	n1: { n: 53, arbor: 'N', train: 'metonic', info: 'n1 · Árbol de la espiral Metónica (53)', role: '5 vueltas = 235 meses lunares = 19 años solares (ciclo de Metón de Atenas).' },
-	n2: { n: 57, arbor: 'N', train: 'olympiad', info: 'n2 · Impulsor de la Olimpiada (57)', role: '5/19 · 57/60 = 1/4 de vuelta exacta por año solar.' },
-	n3: { n: 15, arbor: 'N', train: 'olympiad', info: 'n3 · Impulsor Calípico (15 dientes)', role: 'Inicia la reducción hacia el ciclo de 76 años de Calipo.' },
-	o1: { n: 60, arbor: 'O', train: 'olympiad', info: 'o1 · Dial de los Juegos Panhelénicos (60)', role: '1 vuelta = 4 años: señala Olimpia, Delfos (Píticos), Istmia, Nemea, Dodona y Rodas.' },
-	p1: { n: 60, arbor: 'P', train: 'olympiad', info: 'p1 · Reductor Calípico I (60 dientes)', role: 'Primera reducción 1:4 desde el eje metónico.' },
-	p2: { n: 12, arbor: 'P', train: 'olympiad', info: 'p2 · Piñón Calípico II (12 dientes)', role: 'Segunda reducción 1:5 hacia q1.' },
-	q1: { n: 60, arbor: 'Q', train: 'olympiad', info: 'q1 · Dial Calípico (60 dientes)', role: '1 vuelta = 76 años (4 ciclos metónicos = 27.759 días).' }
+	a1: { n: 48, arbor: 'A', train: 'solar', evidence: 'deduced', sourceNote: 'Sin rueda conservada · Deducida por el soporte lateral del Frag. A.', info: 'a1 · Corona de entrada (48 dientes)', role: 'Engrana perpendicularmente con la rueda solar b1 (223/48 = 4,646 vueltas/año).' },
+	b1: { n: 223, arbor: 'B', train: 'solar', evidence: 'preserved', sourceNote: 'Frag. A · Cubo central y 4 radios con taladros de montaje conservados.', info: 'b1 · Gran Rueda Solar (223 dientes)', role: '1 revolución = 1 año trópico/egipcio. Porta la placa epicíclica del Cosmos frontal.' },
+	b2: { n: 64, arbor: 'B', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por microtomografía CT (Nature, 2006).', info: 'b2 · Piñón maestro central (64 dientes)', role: 'Solidario con b1; alimenta en paralelo el tren sideral lunar y el calendario metónico.' },
+	c1: { n: 38, arbor: 'C', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'c1 · Receptor lunar (38 dientes)', role: 'Primera multiplicación del tren sideral 254/19 (64/38 · 48/24 · 127/32).' },
+	c2: { n: 48, arbor: 'C', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'c2 · Multiplicador lunar (48 dientes)', role: 'Solidario con c1; duplica la velocidad angular hacia el árbol D.' },
+	d1: { n: 24, arbor: 'D', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'd1 · Piñón intermedio lunar (24 dientes)', role: 'Recibe el giro de c2 en sentido inverso.' },
+	d2: { n: 127, arbor: 'D', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física intacta escaneada por micro-CT (Nature, 2006).', info: 'd2 · Rueda de 127 dientes (mitad de 254)', role: 'Pieza maestra que codifica los 254 meses siderales de 19 años solares.' },
+	e2: { n: 32, arbor: 'E', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'e2 · Piñón lunar medio (32 dientes)', role: 'Gira exactamente a 254/19 revoluciones por año (mes sideral medio).' },
+	e5: { n: 50, arbor: 'E', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'e5 · Entrada al diferencial de Hiparco (50)', role: 'Transmite la longitud lunar media a la rueda del pasador k1.' },
+	k1: { n: 50, arbor: 'K1', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda y pasador excéntrico reales visibles en micro-CT.', info: 'k1 · Rueda del pasador excéntrico (50)', role: 'Su pasador (pin) empuja la ranura radial de k2 con 1,1 mm de excentricidad.' },
+	k2: { n: 50, arbor: 'K2', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda con ranura radial real visible en micro-CT.', info: 'k2 · Rueda ranurada de anomalía (50)', role: 'Acelera en el perigeo y frena en el apogeo según la teoría lunar de Hiparco.' },
+	e6: { n: 50, arbor: 'E6', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'e6 · Salida lunar verdadera (50)', role: 'Recoge de k2 el movimiento anómalo ya sumado al giro de ápsides de e3.' },
+	e1: { n: 32, arbor: 'E6', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'e1 · Retorno coaxial lunar (32)', role: 'Devuelve la longitud verdadera de la Luna hacia el eje frontal B3.' },
+	b3: { n: 32, arbor: 'B3', train: 'lunar', evidence: 'preserved', sourceNote: 'Frag. A y C · Salida lunar y diferencial esférico de fases conservados.', info: 'b3 · Salida a la aguja y fase lunar (32)', role: 'Acciona la aguja lunar y el diferencial esférico plata/obsidiana de fases.' },
+	e3: { n: 223, arbor: 'EP', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Gran rueda portadora física escaneada por micro-CT (Nature, 2006).', info: 'e3 · Plataforma epicíclica de ápsides (223)', role: 'Porta k1 y k2 girando cada 8,88 años (precesión del perigeo lunar).' },
+	e4: { n: 188, arbor: 'EP', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física de 188 dientes escaneada por micro-CT.', info: 'e4 · Impulsor del Saros (188 dientes)', role: 'Solidario con e3; arranca la cadena hacia la espiral de eclipses.' },
+	f1: { n: 53, arbor: 'F', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'f1 · Receptor del Saros (53 dientes)', role: 'Etapa intermedia (188/53 · 30/54) para lograr 4 vueltas cada 223 lunas.' },
+	f2: { n: 30, arbor: 'F', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'f2 · Piñón del Saros (30 dientes)', role: 'Transmite el giro calibrado al árbol G del dial inferior trasero.' },
+	g1: { n: 54, arbor: 'G', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física sobre el eje del Saros (Nature, 2006).', info: 'g1 · Árbol de la espiral del Saros (54)', role: 'Recorre las 223 celdas sinódicas en 4 vueltas para predecir eclipses Η y Σ.' },
+	g2: { n: 20, arbor: 'G', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Piñón físico del Exeligmos escaneado por micro-CT.', info: 'g2 · Salida hacia el Exeligmos (20)', role: 'Divide entre 12 el giro del Saros para obtener el triple ciclo.' },
+	h1: { n: 60, arbor: 'H', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'h1 · Reductor del Exeligmos I (60)', role: 'Primera reducción 1:3 del subdial de corrección horaria (+0h, +8h, +16h).' },
+	h2: { n: 15, arbor: 'H', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Piñón físico escaneado por micro-CT (Nature, 2006).', info: 'h2 · Piñón del Exeligmos II (15)', role: 'Segunda reducción 1:4 hacia i1.' },
+	i1: { n: 60, arbor: 'I', train: 'saros', evidence: 'preserved', sourceNote: 'Frag. A · Restos de rueda y eje del subdial Exeligmos en micro-CT.', info: 'i1 · Dial del Exeligmos (60 dientes)', role: '1 vuelta = 3 Saros (54 años y 33 días), corrigiendo el tercio de día de cada eclipse.' },
+	l1: { n: 38, arbor: 'L', train: 'metonic', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'l1 · Entrada metónica (38 dientes)', role: 'Recibe el giro de b2 para el calendario lunisolar de 19 años.' },
+	l2: { n: 53, arbor: 'L', train: 'metonic', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'l2 · Etapa metónica de 53 dientes', role: 'Su factor primo 53 se cancela luego con n1, sirviendo a la vez para alimentar m3.' },
+	m1: { n: 96, arbor: 'M', train: 'metonic', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física escaneada por micro-CT (Nature, 2006).', info: 'm1 · Rueda metónica intermedia (96)', role: 'Reduce la velocidad antes de dividir hacia el dial metónico y la plataforma e3.' },
+	m2: { n: 15, arbor: 'M', train: 'metonic', evidence: 'preserved', sourceNote: 'Frag. A · Piñón físico conservado en el eje M (micro-CT).', info: 'm2 · Piñón del dial metónico (15)', role: 'Engrana con n1 logrando exactamente 5/19 vueltas por año.' },
+	m3: { n: 27, arbor: 'M', train: 'saros', evidence: 'deduced', sourceNote: 'Sin rueda conservada · Piñón deducido por geometría para accionar e3 (Nature, 2006).', info: 'm3 · Piñón de precesión apsidal (27)', role: 'Mueve la gran plataforma e3 (223 dientes) a 1 revolución cada 8,8826 años.' },
+	n1: { n: 53, arbor: 'N', train: 'metonic', evidence: 'preserved', sourceNote: 'Frag. A · Rueda física conservada en el árbol metónico N (micro-CT).', info: 'n1 · Árbol de la espiral Metónica (53)', role: '5 vueltas = 235 meses lunares = 19 años solares (ciclo de Metón de Atenas).' },
+	n2: { n: 57, arbor: 'N', train: 'olympiad', evidence: 'deduced', sourceNote: 'Dial Olímpico e inscripciones conservados; engrane restituido (Nature, 2008).', info: 'n2 · Impulsor de la Olimpiada (57)', role: '5/19 · 57/60 = 1/4 de vuelta exacta por año solar.' },
+	n3: { n: 15, arbor: 'N', train: 'olympiad', evidence: 'deduced', sourceNote: 'Sin rueda física · Subtren Calípico deducido por fuentes epigráficas (76 años).', info: 'n3 · Impulsor Calípico (15 dientes)', role: 'Inicia la reducción hacia el ciclo de 76 años de Calipo.' },
+	o1: { n: 60, arbor: 'O', train: 'olympiad', evidence: 'deduced', sourceNote: 'Cuadrante de los Juegos conservado en micro-CT (Nature, 2008); rueda restituida.', info: 'o1 · Dial de los Juegos Panhelénicos (60)', role: '1 vuelta = 4 años: señala Olimpia, Delfos (Píticos), Istmia, Nemea, Dodona y Rodas.' },
+	p1: { n: 60, arbor: 'P', train: 'olympiad', evidence: 'deduced', sourceNote: 'Sin evidencia física · Reconstrucción deductiva del ciclo Calípico.', info: 'p1 · Reductor Calípico I (60 dientes)', role: 'Primera reducción 1:4 desde el eje metónico.' },
+	p2: { n: 12, arbor: 'P', train: 'olympiad', evidence: 'deduced', sourceNote: 'Sin evidencia física · Reconstrucción deductiva del ciclo Calípico.', info: 'p2 · Piñón Calípico II (12 dientes)', role: 'Segunda reducción 1:5 hacia q1.' },
+	q1: { n: 60, arbor: 'Q', train: 'olympiad', evidence: 'deduced', sourceNote: 'Sin rueda física · Ciclo de 76 años documentado en textos griegos.', info: 'q1 · Dial Calípico (60 dientes)', role: '1 vuelta = 76 años (4 ciclos metónicos = 27.759 días).' }
 };
 
 export const MESHES = [

@@ -37,6 +37,7 @@ export class SoundEngine {
 		this.voiceAnalyser = null;
 		this.voicePanner = null;
 		this.voiceData = null;
+		this.pendingVoiceEl = null;
 	}
 
 	ensure() {
@@ -141,12 +142,23 @@ export class SoundEngine {
 			if (document.hidden) this.ctx.suspend();
 			else if (this.playing || this.sfxEnabled) this.ctx.resume();
 		});
+		ctx.addEventListener('statechange', () => {
+			if (ctx.state === 'running' && this.pendingVoiceEl) {
+				this.connectVoiceElement(this.pendingVoiceEl);
+			}
+		});
 		return ctx;
 	}
 
 	resume() {
 		const ctx = this.ensure();
-		if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+		if (ctx && ctx.state === 'suspended') {
+			ctx.resume().then(() => {
+				if (this.pendingVoiceEl) this.connectVoiceElement(this.pendingVoiceEl);
+			}).catch(() => {});
+		} else if (ctx && ctx.state === 'running' && this.pendingVoiceEl) {
+			this.connectVoiceElement(this.pendingVoiceEl);
+		}
 		if (this.musicEnabled && !this.playing) this.startMusic();
 	}
 
@@ -306,12 +318,19 @@ export class SoundEngine {
 
 	/** Conecta un elemento HTMLAudioElement al bus espacial HRTF + analizador espectral del holograma. */
 	connectVoiceElement(audioEl) {
+		if (!audioEl || audioEl.__archConnected) return;
 		const ctx = this.ensure();
-		if (!ctx || !audioEl || audioEl.__archConnected) return;
+		if (!ctx) return;
+		if (ctx.state !== 'running') {
+			// Si el AudioContext sigue suspendido antes del primer gesto, no secuestrar aún la salida del <audio>
+			this.pendingVoiceEl = audioEl;
+			return;
+		}
 		try {
 			const src = ctx.createMediaElementSource(audioEl);
 			src.connect(this.voiceAnalyser);
 			audioEl.__archConnected = true;
+			if (this.pendingVoiceEl === audioEl) this.pendingVoiceEl = null;
 		} catch {
 			// Si el navegador ya vinculó el elemento o restringe MediaElementSource, suena directo
 		}

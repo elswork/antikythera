@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import {
-	GEARS, MESHES, RATES, TRAINS, ZODIAC, EGYPTIAN_MONTHS, PLANETS,
+	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
 } from './cosmos.js';
 
@@ -503,6 +503,8 @@ export class Mechanism {
 		this.explode = 0;
 		this.explodeTarget = 0;
 		this.xray = false;
+		this.evidenceMode = false;
+		this.evidenceRegistry = [];
 		this.finish = 'forged'; // 'forged' | 'shipwreck'
 		this.activeTrain = 'all';
 		this.caseState = 'closed'; // 'closed' | 'open' | 'extracted'
@@ -524,13 +526,46 @@ export class Mechanism {
 			metonic: new THREE.MeshStandardMaterial({ color: 0xc7a368, metalness: 0.90, roughness: 0.31, bumpMap: bump, bumpScale: 0.08, transparent: true }),
 			olympiad: new THREE.MeshStandardMaterial({ color: 0xb8925a, metalness: 0.90, roughness: 0.32, bumpMap: bump, bumpScale: 0.08, transparent: true }),
 			bronzeDark: new THREE.MeshStandardMaterial({ color: 0x7c5829, metalness: 0.86, roughness: 0.42, transparent: true }),
-			brassRail: new THREE.MeshStandardMaterial({ color: 0xe2be6f, metalness: 0.95, roughness: 0.22 }),
+			brassRail: new THREE.MeshStandardMaterial({ color: 0xe2be6f, metalness: 0.95, roughness: 0.22, transparent: true }),
 			steel: new THREE.MeshStandardMaterial({ color: 0x6b5a42, metalness: 0.82, roughness: 0.46, transparent: true }),
-			wood: new THREE.MeshStandardMaterial({ map: cedarWoodTexture(), roughness: 0.72, metalness: 0.06 }),
+			wood: new THREE.MeshStandardMaterial({ map: cedarWoodTexture(), roughness: 0.72, metalness: 0.06, transparent: true }),
 			gold: new THREE.MeshStandardMaterial({ color: 0xffcf54, metalness: 1.0, roughness: 0.16, emissive: 0x5c3a00, emissiveIntensity: 0.45 }),
 			silver: new THREE.MeshStandardMaterial({ color: 0xeef2f8, metalness: 0.94, roughness: 0.18 }),
 			obsidian: new THREE.MeshStandardMaterial({ color: 0x0b0c12, metalness: 0.35, roughness: 0.22 }),
 			pointer: new THREE.MeshStandardMaterial({ color: 0x453015, metalness: 0.84, roughness: 0.32 })
+		};
+
+		// Materiales semánticos para el modo «Evidencia vs. Hipótesis (UCL 2021)»
+		this.evidenceMats = {
+			preserved: new THREE.MeshStandardMaterial({
+				color: 0x2dd498,
+				emissive: 0x0b573b,
+				emissiveIntensity: 0.34,
+				metalness: 0.72,
+				roughness: 0.28,
+				bumpMap: bump,
+				bumpScale: 0.06,
+				transparent: true
+			}),
+			deduced: new THREE.MeshStandardMaterial({
+				color: 0xf5b841,
+				emissive: 0x613e04,
+				emissiveIntensity: 0.32,
+				metalness: 0.74,
+				roughness: 0.29,
+				bumpMap: bump,
+				bumpScale: 0.06,
+				transparent: true
+			}),
+			hypothetical: new THREE.MeshStandardMaterial({
+				color: 0x47d7ff,
+				emissive: 0x0a4866,
+				emissiveIntensity: 0.40,
+				metalness: 0.44,
+				roughness: 0.22,
+				transparent: true,
+				opacity: 0.88
+			})
 		};
 
 		this.trainMats = {
@@ -590,8 +625,8 @@ export class Mechanism {
 		}
 
 		// Puertas batientes con inscripciones griegas del manual del usuario antiguo
-		this.doorMatFront = new THREE.MeshStandardMaterial({ map: this.coverTexture('front', false), metalness: 0.78, roughness: 0.46 });
-		this.doorMatBack = new THREE.MeshStandardMaterial({ map: this.coverTexture('back', false), metalness: 0.78, roughness: 0.46 });
+		this.doorMatFront = new THREE.MeshStandardMaterial({ map: this.coverTexture('front', false), metalness: 0.78, roughness: 0.46, transparent: true });
+		this.doorMatBack = new THREE.MeshStandardMaterial({ map: this.coverTexture('back', false), metalness: 0.78, roughness: 0.46, transparent: true });
 
 		const mkDoor = (z, side, faceMat, name) => {
 			const hinge = new THREE.Group();
@@ -690,6 +725,7 @@ export class Mechanism {
 			pillar.position.set(x, y, (PLATE.front + PLATE.backDial) / 2);
 			this.core.add(pillar);
 			this.pillars.push(pillar);
+			this.tagEvidence(pillar, 'deduced');
 		}
 
 		// Puentes internos de soporte (conservados en los fragmentos A y B)
@@ -698,6 +734,7 @@ export class Mechanism {
 			br.position.set(bx, by, bz);
 			this.addLayered(br, bz);
 			this.bridges.push(br);
+			this.tagEvidence(br, 'preserved');
 		}
 
 		// Anillo móvil del Calendario Egipcio
@@ -750,9 +787,34 @@ export class Mechanism {
 		if (this.lastGlyphs) this.setSarosGlyphs(this.lastGlyphs);
 	}
 
+	tagEvidence(mesh, tier) {
+		if (!mesh || !this.evidenceMats[tier]) return mesh;
+		mesh.userData.evidenceTier = tier;
+		mesh.userData.normalMat = mesh.material;
+		this.evidenceRegistry.push(mesh);
+		return mesh;
+	}
+
+	setEvidenceMode(on) {
+		const next = !!on;
+		if (next && this.activeTrain !== 'all') {
+			this.setActiveTrain('all');
+		}
+		this.evidenceMode = next;
+		this.highlight(null);
+		for (const mesh of this.evidenceRegistry) {
+			mesh.material = this.evidenceMode
+				? this.evidenceMats[mesh.userData.evidenceTier]
+				: mesh.userData.normalMat;
+		}
+	}
+
 	setActiveTrain(trainId) {
 		this.activeTrain = TRAINS[trainId] ? trainId : 'all';
 		const filterOn = this.activeTrain !== 'all';
+		if (filterOn && this.evidenceMode) {
+			this.setEvidenceMode(false);
+		}
 		for (const [tid, m] of Object.entries(this.trainMats)) {
 			const match = !filterOn || tid === this.activeTrain;
 			m.opacity = match ? 1.0 : 0.24;
@@ -806,6 +868,8 @@ export class Mechanism {
 			if (id === 'a1') continue;
 			const r = RADIUS[id];
 			const thick = id === 'b1' || id === 'e3' ? 2.2 : 1.65;
+			const tier = g.evidence || 'preserved';
+			const tierMeta = EVIDENCE_TIERS[tier];
 			const mesh = new THREE.Mesh(gearGeometry(g.n, r, thick), this.trainMats[g.train] || this.mat.solar);
 			mesh.rotation.z = phase[id] || 0;
 			mesh.userData = {
@@ -815,8 +879,13 @@ export class Mechanism {
 				baseZ: Z[id],
 				info: g.info,
 				role: g.role,
-				rate: RATES[g.arbor]
+				rate: RATES[g.arbor],
+				evidence: tier,
+				evidenceBadge: tierMeta.badge,
+				evidenceHex: tierMeta.hex,
+				sourceNote: g.sourceNote
 			};
+			this.tagEvidence(mesh, tier);
 			mesh.position.z = Z[id];
 			this.arbors[g.arbor].add(mesh);
 			this.layered.push(mesh);
@@ -824,13 +893,15 @@ export class Mechanism {
 		}
 
 		// Ejes y chavetas transversales de bronce
-		for (const [, g] of Object.entries(this.arbors)) {
+		for (const [arborName, g] of Object.entries(this.arbors)) {
 			const zs = g.children.filter((c) => c.userData.gearId).map((c) => c.userData.baseZ);
 			if (!zs.length) continue;
 			const z0 = Math.min(...zs) - 1.8, z1 = Math.max(...zs) + 1.8;
 			const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1, 10), this.mat.steel);
 			rod.rotation.x = Math.PI / 2;
 			rod.userData = { rodRange: [z0, z1] };
+			const arborTier = ['O', 'P', 'Q'].includes(arborName) ? 'deduced' : 'preserved';
+			this.tagEvidence(rod, arborTier);
 			g.add(rod);
 			this.layered.push(rod);
 		}
@@ -840,12 +911,14 @@ export class Mechanism {
 		pin.rotation.x = Math.PI / 2;
 		pin.position.set(9.6, 0, Z.k1 - 1.3);
 		pin.userData.baseZ = Z.k1 - 1.3;
+		this.tagEvidence(pin, 'preserved');
 		this.arbors.K1.add(pin);
 		this.layered.push(pin);
 
 		const slot = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.0, 0.7), this.mat.obsidian);
 		slot.position.set(8.5, 0, Z.k2 + 0.9);
 		slot.userData.baseZ = Z.k2 + 0.9;
+		this.tagEvidence(slot, 'preserved');
 		this.arbors.K2.add(slot);
 		this.layered.push(slot);
 	}
@@ -863,9 +936,14 @@ export class Mechanism {
 			train: 'cosmos',
 			teeth: 63,
 			baseZ: 7.5,
-			info: 'Rueda fija de 63 dientes (Cosmos UCL 2021)',
-			role: 'Fija al bastidor central; al girar b1 arrastra los epiciclos de Venus (462 años) y Saturno (442 años).'
+			info: 'Rueda fija de 63 dientes (Frag. D · UCL 2021)',
+			role: 'Fija al bastidor central; al girar b1 arrastra los epiciclos de Venus (462 años) y Saturno (442 años).',
+			evidence: 'preserved',
+			evidenceBadge: EVIDENCE_TIERS.preserved.badge,
+			evidenceHex: EVIDENCE_TIERS.preserved.hex,
+			sourceNote: 'Frag. D · Rueda física real de 63 dientes conservada; su encaje en Venus fue deducido por UCL (2021).'
 		};
+		this.tagEvidence(fixedSun, 'preserved');
 		this.addLayered(fixedSun, 7.5, this.cosmosGroup);
 		this.gearMeshes.push(fixedSun);
 
@@ -879,6 +957,8 @@ export class Mechanism {
 
 		PLANETS.forEach((p, idx) => {
 			const zLayer = 10.5 + idx * 3.6;
+			const hypoMeta = EVIDENCE_TIERS.hypothetical;
+			const hypoNote = 'Hipótesis deductiva UCL (Scientific Reports, 2021) a partir de inscripciones CT · Sin pieza física conservada.';
 			if (p.inner) {
 				// Centro del epiciclo en (0, R_INF) del portador solar
 				const epiHub = new THREE.Group();
@@ -895,8 +975,13 @@ export class Mechanism {
 					teeth: p.teeth[1],
 					baseZ: zLayer,
 					info: `Epiciclo de ${p.es} (${p.gr}) · relación ${p.syn}/${p.yrs}`,
-					role: `Su pasador dorado a ${pinR.toFixed(1)} mm guía la aguja ranurada reproduciendo las estaciones retrógradas de ${p.es}.`
+					role: `Su pasador dorado a ${pinR.toFixed(1)} mm guía la aguja ranurada reproduciendo las estaciones retrógradas de ${p.es}.`,
+					evidence: 'hypothetical',
+					evidenceBadge: hypoMeta.badge,
+					evidenceHex: hypoMeta.hex,
+					sourceNote: hypoNote
 				};
+				this.tagEvidence(wheel, 'hypothetical');
 				epiHub.add(wheel);
 				this.layered.push(wheel);
 				this.gearMeshes.push(wheel);
@@ -906,6 +991,7 @@ export class Mechanism {
 				pin.rotation.x = Math.PI / 2;
 				pin.position.set(0, pinR, zLayer + 1.3);
 				pin.userData.baseZ = zLayer + 1.3;
+				this.tagEvidence(pin, 'hypothetical');
 				const pinHolder = new THREE.Group();
 				pinHolder.add(pin);
 				epiHub.add(pinHolder);
@@ -918,6 +1004,7 @@ export class Mechanism {
 				const arm = new THREE.Mesh(slottedPointerGeometry(slotMin, slotMax, slotMax + 4, 2.8, 1.65, 0.7), this.mat.bronzeDark);
 				arm.position.z = zLayer + 1.8;
 				arm.userData.baseZ = zLayer + 1.8;
+				this.tagEvidence(arm, 'hypothetical');
 				follower.add(arm);
 				this.cosmosGroup.add(follower);
 				this.layered.push(arm);
@@ -936,8 +1023,13 @@ export class Mechanism {
 					teeth: p.teeth[0],
 					baseZ: zLayer,
 					info: `Rueda deferente de ${p.es} (${p.gr}) · ${p.syn}/${p.yrs}`,
-					role: `Gira al periodo heliocéntrico de ${p.es} portando el epiciclo anual que genera su bucle retrógrado.`
+					role: `Gira al periodo heliocéntrico de ${p.es} portando el epiciclo anual que genera su bucle retrógrado.`,
+					evidence: 'hypothetical',
+					evidenceBadge: hypoMeta.badge,
+					evidenceHex: hypoMeta.hex,
+					sourceNote: hypoNote
 				};
+				this.tagEvidence(defWheel, 'hypothetical');
 				deferent.add(defWheel);
 				this.layered.push(defWheel);
 				this.gearMeshes.push(defWheel);
@@ -955,8 +1047,13 @@ export class Mechanism {
 					teeth: p.teeth[1],
 					baseZ: zLayer + 1.2,
 					info: `Epiciclo paraláctico de ${p.es} (${p.teeth[1]} dientes)`,
-					role: `Introduce la paralaje anual terrestre (radio ${pinR.toFixed(1)} mm) sobre la aguja de ${p.es}.`
+					role: `Introduce la paralaje anual terrestre (radio ${pinR.toFixed(1)} mm) sobre la aguja de ${p.es}.`,
+					evidence: 'hypothetical',
+					evidenceBadge: hypoMeta.badge,
+					evidenceHex: hypoMeta.hex,
+					sourceNote: hypoNote
 				};
+				this.tagEvidence(epiWheel, 'hypothetical');
 				epiHub.add(epiWheel);
 				this.layered.push(epiWheel);
 				this.gearMeshes.push(epiWheel);
@@ -965,6 +1062,7 @@ export class Mechanism {
 				pin.rotation.x = Math.PI / 2;
 				pin.position.set(0, pinR, zLayer + 2.0);
 				pin.userData.baseZ = zLayer + 2.0;
+				this.tagEvidence(pin, 'hypothetical');
 				const pinHolder = new THREE.Group();
 				pinHolder.add(pin);
 				epiHub.add(pinHolder);
@@ -976,6 +1074,7 @@ export class Mechanism {
 				const arm = new THREE.Mesh(slottedPointerGeometry(slotMin, slotMax, slotMax + 3.5, 2.6, 1.6, 0.65), this.mat.bronzeDark);
 				arm.position.z = zLayer + 2.3;
 				arm.userData.baseZ = zLayer + 2.3;
+				this.tagEvidence(arm, 'hypothetical');
 				follower.add(arm);
 				this.cosmosGroup.add(follower);
 				this.layered.push(arm);
@@ -990,6 +1089,7 @@ export class Mechanism {
 			const tube = new THREE.Mesh(new THREE.CylinderGeometry(rTube, rTube, 1, 18, 1, true), this.mat.bronzeDark);
 			tube.rotation.x = Math.PI / 2;
 			tube.userData = { rodRange: [Z.b1 + 1 + i * 2.5, PLATE.front + 2.5 + i * 0.65] };
+			this.tagEvidence(tube, 'hypothetical');
 			this.cosmosGroup.add(tube);
 			this.layered.push(tube);
 		}
@@ -1003,7 +1103,7 @@ export class Mechanism {
 		this.core.add(this.front);
 		this.pointerBeads = {};
 
-		const mkPointer = (len, width, z, mat = this.mat.pointer) => {
+		const mkPointer = (len, width, z, mat = this.mat.pointer, tier = 'deduced') => {
 			const g = new THREE.Group();
 			const shape = new THREE.Shape();
 			shape.moveTo(-width / 2, -4.5);
@@ -1013,18 +1113,19 @@ export class Mechanism {
 			shape.closePath();
 			const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.65, bevelEnabled: false }), mat);
 			m.position.z = z;
+			this.tagEvidence(m, tier);
 			g.add(m);
 			this.front.add(g);
 			return g;
 		};
 
 		this.ptr = {};
-		this.ptr.date = mkPointer(65.5, 2.2, 0.0);
+		this.ptr.date = mkPointer(65.5, 2.2, 0.0, this.mat.pointer, 'deduced');
 
 		const planetRadii = [20.5, 25.5, 35.5, 40.5, 45.2];
 		PLANETS.forEach((p, i) => {
 			const radius = planetRadii[i];
-			const g = mkPointer(radius + 2.5, 1.5, 0.8 + i * 0.75);
+			const g = mkPointer(radius + 2.5, 1.5, 0.8 + i * 0.75, this.mat.pointer, 'hypothetical');
 			const bead = new THREE.Mesh(
 				new THREE.SphereGeometry(2.15, 20, 14),
 				new THREE.MeshStandardMaterial({
@@ -1039,15 +1140,18 @@ export class Mechanism {
 			const bezel = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.4, 8, 20), this.mat.gold);
 			bead.position.set(0, radius, 1.85 + i * 0.75);
 			bezel.position.copy(bead.position);
+			this.tagEvidence(bead, 'hypothetical');
+			this.tagEvidence(bezel, 'hypothetical');
 			g.add(bead, bezel);
 			this.ptr[p.id] = g;
 			this.pointerBeads[p.id] = bead;
 		});
 
 		// Sol verdadero con esfera áurea radiante
-		this.ptr.sun = mkPointer(30.5, 2.1, 4.9, this.mat.gold);
+		this.ptr.sun = mkPointer(30.5, 2.1, 4.9, this.mat.gold, 'deduced');
 		const sunBall = new THREE.Mesh(new THREE.SphereGeometry(3.4, 24, 18), this.mat.gold);
 		sunBall.position.set(0, 30.5, 6.6);
+		this.tagEvidence(sunBall, 'deduced');
 		this.ptr.sun.add(sunBall);
 		this.pointerBeads.sun = sunBall;
 
@@ -1055,21 +1159,25 @@ export class Mechanism {
 		this.ptr.node = new THREE.Group();
 		const dragon = new THREE.Mesh(new THREE.BoxGeometry(1.25, 102, 0.55), this.mat.steel);
 		dragon.position.z = 5.7;
+		this.tagEvidence(dragon, 'hypothetical');
 		this.ptr.node.add(dragon);
 		for (const s of [1, -1]) {
 			const head = new THREE.Mesh(new THREE.ConeGeometry(2.2, 5.5, 4), s > 0 ? this.mat.gold : this.mat.silver);
 			head.position.set(0, s * 51, 5.7);
 			head.rotation.z = s > 0 ? 0 : Math.PI;
+			this.tagEvidence(head, 'hypothetical');
 			this.ptr.node.add(head);
 		}
 		this.front.add(this.ptr.node);
 
-		// Aguja de la Luna + esfera diferencial mitad plata / mitad obsidiana
-		this.ptr.moon = mkPointer(53, 2.4, 7.2, this.mat.silver);
+		// Aguja de la Luna + esfera diferencial mitad plata / mitad obsidiana (conservada en Frag. C)
+		this.ptr.moon = mkPointer(53, 2.4, 7.2, this.mat.silver, 'preserved');
 		this.moonBall = new THREE.Group();
 		this.moonBall.position.set(0, 13.5, 10.2);
 		const silverHalf = new THREE.Mesh(new THREE.SphereGeometry(4.6, 28, 18, 0, Math.PI), this.mat.silver);
 		const darkHalf = new THREE.Mesh(new THREE.SphereGeometry(4.6, 28, 18, Math.PI, Math.PI), this.mat.obsidian);
+		this.tagEvidence(silverHalf, 'preserved');
+		this.tagEvidence(darkHalf, 'preserved');
 		this.moonBall.add(silverHalf, darkHalf);
 		const moonTip = new THREE.Object3D();
 		moonTip.position.set(0, 50, 8.0);
@@ -1079,6 +1187,7 @@ export class Mechanism {
 		const hub = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.2, 12.5, 24), this.mat.bronzeDark);
 		hub.rotation.x = Math.PI / 2;
 		hub.position.z = 5.2;
+		this.tagEvidence(hub, 'preserved');
 		this.front.add(hub);
 	}
 
@@ -1089,13 +1198,15 @@ export class Mechanism {
 		this.layered.push(this.back);
 		this.core.add(this.back);
 
-		const mkArm = (center, len, mat = this.mat.pointer) => {
+		const mkArm = (center, len, mat = this.mat.pointer, tier = 'deduced') => {
 			const g = new THREE.Group();
 			g.position.set(center[0], center[1], 0);
 			const arm = new THREE.Mesh(new THREE.BoxGeometry(1.8, len, 0.7), mat);
 			arm.position.y = len / 2 - 3;
 			const hub = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 2.8, 16), this.mat.bronzeDark);
 			hub.rotation.x = Math.PI / 2;
+			this.tagEvidence(arm, tier);
+			this.tagEvidence(hub, tier);
 			g.add(arm, hub);
 			this.back.add(g);
 			return g;
@@ -1106,6 +1217,7 @@ export class Mechanism {
 		const mkFollower = (arm) => {
 			const f = new THREE.Mesh(new THREE.SphereGeometry(2.1, 16, 12), this.mat.gold);
 			f.position.z = -1.3;
+			this.tagEvidence(f, 'deduced');
 			arm.add(f);
 			return f;
 		};
@@ -1133,8 +1245,13 @@ export class Mechanism {
 			teeth: 48,
 			info: GEARS.a1.info,
 			role: GEARS.a1.role,
-			rate: RATES.A
+			rate: RATES.A,
+			evidence: 'deduced',
+			evidenceBadge: EVIDENCE_TIERS.deduced.badge,
+			evidenceHex: EVIDENCE_TIERS.deduced.hex,
+			sourceNote: GEARS.a1.sourceNote
 		};
+		this.tagEvidence(crown, 'deduced');
 		this.crankSpin = new THREE.Group();
 		this.crank.add(this.crankSpin);
 		this.crankSpin.add(crown);
@@ -1144,10 +1261,12 @@ export class Mechanism {
 		const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, shaftLen, 12), this.mat.steel);
 		shaft.rotation.z = Math.PI / 2;
 		shaft.position.x = shaftLen / 2;
+		this.tagEvidence(shaft, 'hypothetical');
 		this.crankSpin.add(shaft);
 
 		const arm = new THREE.Mesh(new THREE.BoxGeometry(3.5, 36, 5.5), this.mat.brassRail);
 		arm.position.set(shaftLen, 16, 0);
+		this.tagEvidence(arm, 'hypothetical');
 		this.crankSpin.add(arm);
 
 		this.knob = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 22, 18), this.mat.wood);
@@ -1155,10 +1274,12 @@ export class Mechanism {
 		this.knob.position.set(shaftLen + 11, 32, 0);
 		this.knob.name = 'crank-knob';
 		this.knob.userData.interact = 'crank';
+		this.tagEvidence(this.knob, 'hypothetical');
 		// Casquillo dorado del pomo para identificarlo visualmente como interactivo
 		const cap = new THREE.Mesh(new THREE.SphereGeometry(4.9, 16, 12), this.mat.gold);
 		cap.position.set(shaftLen + 22, 32, 0);
 		cap.userData.interact = 'crank';
+		this.tagEvidence(cap, 'hypothetical');
 		this.crankSpin.add(this.knob, cap);
 	}
 
@@ -1277,10 +1398,19 @@ export class Mechanism {
 			p.position.z = ((PLATE.front + PLATE.backDial) / 2) * f;
 		}
 
-		const plateAlpha = this.xray ? 0.13 : Math.max(0.18, 1 - this.explode * 0.78);
+		const plateAlpha = this.xray
+			? 0.13
+			: this.evidenceMode
+			? 0.26
+			: Math.max(0.18, 1 - this.explode * 0.78);
 		for (const m of [this.mat.frontFace, this.mat.backFace, this.mat.plateEdge, this.mat.plateInner, this.egyptMat]) {
 			m.opacity = plateAlpha;
 			m.depthWrite = plateAlpha > 0.94;
+		}
+		const boxAlpha = this.evidenceMode ? 0.22 : 1.0;
+		for (const m of [this.mat.wood, this.mat.brassRail, this.doorMatFront, this.doorMatBack]) {
+			m.opacity = boxAlpha;
+			m.depthWrite = boxAlpha > 0.95;
 		}
 	}
 

@@ -24,13 +24,19 @@ try {
 } catch { /* sin almacenamiento */ }
 
 const unlockAudio = (e) => {
-	if (e?.target?.id === 'btnMusic') return;
+	if (e?.target?.closest?.('#btnMusic')) return;
 	sound.resume();
-	window.removeEventListener('pointerdown', unlockAudio);
-	window.removeEventListener('keydown', unlockAudio);
+	const closingTour = e?.target?.closest?.('[data-tour-cmd="close"], [data-action="masterclass"]');
+	if (!closingTour && hologram?.waitingAudioUnlock) {
+		hologram.unlockBlockedAudio();
+	}
+	if (sound.ctx?.state === 'running' && !hologram?.waitingAudioUnlock) {
+		window.removeEventListener('pointerdown', unlockAudio, true);
+		window.removeEventListener('keydown', unlockAudio, true);
+	}
 };
-window.addEventListener('pointerdown', unlockAudio);
-window.addEventListener('keydown', unlockAudio);
+window.addEventListener('pointerdown', unlockAudio, true);
+window.addEventListener('keydown', unlockAudio, true);
 
 /* ------------------------------------------------------------------ */
 /*  Estado de simulación                                               */
@@ -63,6 +69,7 @@ const sim = {
 	notifications: true,
 	sound: true,
 	help: false,
+	sciencePanel: false,
 	warp: null // { fromJd, toJd, t, dur }
 };
 
@@ -229,6 +236,35 @@ const actions = {
 	explode: () => {
 		setExplodeValue(mech.explodeTarget > 0.35 ? 0 : 0.85);
 	},
+	evidence: () => {
+		const next = !mech.evidenceMode;
+		if (next && hologram?.active && !hologram.paused) {
+			hologram.togglePause();
+		}
+		mech.setEvidenceMode(next);
+		if (next) {
+			const sel = $('trainSelect');
+			if (sel) sel.value = 'all';
+			if (mech.caseState === 'closed') {
+				mech.caseState = 'extracted';
+				sound.playCaseSound('slide');
+			}
+			if (mech.explodeTarget < 0.28) {
+				setExplodeValue(0.32);
+			}
+			const gr = $('gearReadout');
+			if (gr) {
+				gr.textContent = '🏺 Modo Evidencia: Verde = conservado físicamente (Frag. A–D) · Ámbar = deducción documental · Cian = hipótesis deductiva UCL 2021.';
+			}
+		}
+		syncDomButtons();
+	},
+	sciencePanel: () => {
+		sim.sciencePanel = !sim.sciencePanel;
+		const sp = $('sciencePanel');
+		if (sp) sp.hidden = !sim.sciencePanel;
+		syncDomButtons();
+	},
 	xray: () => {
 		mech.xray = !mech.xray;
 		syncDomButtons();
@@ -241,7 +277,7 @@ const actions = {
 		mech.setActiveTrain(tid);
 		const sel = $('trainSelect');
 		if (sel && sel.value !== mech.activeTrain) sel.value = mech.activeTrain;
-		panel.dirty = true;
+		syncDomButtons();
 	},
 	scale: () => {
 		sim.customScale = null;
@@ -313,6 +349,22 @@ function syncDomButtons() {
 		bx.setAttribute('aria-pressed', String(mech.xray));
 		bx.textContent = mech.xray ? '🔬 Rayos X: Sí' : '🔬 Rayos X';
 	}
+	const bev = $('btnEvidence');
+	if (bev) {
+		bev.setAttribute('aria-pressed', String(mech.evidenceMode));
+		bev.textContent = mech.evidenceMode ? '🏺 Evidencia: Sí' : '🏺 Evidencia';
+	}
+	const bs3d = $('btnScience3D');
+	if (bs3d) {
+		bs3d.setAttribute('aria-pressed', String(mech.evidenceMode));
+		bs3d.textContent = mech.evidenceMode
+			? '🏺 Mapa de Evidencia 3D: Activo (pulsar para restaurar bronce)'
+			: '🏺 Colorear Evidencia vs. Hipótesis en el 3D';
+	}
+	const bstop = $('btnScienceTop');
+	if (bstop) {
+		bstop.setAttribute('aria-expanded', String(sim.sciencePanel));
+	}
 	const bf = $('btnFinish');
 	if (bf) bf.textContent = mech.finish === 'forged' ? '✨ Oro Forjado' : '🏺 Naufragio';
 	const bn = $('btnNotify');
@@ -341,6 +393,7 @@ function simView() {
 		caseLabel: mech.caseLabel(),
 		explodeVal: mech.explodeTarget,
 		xray: mech.xray,
+		evidence: mech.evidenceMode,
 		finish: mech.finish,
 		activeTrain: mech.activeTrain,
 		scale: Number(currentScale().toFixed(1)),
@@ -821,7 +874,12 @@ function inspectGear(userData) {
 	panel.info.gear = userData;
 	panel.dirty = true;
 	const gr = $('gearReadout');
-	if (gr) gr.textContent = `⚙ ${userData.info} — ${userData.role}`;
+	if (gr) {
+		const prov = userData.evidenceBadge
+			? ` · [${userData.evidenceBadge}: ${userData.sourceNote || ''}]`
+			: '';
+		gr.textContent = `⚙ ${userData.info} — ${userData.role}${prov}`;
+	}
 }
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -993,6 +1051,8 @@ window.addEventListener('keydown', (e) => {
 	const map = {
 		' ': 'play',
 		m: 'masterclass',
+		i: 'sciencePanel',
+		c: 'evidence',
 		ArrowRight: 'faster',
 		ArrowLeft: 'slower',
 		r: 'reverse',
@@ -1015,9 +1075,14 @@ window.addEventListener('keydown', (e) => {
 	} else if (hologram?.active && e.key === '[') {
 		e.preventDefault();
 		hologram.prevStep();
-	} else if (hologram?.active && e.key === 'Escape') {
-		e.preventDefault();
-		hologram.stop();
+	} else if (e.key === 'Escape') {
+		if (sim.sciencePanel) {
+			e.preventDefault();
+			actions.sciencePanel();
+		} else if (hologram?.active) {
+			e.preventDefault();
+			hologram.stop();
+		}
 	}
 });
 
@@ -1216,9 +1281,12 @@ function applyUrlParams() {
 	}
 	if (q.has('despiece')) setExplodeValue(+q.get('despiece') || 0.85);
 	if (q.get('rayosx') === '1') mech.xray = true;
+	if (q.get('ciencia') === '1') actions.sciencePanel();
+	if (q.get('evidencia') === '1') actions.evidence();
 	if (q.get('avisos') === '0') { sim.notifications = false; herald.setEnabled(false); }
-	if (q.get('guia') === '1' || q.get('modo') === 'arquimedes') {
-		setTimeout(() => hologram?.start(0), 220);
+	// Arrancar automáticamente la charla del Holograma de Arquímedes al entrar en la página (salvo ?guia=0)
+	if (q.get('guia') !== '0' && q.get('evidencia') !== '1') {
+		setTimeout(() => hologram?.start(0), 180);
 	}
 	syncDomButtons();
 }
@@ -1226,6 +1294,8 @@ function applyUrlParams() {
 function syncTourDom(st) {
 	const tp = $('tourPanel');
 	if (tp) tp.hidden = !st.active;
+	const bu = $('btnUnlockVoice');
+	if (bu) bu.hidden = !(st.active && st.waitingAudioUnlock);
 	if (st.active) {
 		const tk = $('tourKicker');
 		if (tk) tk.textContent = `CAPÍTULO ${st.roman} DE VIII · ${st.gr}`;
@@ -1236,7 +1306,7 @@ function syncTourDom(st) {
 		const tf = $('tourProgressFill');
 		if (tf) tf.style.width = `${Math.round(st.progress * 100)}%`;
 		const bp = $('btnTourPause');
-		if (bp) bp.textContent = st.paused ? '▶ Seguir' : '❚❚ Pausa';
+		if (bp) bp.textContent = st.waitingAudioUnlock ? '🔊 Activar voz' : st.paused ? '▶ Seguir' : '❚❚ Pausa';
 		document.querySelectorAll('[data-tour-step]').forEach((btn) => {
 			if (Number(btn.dataset.tourStep) === st.stepIdx) btn.setAttribute('aria-current', 'step');
 			else btn.removeAttribute('aria-current');
@@ -1303,6 +1373,7 @@ async function init() {
 		setTrain: (tid) => actions.setTrain(tid),
 		setExplode: (v) => setExplodeValue(v),
 		setXray: (on) => { mech.xray = !!on; syncDomButtons(); },
+		setEvidence: (on) => { mech.setEvidenceMode(!!on); syncDomButtons(); },
 		setFinish: (mode) => { mech.setFinish(mode); syncDomButtons(); },
 		setCaseState: (targetState) => {
 			if (mech.caseState === targetState) return;
@@ -1347,6 +1418,10 @@ async function init() {
 
 	$('btnVR').addEventListener('click', () => startXR('vr'));
 	$('btnAR').addEventListener('click', () => startXR('ar'));
+	$('btnUnlockVoice')?.addEventListener('click', () => {
+		sound.resume();
+		hologram?.unlockBlockedAudio();
+	});
 	document.querySelectorAll('[data-action]').forEach((b) => {
 		b.addEventListener('click', () => {
 			sound.resume();
