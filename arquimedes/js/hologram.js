@@ -45,14 +45,14 @@ export const MASTERCLASS_STEPS = [
 				caseState: 'closed',
 				speedIdx: 4,
 				playing: true,
-				cam: { pos: [0.36, 1.38, 0.22], target: [0.22, 1.24, -0.92] },
+				cam: { pos: [0.44, 1.38, 0.42], target: [0.22, 1.24, -0.92] },
 				target: { kind: 'door', label: '📦 Tamaño real original (33 × 20 cm)' }
 			},
 			{
 				at: 0.56,
 				scale: 1.0,
 				caseState: 'open',
-				cam: { pos: [0.08, 1.26, -0.26], target: [0.0, 1.18, -1.0] },
+				cam: { pos: [0.28, 1.30, -0.02], target: [0.02, 1.19, -0.98] },
 				target: { kind: 'egypt', label: '🏛️ Apertura del relicario original 1:1' }
 			}
 		]
@@ -71,7 +71,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.35,
+				scale: 2.05,
 				rotY: 0,
 				caseState: 'extracted',
 				train: 'all',
@@ -79,15 +79,15 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.22,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.72, 1.56, 0.44], target: [0.10, 1.40, -0.78] },
-				target: { kind: 'gear', id: 'b2', label: '⚙ Ampliado ×2,4 · Árbol Coaxial Maestro (b2)' }
+				cam: { pos: [-0.95, 1.56, 0.72], target: [0.04, 1.36, -0.68] },
+				target: { kind: 'gear', id: 'b2', label: '⚙ Ampliado ×2 · Árbol Coaxial Maestro (b2)' }
 			},
 			{
 				at: 0.54,
-				scale: 2.35,
+				scale: 2.05,
 				explode: 0.36,
-				cam: { pos: [-0.92, 1.48, -0.10], target: [0.0, 1.40, -0.68] },
-				target: { kind: 'gear', id: 'c2', label: '⚙ 35 Engranajes de Dientes Triangulares' }
+				cam: { pos: [-1.12, 1.52, 0.44], target: [0.0, 1.36, -0.66] },
+				target: { kind: 'gear', id: 'c2', label: '⚙ Portada y 35 Engranajes Triangulares' }
 			}
 		]
 	},
@@ -105,7 +105,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.35,
+				scale: 2.05,
 				rotY: 0,
 				caseState: 'extracted',
 				train: 'solar',
@@ -113,18 +113,18 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.14,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [0.68, 1.46, 0.06], target: [0.16, 1.38, -0.60] },
+				cam: { pos: [0.96, 1.50, 0.62], target: [0.08, 1.35, -0.64] },
 				target: { kind: 'crank', label: '⚙ Manivela y Corona a1 (48 dientes)' }
 			},
 			{
 				at: 0.34,
-				cam: { pos: [-0.42, 1.46, 0.20], target: [0.0, 1.40, -0.60] },
+				cam: { pos: [-0.78, 1.48, 0.72], target: [0.0, 1.36, -0.62] },
 				target: { kind: 'gear', id: 'b1', label: '☀ Gran Rueda Solar b1 (223 dientes)' }
 			},
 			{
 				at: 0.68,
-				explode: 0.03,
-				cam: { pos: [0.02, 1.44, 0.24], target: [0.0, 1.41, -0.58] },
+				explode: 0.04,
+				cam: { pos: [-0.42, 1.46, 0.78], target: [0.0, 1.36, -0.60] },
 				target: { kind: 'pointer', id: 'sun', label: '📅 Anillo Egipcio (365d) y Zodiaco' }
 			}
 		]
@@ -143,22 +143,22 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.4,
+				scale: 2.05,
 				rotY: 0,
 				caseState: 'extracted',
 				train: 'cosmos',
 				xray: false,
-				explode: 0.28,
+				explode: 0.26,
 				speedIdx: 7,
 				playing: true,
 				sightlines: true,
-				cam: { pos: [-0.56, 1.50, 0.24], target: [0.0, 1.41, -0.58] },
+				cam: { pos: [-0.88, 1.52, 0.68], target: [0.0, 1.36, -0.62] },
 				target: { kind: 'gear', id: 'epi_venus', label: '🪐 Epiciclo de Venus (relación 289/462)' }
 			},
 			{
 				at: 0.50,
 				explode: 0.14,
-				cam: { pos: [0.22, 1.48, 0.62], target: [0.06, 1.46, -0.75] },
+				cam: { pos: [0.46, 1.52, 0.96], target: [0.08, 1.42, -0.72] },
 				target: { kind: 'pointer', id: 'mars', label: '♂ Aguja Ranurada y Retrogradación de Marte' }
 			}
 		]
@@ -177,28 +177,28 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.4,
-				rotY: 0.24,
+				scale: 2.05,
+				rotY: 0.20,
 				caseState: 'extracted',
 				train: 'lunar',
 				xray: false,
-				explode: 0.48,
+				explode: 0.46,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-1.06, 1.46, -0.14], target: [0.0, 1.38, -0.72] },
+				cam: { pos: [-1.26, 1.50, 0.46], target: [0.0, 1.35, -0.66] },
 				target: { kind: 'gear', id: 'd2', label: '🌙 Rueda Sideral d2 (127 dientes · 254/19)' }
 			},
 			{
 				at: 0.45,
-				explode: 0.56,
-				cam: { pos: [-0.82, 1.38, -0.34], target: [-0.02, 1.35, -0.76] },
+				explode: 0.54,
+				cam: { pos: [-1.14, 1.44, 0.24], target: [0.0, 1.34, -0.68] },
 				target: { kind: 'gear', id: 'k1', label: '⚙ Pasador y Ranura k1 / k2 (Hiparco)' }
 			},
 			{
 				at: 0.80,
 				rotY: 0,
-				explode: 0.06,
-				cam: { pos: [0.06, 1.46, 0.08], target: [0.0, 1.43, -0.56] },
+				explode: 0.08,
+				cam: { pos: [-0.36, 1.46, 0.68], target: [0.0, 1.38, -0.60] },
 				target: { kind: 'moonBall', label: '🌗 Esfera Diferencial Plata / Obsidiana' }
 			}
 		]
@@ -217,7 +217,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.35,
+				scale: 2.05,
 				rotY: Math.PI,
 				caseState: 'extracted',
 				train: 'metonic',
@@ -225,13 +225,13 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 7,
 				playing: true,
-				cam: { pos: [0.04, 1.60, 0.22], target: [0.0, 1.56, -0.60] },
+				cam: { pos: [-0.42, 1.56, 0.18], target: [0.0, 1.48, -1.28] },
 				target: { kind: 'metonic', label: '📅 Espiral Metónica (19 años = 235 lunas)' }
 			},
 			{
 				at: 0.62,
 				train: 'olympiad',
-				cam: { pos: [0.16, 1.55, -0.02], target: [0.06, 1.53, -0.62] },
+				cam: { pos: [0.36, 1.54, 0.06], target: [0.04, 1.46, -1.28] },
 				target: { kind: 'olympiad', label: '🏛️ Corona de Olimpia (4a) y Calípico (76a)' }
 			}
 		]
@@ -250,7 +250,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.35,
+				scale: 2.05,
 				rotY: Math.PI,
 				caseState: 'extracted',
 				train: 'saros',
@@ -258,19 +258,19 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [0.04, 1.24, 0.22], target: [0.0, 1.21, -0.60] },
+				cam: { pos: [-0.38, 1.28, 0.18], target: [0.0, 1.22, -1.28] },
 				target: { kind: 'saros', label: '🌑 Espiral del Saros (223 lunas · glifos Η y Σ)' }
 			},
 			{
 				at: 0.42,
-				cam: { pos: [-0.12, 1.22, -0.04], target: [-0.06, 1.20, -0.62] },
+				cam: { pos: [-0.34, 1.26, 0.04], target: [-0.04, 1.20, -1.28] },
 				target: { kind: 'exeligmos', label: '⏳ Subdial Exeligmos (+0h / +8h / +16h)' }
 			},
 			{
 				at: 0.63,
 				rotY: 0,
 				warpSolar: true,
-				cam: { pos: [0.32, 1.32, 0.85], lookAtSkySun: true },
+				cam: { pos: [0.42, 1.34, 1.05], lookAtSkySun: true },
 				target: { kind: 'skySun', label: '☀ Corona del Eclipse Solar en la Cúpula' }
 			}
 		]
@@ -289,25 +289,25 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				scale: 2.1,
+				scale: 1.95,
 				rotY: 0.16,
 				caseState: 'extracted',
 				train: 'all',
 				xray: true,
-				explode: 0.84,
+				explode: 0.82,
 				finish: 'forged',
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-1.42, 1.56, 0.48], target: [0.04, 1.38, -0.76] },
+				cam: { pos: [-1.52, 1.60, 0.82], target: [0.02, 1.36, -0.68] },
 				target: { kind: 'gear', id: 'e3', label: '🔬 Tomografía en Rayos X · 35 Engranajes' }
 			},
 			{
 				at: 0.64,
-				scale: 2.2,
+				scale: 2.05,
 				rotY: 0,
 				xray: false,
 				explode: 0.14,
-				cam: { pos: [0.46, 1.54, 0.72], target: [0.22, 1.40, -0.88] },
+				cam: { pos: [0.56, 1.54, 0.98], target: [0.22, 1.38, -0.82] },
 				target: { kind: 'crank', label: '✋ Tu turno: Toma la manivela lateral' }
 			}
 		]
