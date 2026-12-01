@@ -139,6 +139,76 @@ body {
     display: block;
 }
 
+.xr-cta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    border: 1px solid var(--color-gold-light);
+    background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold) 55%, var(--color-bronze));
+    color: #1a1206;
+    text-decoration: none;
+    box-shadow: 0 0 24px var(--color-gold-dim), 0 10px 24px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    animation: xr-cta-glow 3.2s ease-in-out infinite;
+}
+
+.xr-cta:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 36px var(--color-gold-dim), 0 14px 30px rgba(0, 0, 0, 0.5);
+}
+
+.xr-cta-arch {
+    background: linear-gradient(135deg, #16233f, #0d1528 60%, #24190c);
+    color: var(--color-gold-light);
+    border-color: var(--color-gold);
+}
+
+.xr-cta-arch small {
+    color: var(--color-text-med);
+}
+
+.header-arch-link {
+    border-color: var(--color-gold);
+    color: var(--color-gold-light);
+    background: rgba(245, 218, 125, 0.12);
+}
+
+.xr-cta-icon { font-size: 1.9rem; line-height: 1; }
+.xr-cta-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.xr-cta-text strong { font-size: 1.05rem; font-weight: 700; }
+.xr-cta-text small { font-size: 0.8rem; opacity: 0.8; }
+.xr-cta-arrow { font-size: 1.4rem; font-weight: 700; }
+
+@keyframes xr-cta-glow {
+    0%, 100% { box-shadow: 0 0 18px var(--color-gold-dim), 0 10px 24px rgba(0, 0, 0, 0.45); }
+    50% { box-shadow: 0 0 38px rgba(245, 218, 125, 0.7), 0 10px 24px rgba(0, 0, 0, 0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xr-cta { animation: none; }
+}
+
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.header-xr-link {
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.header-xr-link:hover {
+    background: rgba(197, 140, 86, 0.22);
+    box-shadow: 0 0 18px rgba(242, 217, 141, 0.35);
+}
+
 .header-badge {
     display: flex;
     align-items: center;

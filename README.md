@@ -24,6 +24,23 @@ La aplicación permite explorar las órbitas solares y lunares, ver cómo intera
 
 ---
 
+## 🥽 Bóveda Celeste: VR / AR para Meta Quest (`/xr/`)
+
+Experiencia WebXR inmersiva (también funciona en escritorio con ratón):
+
+* **Mecanismo fiel a la reconstrucción de Freeth et al. (2006, 2008, 2021):** 34 engranajes con su número de dientes real (b1 = 223, d2 = 127, e3 = 223, pin-y-ranura k1/k2…), dientes triangulares y ejes situados para que cada par engrane. Las relaciones son exactas (254/19 meses siderales por año, 5/19 vueltas metónicas, 1/76 calípica, ¼ olímpica, 4 vueltas por Saros, Exeligmos de 54 años). La disposición en planta es aproximada.
+* **Caja de madera con puertas:** ábrela, agarra el mecanismo y tira de él para sacarlo; despiece por capas y modo rayos X; gira la manivela con la mano.
+* **Sala abovedada (tholos) con planetario:** el cielo de Rodas (36°N) con 3.200 estrellas reales, constelaciones, Vía Láctea y precesión de la época. Sol, Luna (con fase y anomalía del pin-y-ranura), planetas y nodos se calculan **con los engranajes del mecanismo**, no con efemérides modernas. El mecanismo se calibra en una fecha y a partir de ahí deriva como el original. El botón «Recalibrar» lo vuelve a poner en hora.
+* **Eventos destacados con notificaciones luminosas:** eclipses (glifos Σ/Η del Saros calculados por el propio modelo), solsticios y equinoccios, parapegma (Pléyades, Sirio, Arturo…), juegos panhelénicos del dial de la Olimpiada, retrogradaciones, conjunciones y ciclos completos.
+* **VR:** sala completa. **AR (passthrough):** el mecanismo y un cielo holográfico en tu habitación.
+* **Música ambiente generativa** (Web Audio, sin ficheros): pads en La dórico, campanillas de bronce, eco y viento. Se activa o desactiva con «♪ Música».
+
+Controles en Quest: gatillo para pulsar y señalar engranajes; grip o pellizco para agarrar el mecanismo, la caja o la manivela. Stick derecho: ↔ mueve el tiempo, ↕ despiece. Stick izquierdo: gira el mecanismo. Botones: A marcha/pausa, B trae el panel, X caja, Y rayos X. Con las manos, toca el panel con el índice.
+
+WebXR requiere **HTTPS** (o `localhost`). Three.js (MIT) va incluido en `xr/vendor/three/`. El catálogo estelar procede de [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD-3, Hipparcos/Yale BSC).
+
+---
+
 ## 🛠️ Estructura del Código
 
 * `index.html` - Estructura semántica, paneles informativos y el lienzo Canvas.

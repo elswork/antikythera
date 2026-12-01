@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<title>Bóveda Celeste · Mecanismo de Anticitera en VR/AR</title>
+	<meta name="description" content="El Mecanismo de Anticitera en realidad virtual y aumentada para Meta Quest: sácalo de su caja, desmonta sus engranajes y contempla el cielo de Rodas que él mismo calcula, con eclipses, solsticios y juegos panhelénicos.">
+	<meta property="og:title" content="Bóveda Celeste · Mecanismo de Anticitera (VR/AR)">
+	<meta property="og:url" content="https://antikythera.deft.work/xr/">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+	<script>
+		// Registro de errores visible en el DOM (útil para diagnosticar en el visor y en pruebas sin cabeza)
+		window.__errors = [];
+		const __showLoading = (text) => { const el = document.getElementById('loading'); if (el) { el.textContent = text; el.classList.add('problem'); } };
+		const __log = (m) => {
+			window.__errors.push(String(m));
+			document.documentElement.setAttribute('data-errors', window.__errors.join(' | '));
+			if (window.__webglFailed) return; // ya se muestra un diagnóstico explicativo
+			__showLoading('No se pudo abrir la bóveda: ' + window.__errors.join(' · '));
+		};
+		window.addEventListener('error', (e) => {
+			if (e.message) __log(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno);
+			else if (e.target && e.target.tagName === 'SCRIPT') __log('no se pudo cargar ' + e.target.src);
+		}, true);
+		window.addEventListener('unhandledrejection', (e) => __log('promise: ' + (e.reason && (e.reason.stack || e.reason.message) || e.reason)));
+		// Vigía: si en 15 s seguimos cargando, decir dónde
+		setTimeout(() => {
+			if (document.getElementById('loading') && !window.__errors.length) {
+				__showLoading('La bóveda está tardando (paso: ' + (window.__step || 'cargando módulos 3D') + '). Si no avanza, recarga la página.');
+			}
+		}, 15000);
+	</script>
+	<script type="importmap">
+	{ "imports": {
+		"three": "./vendor/three/three.module.js",
+		"three/addons/": "./vendor/three/addons/"
+	} }
+	</script>
+	<style>
+		:root { --gold: #f2d98d; --bronze: #c89d3c; --ink: #04070f; }
+		* { box-sizing: border-box; }
+		html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: #eef1f8; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+		#stage { position: fixed; inset: 0; }
+		#stage canvas { display: block; }
+		.hud { position: fixed; z-index: 10; pointer-events: none; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+		body.xr-active .hud { display: none; }
+		.card { pointer-events: auto; background: rgba(6, 10, 24, 0.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(242, 217, 141, 0.35); border-radius: 16px; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6); }
+		.top { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding: 12px 16px; }
+		.brand { display: flex; flex-direction: column; gap: 2px; }
+		.brand h1 { margin: 0; font: 700 1.15rem 'Noto Serif', Georgia, serif; color: var(--gold); letter-spacing: 0.04em; }
+		.brand span { font-size: 0.8rem; opacity: 0.7; }
+		.readout { font: 600 1rem 'Noto Serif', Georgia, serif; text-align: right; }
+		.readout small { display: block; font: 500 0.78rem 'Plus Jakarta Sans', sans-serif; opacity: 0.7; }
+		.xr-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+		.btn-xr { font: 700 0.95rem 'Plus Jakarta Sans', sans-serif; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--gold); color: #1a1206; background: linear-gradient(180deg, #f6e2a4, #c89d3c); cursor: pointer; }
+		.btn-xr.alt { background: rgba(242, 217, 141, 0.12); color: var(--gold); }
+		.btn-xr:disabled { opacity: 0.35; cursor: not-allowed; }
+		.btn-xr.exit { background: rgba(255, 90, 70, 0.14); color: #ffb4a0; border-color: rgba(255, 150, 130, 0.6); text-decoration: none; display: inline-flex; align-items: center; }
+		.btn-xr.exit:hover { background: rgba(255, 90, 70, 0.3); }
+		.bottom { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+		.dock { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; }
+		.dock button { font: 600 0.82rem 'Plus Jakarta Sans', sans-serif; padding: 8px 12px; border-radius: 10px; border: 1px solid rgba(242, 217, 141, 0.35); background: rgba(255, 255, 255, 0.05); color: #fff6df; cursor: pointer; }
+		.dock button:hover { border-color: var(--gold); background: rgba(242, 217, 141, 0.18); }
+		#status { font-size: 0.8rem; opacity: 0.75; padding: 0 4px; max-width: 70ch; }
+		.hint { font-size: 0.75rem; opacity: 0.55; padding: 0 4px; }
+		a.back { color: var(--gold); font-size: 0.8rem; text-decoration: none; }
+		#toasts { position: fixed; z-index: 11; right: 16px; top: 96px; display: flex; flex-direction: column; gap: 10px; width: min(380px, calc(100vw - 32px)); pointer-events: none; }
+		body.xr-active #toasts { display: none; }
+		.toast { --c: #f2d98d; background: rgba(8, 12, 26, 0.9); border: 1px solid var(--c); border-radius: 14px; padding: 10px 14px; box-shadow: 0 0 22px color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 18px color-mix(in srgb, var(--c) 12%, transparent); animation: toastIn 0.6s ease both; display: flex; flex-direction: column; gap: 2px; }
+		.toast strong { color: #fff6df; font-size: 0.95rem; }
+		.toast .gr { color: var(--c); font: 600 0.85rem 'Noto Serif', Georgia, serif; }
+		.toast small { opacity: 0.7; font-size: 0.75rem; }
+		.toast.out { animation: toastOut 1.2s ease forwards; }
+		@keyframes toastIn { from { opacity: 0; transform: translateY(-8px) scale(0.96); filter: brightness(2); } to { opacity: 1; transform: none; filter: none; } }
+		@keyframes toastOut { to { opacity: 0; transform: translateY(-6px); } }
+		#loading { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; text-align: center; background: var(--ink); color: var(--gold); font: 600 1.1rem 'Noto Serif', Georgia, serif; letter-spacing: 0.08em; }
+		#loading.problem { color: #ffb4a0; letter-spacing: 0; font: 500 0.95rem 'Plus Jakarta Sans', system-ui, sans-serif; }
+		@media (max-width: 640px) { .readout { text-align: left; } #toasts { top: auto; bottom: 150px; } .hint { display: none; } }
+	</style>
+</head>
+<body>
+	<div id="stage"></div>
+	<div id="loading">ΑΝΤΙΚΥΘΗΡΑ · abriendo la bóveda…</div>
+
+	<div class="hud">
+		<header class="card top">
+			<div class="brand">
+				<h1>ΑΝΤΙΚΥΘΗΡΑ · Bóveda Celeste</h1>
+				<span>El cielo de Rodas calculado por el propio mecanismo · <a class="back" href="../">← Simulador 2D</a></span>
+			</div>
+			<div class="readout"><span id="hudDate">—</span><small id="hudSpeed">—</small></div>
+			<div class="xr-buttons">
+				<button class="btn-xr" id="btnVR" disabled>🥽 Entrar en VR</button>
+				<button class="btn-xr alt" id="btnAR" disabled>✨ Ver en AR</button>
+				<a class="btn-xr exit" href="../" title="Salir de la bóveda y volver al simulador 2D">✕ Salir</a>
+			</div>
+		</header>
+		<div class="bottom">
+			<div class="card dock">
+				<button data-action="play">⏯ Marcha / pausa</button>
+				<button data-action="slower">◀◀</button>
+				<button data-action="faster">▶▶</button>
+				<button data-action="reverse">⟲ Sentido</button>
+				<button data-action="case">📦 Abrir · sacar · guardar</button>
+				<button data-action="explode">⚙ Despiece</button>
+				<button data-action="xray">🔬 Rayos X</button>
+				<button data-action="music" id="btnMusic">♪ Música: sí</button>
+				<button data-action="start">178 a.C.</button>
+				<button data-action="today">Hoy</button>
+			</div>
+			<div id="status">Comprobando WebXR…</div>
+			<div class="hint">Ratón: arrastra para orbitar, rueda para acercarte, pasa por encima de un engranaje para ver su ficha y pulsa la tablilla 3D. Teclado: espacio, ← →, E (caja), D (despiece), X (rayos X), H (hoy).</div>
+		</div>
+	</div>
+	<div id="toasts" aria-live="polite"></div>
+
+	<script type="module" src="./js/main.js?v=20261130e"></script>
+</body>
+</html>
