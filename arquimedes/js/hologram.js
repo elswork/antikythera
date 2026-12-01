@@ -1347,8 +1347,9 @@ export class ArchimedesHologram {
 				if (cue.target) this.activeTargetSpec = cue.target;
 				if (cue.cam) {
 					this.userManualCamera = false;
-					const base = this.tholosOrigin || new THREE.Vector3(0, 0, -2.0);
-					this.camGoalPos = new THREE.Vector3(...cue.cam.pos).add(base);
+					const base = this.tholosOrigin || new THREE.Vector3(0, 0, -1.70);
+					// Ajuste fino de perspectiva: -0,50 m en altura y -0,30 m más cerca del pedestal
+					this.camGoalPos = new THREE.Vector3(cue.cam.pos[0], cue.cam.pos[1] - 0.50, cue.cam.pos[2] - 0.30).add(base);
 					this.camLookAtSkySun = !!cue.cam.lookAtSkySun;
 					this.camGoalTarget = cue.cam.target ? new THREE.Vector3(...cue.cam.target).add(base) : null;
 				}

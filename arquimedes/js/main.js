@@ -123,15 +123,15 @@ keyLight.position.set(1.4, 3.2, 2.2);
 scene.add(keyLight);
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.02, 70);
-camera.position.set(0.55, 2.56, 0.58);
+camera.position.set(0.55, 2.06, 0.58);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.maxDistance = 8.8;
 controls.minDistance = 0.28;
 
-const THOLOS_POS_DESKTOP = new THREE.Vector3(0, 0, -2.0);
-const THOLOS_POS_VR = new THREE.Vector3(0, -1.0, -2.0);
+const THOLOS_POS_DESKTOP = new THREE.Vector3(0, 0, -1.70);
+const THOLOS_POS_VR = new THREE.Vector3(0, -0.50, -1.70);
 const THOLOS_POS = THOLOS_POS_DESKTOP.clone();
 let tholos, mech, herald, panel, helpBoard, hologram;
 
