@@ -1,15 +1,19 @@
 /**
- * hologram.js — Modo Maestro: Holograma Volumétrico 3D de Arquímedes con Voz Soberana Sincronizada.
+ * hologram.js — Modo Maestro: Holograma 2D Volumétrico de nuestro Arquímedes,
+ * Director de Cámara Cinematográfico y Coreografía de Escala (1:1 original → ampliación 2.4×).
  *
  * Componentes:
- *   1. Pedestal Holoproyector de bronce helenístico y obsidiana con cono de luz volumétrica,
- *      partículas helicoidales y emblema de la tumba de Siracusa (Esfera inscrita en el Cilindro + Espiral r = aθ).
- *   2. Escultura 3D articulada de Arquímedes con doble pasada (pre-pasada de profundidad sin costuras internas +
- *      shader GLSL volumétrico con Fresnel cian/oro, líneas de barrido, pulso reactivo a la voz y materialización láser).
- *   3. Brazo derecho cinemático con estilete luminoso, haz puntero coherente y retícula 3D flotante que señala
- *      en tiempo real cada rueda dentada, aguja, espiral trasera o eclipse solar en la cúpula del Tholos.
- *   4. Cartela espacial 3D interactiva (láser Quest Touch, toque con dedo índice y ratón) + sincronización
- *      con locución real en castellano peninsular (HRTF 3D + analizador espectral vocal + respaldo Web Speech API).
+ *   1. Proyección Holográfica 2D de alta nitidez de nuestro Arquímedes (`./assets/arquimedes-holo.webp`)
+ *      sobre un plano holográfico con shader GLSL: silueta elíptica difuminada sin bordes duros,
+ *      líneas de barrido óptico, brillo reactivo a la voz, materialización láser ascendente y seguimiento
+ *      suave hacia el visitante.
+ *   2. Pedestal Holoproyector de bronce y obsidiana (con modo disco flotante automático en AR Passthrough),
+ *      cono de luz volumétrica, partículas helicoidales y Geometría Sagrada de Siracusa.
+ *   3. Director de Cámara Cinematográfico (en escritorio/móvil, respetando siempre el control manual del usuario
+ *      y sin tocar jamás la pose de cabeza en WebXR VR/AR) que acerca, aleja, orbita a ángulos 3/4 y eleva
+ *      la mirada hacia la cúpula durante el eclipse solar para ofrecer siempre el mejor encuadre.
+ *   4. Escala pedagógica viva: comienza en tamaño real original 1:1 (~33 cm) y amplía suavemente a ×2.4
+ *      al extraer el mecanismo para revelar con claridad cada engranaje, epiciclo y espiral.
  */
 
 import * as THREE from 'three';
@@ -22,7 +26,7 @@ export const MASTERCLASS_STEPS = [
 	{
 		id: 'step-01',
 		roman: 'I',
-		title: 'El Relicario de Anticitera',
+		title: 'El Relicario de Anticitera (Tamaño Real 1:1)',
 		gr: 'ΑΡΧΙΜΗΔΗΣ · ΜΗΧΑΝΙΣΜΟΣ ΚΟΣΜΟΥ',
 		audio: './audio/step-01.mp3',
 		fallbackDuration: 30.85,
@@ -33,6 +37,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
+				scale: 1.0,
 				rotY: 0,
 				train: 'all',
 				xray: false,
@@ -40,19 +45,22 @@ export const MASTERCLASS_STEPS = [
 				caseState: 'closed',
 				speedIdx: 4,
 				playing: true,
-				target: { kind: 'door', label: '📦 Puertas de cedro y placas griegas' }
+				cam: { pos: [0.36, 1.38, 0.22], target: [0.22, 1.24, -0.92] },
+				target: { kind: 'door', label: '📦 Tamaño real original (33 × 20 cm)' }
 			},
 			{
-				at: 0.58,
+				at: 0.56,
+				scale: 1.0,
 				caseState: 'open',
-				target: { kind: 'egypt', label: '🏛️ Faz Frontal del Cosmos' }
+				cam: { pos: [0.08, 1.26, -0.26], target: [0.0, 1.18, -1.0] },
+				target: { kind: 'egypt', label: '🏛️ Apertura del relicario original 1:1' }
 			}
 		]
 	},
 	{
 		id: 'step-02',
 		roman: 'II',
-		title: 'Arquitectura de 35 Ruedas',
+		title: 'Ampliación y Arquitectura de 35 Ruedas',
 		gr: 'ΤΡΙΑΚΟΝΤΑ ΠΕΝΤΕ ΤΥΜΠΑΝΑ',
 		audio: './audio/step-02.mp3',
 		fallbackDuration: 26.97,
@@ -63,6 +71,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
+				scale: 2.35,
 				rotY: 0,
 				caseState: 'extracted',
 				train: 'all',
@@ -70,12 +79,15 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.22,
 				speedIdx: 5,
 				playing: true,
-				target: { kind: 'gear', id: 'b2', label: '⚙ Árbol Coaxial Maestro (b2 · 64 dientes)' }
+				cam: { pos: [-0.72, 1.56, 0.44], target: [0.10, 1.40, -0.78] },
+				target: { kind: 'gear', id: 'b2', label: '⚙ Ampliado ×2,4 · Árbol Coaxial Maestro (b2)' }
 			},
 			{
 				at: 0.54,
-				explode: 0.34,
-				target: { kind: 'gear', id: 'c2', label: '⚙ Trenes Triangulares de Precisión' }
+				scale: 2.35,
+				explode: 0.36,
+				cam: { pos: [-0.92, 1.48, -0.10], target: [0.0, 1.40, -0.68] },
+				target: { kind: 'gear', id: 'c2', label: '⚙ 35 Engranajes de Dientes Triangulares' }
 			}
 		]
 	},
@@ -93,6 +105,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
+				scale: 2.35,
 				rotY: 0,
 				caseState: 'extracted',
 				train: 'solar',
@@ -100,15 +113,18 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.14,
 				speedIdx: 6,
 				playing: true,
+				cam: { pos: [0.68, 1.46, 0.06], target: [0.16, 1.38, -0.60] },
 				target: { kind: 'crank', label: '⚙ Manivela y Corona a1 (48 dientes)' }
 			},
 			{
 				at: 0.34,
+				cam: { pos: [-0.42, 1.46, 0.20], target: [0.0, 1.40, -0.60] },
 				target: { kind: 'gear', id: 'b1', label: '☀ Gran Rueda Solar b1 (223 dientes)' }
 			},
 			{
 				at: 0.68,
-				explode: 0.04,
+				explode: 0.03,
+				cam: { pos: [0.02, 1.44, 0.24], target: [0.0, 1.41, -0.58] },
 				target: { kind: 'pointer', id: 'sun', label: '📅 Anillo Egipcio (365d) y Zodiaco' }
 			}
 		]
@@ -127,6 +143,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
+				scale: 2.4,
 				rotY: 0,
 				caseState: 'extracted',
 				train: 'cosmos',
@@ -135,11 +152,13 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 7,
 				playing: true,
 				sightlines: true,
+				cam: { pos: [-0.56, 1.50, 0.24], target: [0.0, 1.41, -0.58] },
 				target: { kind: 'gear', id: 'epi_venus', label: '🪐 Epiciclo de Venus (relación 289/462)' }
 			},
 			{
 				at: 0.50,
-				explode: 0.18,
+				explode: 0.14,
+				cam: { pos: [0.22, 1.48, 0.62], target: [0.06, 1.46, -0.75] },
 				target: { kind: 'pointer', id: 'mars', label: '♂ Aguja Ranurada y Retrogradación de Marte' }
 			}
 		]
@@ -158,24 +177,28 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				rotY: 0.26,
+				scale: 2.4,
+				rotY: 0.24,
 				caseState: 'extracted',
 				train: 'lunar',
 				xray: false,
 				explode: 0.48,
 				speedIdx: 5,
 				playing: true,
+				cam: { pos: [-1.06, 1.46, -0.14], target: [0.0, 1.38, -0.72] },
 				target: { kind: 'gear', id: 'd2', label: '🌙 Rueda Sideral d2 (127 dientes · 254/19)' }
 			},
 			{
 				at: 0.45,
-				explode: 0.54,
+				explode: 0.56,
+				cam: { pos: [-0.82, 1.38, -0.34], target: [-0.02, 1.35, -0.76] },
 				target: { kind: 'gear', id: 'k1', label: '⚙ Pasador y Ranura k1 / k2 (Hiparco)' }
 			},
 			{
 				at: 0.80,
 				rotY: 0,
-				explode: 0.10,
+				explode: 0.06,
+				cam: { pos: [0.06, 1.46, 0.08], target: [0.0, 1.43, -0.56] },
 				target: { kind: 'moonBall', label: '🌗 Esfera Diferencial Plata / Obsidiana' }
 			}
 		]
@@ -194,6 +217,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
+				scale: 2.35,
 				rotY: Math.PI,
 				caseState: 'extracted',
 				train: 'metonic',
@@ -201,11 +225,13 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 7,
 				playing: true,
+				cam: { pos: [0.04, 1.60, 0.22], target: [0.0, 1.56, -0.60] },
 				target: { kind: 'metonic', label: '📅 Espiral Metónica (19 años = 235 lunas)' }
 			},
 			{
 				at: 0.62,
 				train: 'olympiad',
+				cam: { pos: [0.16, 1.55, -0.02], target: [0.06, 1.53, -0.62] },
 				target: { kind: 'olympiad', label: '🏛️ Corona de Olimpia (4a) y Calípico (76a)' }
 			}
 		]
@@ -224,6 +250,7 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
+				scale: 2.35,
 				rotY: Math.PI,
 				caseState: 'extracted',
 				train: 'saros',
@@ -231,16 +258,19 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 6,
 				playing: true,
+				cam: { pos: [0.04, 1.24, 0.22], target: [0.0, 1.21, -0.60] },
 				target: { kind: 'saros', label: '🌑 Espiral del Saros (223 lunas · glifos Η y Σ)' }
 			},
 			{
 				at: 0.42,
+				cam: { pos: [-0.12, 1.22, -0.04], target: [-0.06, 1.20, -0.62] },
 				target: { kind: 'exeligmos', label: '⏳ Subdial Exeligmos (+0h / +8h / +16h)' }
 			},
 			{
 				at: 0.63,
 				rotY: 0,
 				warpSolar: true,
+				cam: { pos: [0.32, 1.32, 0.85], lookAtSkySun: true },
 				target: { kind: 'skySun', label: '☀ Corona del Eclipse Solar en la Cúpula' }
 			}
 		]
@@ -259,7 +289,8 @@ export const MASTERCLASS_STEPS = [
 		cues: [
 			{
 				at: 0.0,
-				rotY: 0.18,
+				scale: 2.1,
+				rotY: 0.16,
 				caseState: 'extracted',
 				train: 'all',
 				xray: true,
@@ -267,13 +298,16 @@ export const MASTERCLASS_STEPS = [
 				finish: 'forged',
 				speedIdx: 5,
 				playing: true,
+				cam: { pos: [-1.42, 1.56, 0.48], target: [0.04, 1.38, -0.76] },
 				target: { kind: 'gear', id: 'e3', label: '🔬 Tomografía en Rayos X · 35 Engranajes' }
 			},
 			{
 				at: 0.64,
+				scale: 2.2,
 				rotY: 0,
 				xray: false,
-				explode: 0.16,
+				explode: 0.14,
+				cam: { pos: [0.46, 1.54, 0.72], target: [0.22, 1.40, -0.88] },
 				target: { kind: 'crank', label: '✋ Tu turno: Toma la manivela lateral' }
 			}
 		]
@@ -281,87 +315,79 @@ export const MASTERCLASS_STEPS = [
 ];
 
 /* ------------------------------------------------------------------ */
-/*  Shaders GLSL Volumétricos (Pre-pasada Depth + Holograma Fresnel)   */
+/*  Shaders GLSL: Proyección Holográfica 2D + Cono Volumétrico         */
 /* ------------------------------------------------------------------ */
-const HOLO_VERT = /* glsl */ `
+const PORTRAIT_VERT = /* glsl */ `
 	uniform float uTime;
-	uniform float uVoice;
-	varying vec3 vNormalW;
+	varying vec2 vUv;
 	varying vec3 vWorldPos;
-	varying float vLocalY;
 
 	void main() {
+		vUv = uv;
 		vec3 pos = position;
-		// Micro-vibración óptica cuántica muy sutil en picos armónicos
-		float glitch = step(0.985, sin(uTime * 17.3 + pos.y * 12.0)) * 0.0022;
-		pos.x += glitch * sin(uTime * 95.0);
-
+		// Micro-oscilación óptica holográfica sutil
+		float glitch = step(0.988, sin(uTime * 19.0 + uv.y * 14.0)) * 0.0028;
+		pos.x += glitch * sin(uTime * 88.0);
 		vec4 wp = modelMatrix * vec4(pos, 1.0);
 		vWorldPos = wp.xyz;
-		vLocalY = pos.y;
-		// Codificamos la altura respecto a la raíz de la escultura usando worldPos compensado en fragment
-		vNormalW = normalize(mat3(modelMatrix) * normal);
 		gl_Position = projectionMatrix * viewMatrix * wp;
 	}
 `;
 
-const HOLO_DEPTH_FRAG = /* glsl */ `
-	uniform float uFrontierY;
-	varying vec3 vWorldPos;
-
-	void main() {
-		if (vWorldPos.y > uFrontierY) discard;
-		gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-	}
-`;
-
-const HOLO_FRAG = /* glsl */ `
+const PORTRAIT_FRAG = /* glsl */ `
+	uniform sampler2D uMap;
 	uniform float uTime;
 	uniform float uVoice;
 	uniform float uReveal;
-	uniform float uFrontierY;
-	uniform vec3 uColorPrimary;
-	uniform vec3 uColorSecondary;
-	uniform float uAlphaScale;
+	uniform float uHasMap;
 
-	varying vec3 vNormalW;
+	varying vec2 vUv;
 	varying vec3 vWorldPos;
 
 	void main() {
-		if (vWorldPos.y > uFrontierY) discard;
+		// Barrido láser ascendente de materialización
+		if (vUv.y > uReveal) discard;
 
-		vec3 N = normalize(vNormalW);
-		vec3 V = normalize(cameraPosition - vWorldPos);
+		// Máscara elíptica suave para que la imagen 2D flote como holograma puro sin esquinas cuadradas
+		vec2 d = (vUv - vec2(0.5, 0.52)) * vec2(2.08, 2.02);
+		float r = length(d);
+		float edgeMask = 1.0 - smoothstep(0.74, 0.99, r);
+		float bottomFade = smoothstep(0.0, 0.16, vUv.y);
+		float shapeAlpha = edgeMask * bottomFade;
+		if (shapeAlpha < 0.01) discard;
 
-		// Iluminación escultórica tridimensional (para leer facciones, barba y pliegues con nitidez)
-		vec3 lightDirA = normalize(vec3(-0.45, 0.72, 0.52));
-		vec3 lightDirB = normalize(vec3(0.55, 0.25, -0.45));
-		float diffA = max(0.0, dot(N, lightDirA));
-		float diffB = max(0.0, dot(N, lightDirB)) * 0.35;
-		float relief = 0.26 + 0.58 * diffA + diffB;
+		// Muestreo con sutil aberración cromática holográfica en los bordes
+		float ca = (0.0022 + 0.0025 * uVoice) * smoothstep(0.35, 0.95, r);
+		vec3 texCol = vec3(0.18, 0.72, 0.95);
+		if (uHasMap > 0.5) {
+			float cr = texture2D(uMap, vUv + vec2(ca, 0.0)).r;
+			float cg = texture2D(uMap, vUv).g;
+			float cb = texture2D(uMap, vUv - vec2(ca, 0.0)).b;
+			texCol = vec3(cr, cg, cb);
+		}
 
-		// Borde Fresnel holográfico
-		float ndotv = clamp(abs(dot(N, V)), 0.0, 1.0);
-		float fresnel = pow(1.0 - ndotv, 2.05);
+		// Mantiene el rostro de nuestro Arquímedes nítido y reconocible, bañado en aura holográfica cian/oro
+		float luma = dot(texCol, vec3(0.299, 0.587, 0.114));
+		vec3 holoTint = mix(vec3(0.22, 0.84, 1.0), vec3(0.98, 0.85, 0.52), smoothstep(0.45, 0.9, luma));
+		vec3 col = mix(texCol * 1.08, holoTint * (0.45 + 0.85 * luma), 0.24);
 
-		// Líneas de barrido horizontales finas + onda armónica ascendente
-		float scanFine = 0.84 + 0.16 * sin(vWorldPos.y * 210.0 - uTime * 6.2);
-		float wave = smoothstep(0.75, 1.0, sin(vWorldPos.y * 7.5 - uTime * 2.4));
+		// Líneas de barrido horizontales muy finas + onda armónica ascendente
+		float scan = 0.90 + 0.10 * sin(vUv.y * 230.0 - uTime * 6.5);
+		float wave = smoothstep(0.84, 1.0, sin(vUv.y * 9.0 - uTime * 2.2));
+		col *= scan;
+		col += vec3(0.34, 0.88, 1.0) * wave * 0.14;
 
-		// Pulso vocal en pecho, rostro y estilete cuando habla Arquímedes
-		float voiceGlow = uVoice * (0.38 + 0.45 * fresnel);
+		// Aura perimetral reactiva a la voz de Arquímedes
+		float rimRing = smoothstep(0.64, 0.84, r) * (1.0 - smoothstep(0.84, 0.98, r));
+		vec3 auraCol = mix(vec3(0.32, 0.90, 1.0), vec3(0.98, 0.86, 0.48), 0.35 + 0.55 * uVoice);
+		col += auraCol * rimRing * (0.65 + 1.15 * uVoice);
+		col += vec3(0.22, 0.76, 0.96) * uVoice * 0.12 * luma;
 
-		// Mezcla cromática Cian del Egeo + Oro de Siracusa en crestas
-		vec3 baseCol = mix(uColorPrimary * 0.42, uColorPrimary, relief);
-		vec3 rimCol = mix(uColorPrimary, uColorSecondary, clamp(fresnel * 0.75 + wave * 0.45 + uVoice * 0.35, 0.0, 1.0));
-		vec3 col = baseCol * scanFine + rimCol * (fresnel * 1.15 + wave * 0.22 + voiceGlow);
+		// Frontera incandescente de materialización láser
+		float edgeLaser = 1.0 - smoothstep(0.0, 0.06, uReveal - vUv.y);
+		col += vec3(0.85, 0.98, 1.0) * edgeLaser * 1.85;
 
-		// Frontera incandescente de materialización / desmaterialización láser
-		float distEdge = uFrontierY - vWorldPos.y;
-		float edgeBand = 1.0 - smoothstep(0.0, 0.055, distEdge);
-		col += mix(uColorSecondary, vec3(1.0, 0.97, 0.86), 0.55) * edgeBand * 2.1;
-
-		float alpha = clamp((0.56 + 0.36 * fresnel + 0.18 * uVoice + edgeBand * 0.5) * uAlphaScale * smoothstep(0.0, 0.12, uReveal), 0.0, 0.96);
+		float alpha = clamp((shapeAlpha * (0.86 + 0.12 * uVoice) + rimRing * 0.35 + edgeLaser * 0.55) * smoothstep(0.0, 0.1, uReveal), 0.0, 0.97);
 		gl_FragColor = vec4(col, alpha);
 	}
 `;
@@ -392,13 +418,13 @@ const CONE_FRAG = /* glsl */ `
 		float vFade = (1.0 - vUv.y) * smoothstep(0.0, 0.12, vUv.y);
 		float streaks = 0.75 + 0.25 * sin(vUv.x * 44.0 + uTime * 2.2) * sin(vUv.y * 28.0 - uTime * 4.5);
 		vec3 col = mix(vec3(0.22, 0.82, 1.0), vec3(0.96, 0.82, 0.45), vUv.y * 0.55 + uVoice * 0.3);
-		float a = edge * vFade * streaks * (0.20 + 0.14 * uVoice) * uReveal;
+		float a = edge * vFade * streaks * (0.20 + 0.16 * uVoice) * uReveal;
 		gl_FragColor = vec4(col, a);
 	}
 `;
 
 /* ------------------------------------------------------------------ */
-/*  Utilidades de UI Canvas 2D seguras                                 */
+/*  Utilidades de Canvas 2D seguras                                    */
 /* ------------------------------------------------------------------ */
 function wrapParagraph(ctx, text, maxW) {
 	const words = text.split(/\s+/);
@@ -463,61 +489,42 @@ export class ArchimedesHologram {
 		this.active = false;
 		this.paused = false;
 		this.stepIdx = 0;
-		this.reveal = 0; // 0..1 materialización
+		this.reveal = 0;
 		this.revealTarget = 0;
 		this.voiceEnergy = 0;
 		this.clockTime = 0;
 		this.isAR = false;
 
 		this.stepElapsed = 0;
-		this.stepDuration = 24;
+		this.stepDuration = 30;
 		this.firedCues = new Set();
 		this.mechRotYTarget = null;
+		this.scaleTarget = null;
 		this.usingFallbackSpeech = false;
 		this.autoAdvanceTimer = 0;
 
-		// Uniformes compartidos del shader holográfico
+		// Director de cámara cinematográfico (solo escritorio/móvil; nunca en VR/AR)
+		this.camGoalPos = null;
+		this.camGoalTarget = null;
+		this.camLookAtSkySun = false;
+		this.userManualCamera = false;
+
 		this.sharedUniforms = {
 			uTime: { value: 0 },
 			uVoice: { value: 0 },
-			uReveal: { value: 0 },
-			uFrontierY: { value: 0 }
+			uReveal: { value: 0 }
 		};
-
-		this.holoDepthMat = new THREE.ShaderMaterial({
-			vertexShader: HOLO_VERT,
-			fragmentShader: HOLO_DEPTH_FRAG,
-			uniforms: {
-				uTime: this.sharedUniforms.uTime,
-				uVoice: this.sharedUniforms.uVoice,
-				uFrontierY: this.sharedUniforms.uFrontierY
-			},
-			colorWrite: false,
-			depthWrite: true,
-			polygonOffset: true,
-			polygonOffsetFactor: 1,
-			polygonOffsetUnits: 2
-		});
-
-		this.holoCyanMat = this.makeHoloMat(0x52e5ff, 0xf6d884, 1.0);
-		this.holoTunicMat = this.makeHoloMat(0x36b8eb, 0xe8c76b, 0.94);
-		this.holoBeardMat = this.makeHoloMat(0x9cf2ff, 0xfff0be, 1.0);
-		this.holoGoldMat = this.makeHoloMat(0xf5cb62, 0xfff6d6, 1.0);
 
 		this.root = new THREE.Group();
 		this.root.name = 'archimedes-hologram';
 		this.root.visible = false;
 		this.scene.add(this.root);
 
-		this.figureRoot = new THREE.Group();
-		this.root.add(this.figureRoot);
-
-		this.holoParts = [];
 		this.formulaSprites = [];
 
 		this.buildEmitterPedestal();
+		this.buildHologramPortrait2D();
 		this.buildSacredGeometry();
-		this.buildSculptedFigure();
 		this.buildPointerBeamAndReticle();
 		this.buildTourCartouche3D();
 		this.initVoicePlayer();
@@ -527,44 +534,15 @@ export class ArchimedesHologram {
 		this._vA = new THREE.Vector3();
 		this._vB = new THREE.Vector3();
 		this._vC = new THREE.Vector3();
-		this._qA = new THREE.Quaternion();
-		this._mA = new THREE.Matrix4();
+		this._vD = new THREE.Vector3();
 		this.currentTargetWorld = new THREE.Vector3(0, 1.36, -1.0);
 		this.smoothedTargetWorld = new THREE.Vector3(0, 1.36, -1.0);
 		this.currentTargetLabel = '';
 	}
 
-	makeHoloMat(primaryHex, secondaryHex, alphaScale = 1.0) {
-		return new THREE.ShaderMaterial({
-			vertexShader: HOLO_VERT,
-			fragmentShader: HOLO_FRAG,
-			uniforms: {
-				uTime: this.sharedUniforms.uTime,
-				uVoice: this.sharedUniforms.uVoice,
-				uReveal: this.sharedUniforms.uReveal,
-				uFrontierY: this.sharedUniforms.uFrontierY,
-				uColorPrimary: { value: new THREE.Color(primaryHex) },
-				uColorSecondary: { value: new THREE.Color(secondaryHex) },
-				uAlphaScale: { value: alphaScale }
-			},
-			transparent: true,
-			depthWrite: false,
-			depthTest: true,
-			depthFunc: THREE.LessEqualDepth
-		});
-	}
-
-	/** Añade una pieza escultórica con pre-pasada de profundidad para evitar costuras internas. */
-	addSculptMesh(geo, holoMat, parent) {
-		const depthMesh = new THREE.Mesh(geo, this.holoDepthMat);
-		depthMesh.renderOrder = 4;
-		const colorMesh = new THREE.Mesh(geo, holoMat);
-		colorMesh.renderOrder = 5;
-		const grp = new THREE.Group();
-		grp.add(depthMesh, colorMesh);
-		parent.add(grp);
-		this.holoParts.push(grp);
-		return grp;
+	/** Invocado por OrbitControls 'start' si el usuario gira/acerca la cámara manualmente. */
+	notifyUserCameraControl() {
+		if (this.active) this.userManualCamera = true;
 	}
 
 	/* ---------------- 1. Pedestal Holoproyector ---------------- */
@@ -590,7 +568,6 @@ export class ArchimedesHologram {
 			emissiveIntensity: 0.35
 		});
 
-		// Columna inferior para suelo del Tholos (oculta en modo AR flotante)
 		this.floorColumn = new THREE.Group();
 		const step1 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.055, 32), obsidianMat);
 		step1.position.y = 0.0275;
@@ -607,7 +584,6 @@ export class ArchimedesHologram {
 		this.floorColumn.add(step1, step2, shaft, ringBot, ringTop);
 		this.pedestalGroup.add(this.floorColumn);
 
-		// Plato emisor superior (siempre visible tanto en Tholos como en AR)
 		this.emitterDisc = new THREE.Group();
 		this.emitterDisc.position.y = 0.51;
 		this.pedestalGroup.add(this.emitterDisc);
@@ -615,7 +591,6 @@ export class ArchimedesHologram {
 		const emitterBody = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.17, 0.065, 36), bronzeMat);
 		this.emitterDisc.add(emitterBody);
 
-		// Anillo grabado griego giratorio
 		const inscrCanvas = document.createElement('canvas');
 		inscrCanvas.width = 1024;
 		inscrCanvas.height = 96;
@@ -629,25 +604,22 @@ export class ArchimedesHologram {
 		const inscrTex = new THREE.CanvasTexture(inscrCanvas);
 		inscrTex.colorSpace = THREE.SRGBColorSpace;
 		inscrTex.wrapS = THREE.RepeatWrapping;
-		const inscrBand = new THREE.Mesh(
+		this.inscrBand = new THREE.Mesh(
 			new THREE.CylinderGeometry(0.238, 0.238, 0.032, 48, 1, true),
 			new THREE.MeshStandardMaterial({ map: inscrTex, metalness: 0.75, roughness: 0.35 })
 		);
-		this.inscrBand = inscrBand;
-		this.emitterDisc.add(inscrBand);
+		this.emitterDisc.add(this.inscrBand);
 
-		// Lente de zafiro luminosa + anillos de onda vocal
 		const lens = new THREE.Mesh(
 			new THREE.CircleGeometry(0.19, 40),
 			new THREE.MeshBasicMaterial({ color: 0x48e5ff, transparent: true, opacity: 0.72 })
 		);
 		lens.rotation.x = -Math.PI / 2;
 		lens.position.y = 0.034;
-		this.emitterLens = lens;
 		this.emitterDisc.add(lens);
 
 		this.voiceWaveRing = new THREE.Mesh(
-			new THREE.RingGeometry(0.19, 0.225, 48),
+			new THREE.RingGeometry(0.19, 0.228, 48),
 			new THREE.MeshBasicMaterial({
 				color: 0xf8dc88,
 				side: THREE.DoubleSide,
@@ -661,9 +633,8 @@ export class ArchimedesHologram {
 		this.voiceWaveRing.position.y = 0.042;
 		this.emitterDisc.add(this.voiceWaveRing);
 
-		// Luz puntual cian/dorada que baña sutilmente el entorno cuando aparece Arquímedes
 		this.holoLight = new THREE.PointLight(0x5ce6ff, 0, 2.6, 1.8);
-		this.holoLight.position.set(0, 1.28, 0.15);
+		this.holoLight.position.set(0, 1.32, 0.15);
 		this.root.add(this.holoLight);
 
 		// Cono de proyección volumétrica
@@ -680,20 +651,19 @@ export class ArchimedesHologram {
 			blending: THREE.AdditiveBlending,
 			depthWrite: false
 		});
-		const coneGeo = new THREE.CylinderGeometry(0.39, 0.17, 1.28, 36, 1, true);
-		this.coneMesh = new THREE.Mesh(coneGeo, this.coneMat);
-		this.coneMesh.position.y = 1.18;
+		this.coneMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.17, 1.15, 36, 1, true), this.coneMat);
+		this.coneMesh.position.y = 1.12;
 		this.coneMesh.renderOrder = 3;
 		this.root.add(this.coneMesh);
 
 		// Motas de luz helicoidales ascendentes
-		const N = 68;
+		const N = 64;
 		const pos = new Float32Array(N * 3);
 		this.moteSeeds = [];
 		for (let i = 0; i < N; i++) {
 			this.moteSeeds.push({
 				ang: Math.random() * TAU,
-				rad: 0.08 + Math.random() * 0.26,
+				rad: 0.10 + Math.random() * 0.28,
 				speed: 0.16 + Math.random() * 0.24,
 				phase: Math.random()
 			});
@@ -704,7 +674,7 @@ export class ArchimedesHologram {
 			this.moteGeo,
 			new THREE.PointsMaterial({
 				color: 0x9ef3ff,
-				size: 0.016,
+				size: 0.015,
 				transparent: true,
 				opacity: 0.68,
 				blending: THREE.AdditiveBlending,
@@ -715,31 +685,101 @@ export class ArchimedesHologram {
 		this.root.add(this.motes);
 	}
 
-	/* ---------------- 2. Geometría Sagrada de Siracusa ---------------- */
+	/* ---------------- 2. Proyección Holográfica 2D de Nuestro Arquímedes ---------------- */
+	buildHologramPortrait2D() {
+		this.portraitPivot = new THREE.Group();
+		this.portraitPivot.position.set(0, 1.38, 0.02);
+		this.root.add(this.portraitPivot);
+
+		this.portraitUniforms = {
+			uMap: { value: null },
+			uHasMap: { value: 0.0 },
+			uTime: this.sharedUniforms.uTime,
+			uVoice: this.sharedUniforms.uVoice,
+			uReveal: this.sharedUniforms.uReveal
+		};
+
+		this.portraitMat = new THREE.ShaderMaterial({
+			vertexShader: PORTRAIT_VERT,
+			fragmentShader: PORTRAIT_FRAG,
+			uniforms: this.portraitUniforms,
+			transparent: true,
+			side: THREE.DoubleSide,
+			depthWrite: false
+		});
+
+		// Plano holográfico 2D de nuestro Arquímedes (0.74 × 0.74 m)
+		this.portraitMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.74, 16, 16), this.portraitMat);
+		this.portraitMesh.renderOrder = 5;
+		this.portraitPivot.add(this.portraitMesh);
+
+		// Doble halo astrolabio fino alrededor del retrato 2D que palpita con su voz
+		this.portraitOuterRing = new THREE.Mesh(
+			new THREE.RingGeometry(0.355, 0.366, 64),
+			new THREE.MeshBasicMaterial({
+				color: 0x62ecff,
+				side: THREE.DoubleSide,
+				transparent: true,
+				opacity: 0.62,
+				blending: THREE.AdditiveBlending,
+				depthWrite: false
+			})
+		);
+		this.portraitOuterRing.position.z = -0.01;
+		this.portraitOuterRing.renderOrder = 4;
+
+		this.portraitInnerRing = new THREE.Mesh(
+			new THREE.RingGeometry(0.376, 0.383, 64),
+			new THREE.MeshBasicMaterial({
+				color: 0xf6d884,
+				side: THREE.DoubleSide,
+				transparent: true,
+				opacity: 0.48,
+				blending: THREE.AdditiveBlending,
+				depthWrite: false
+			})
+		);
+		this.portraitInnerRing.position.z = -0.015;
+		this.portraitInnerRing.renderOrder = 4;
+
+		this.portraitPivot.add(this.portraitOuterRing, this.portraitInnerRing);
+
+		// Nodo emisor del haz puntero láser (en el flanco izquierdo del retrato orientado al mecanismo)
+		this.beamOrigin = new THREE.Object3D();
+		this.beamOrigin.position.set(-0.27, -0.08, 0.04);
+		this.portraitPivot.add(this.beamOrigin);
+
+		this.beamEmitterGem = new THREE.Mesh(
+			new THREE.SphereGeometry(0.016, 14, 12),
+			new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
+		);
+		this.beamEmitterGem.renderOrder = 7;
+		this.beamOrigin.add(this.beamEmitterGem);
+	}
+
+	/* ---------------- 3. Geometría Sagrada de Siracusa ---------------- */
 	buildSacredGeometry() {
 		this.haloGroup = new THREE.Group();
-		this.haloGroup.position.set(0, 1.38, -0.10);
-		this.figureRoot.add(this.haloGroup);
+		this.haloGroup.position.set(0, 1.40, -0.14);
+		this.root.add(this.haloGroup);
 
 		const cyanLineMat = new THREE.LineBasicMaterial({
 			color: 0x58e6ff,
 			transparent: true,
-			opacity: 0.42,
+			opacity: 0.36,
 			blending: THREE.AdditiveBlending
 		});
 		const goldLineMat = new THREE.LineBasicMaterial({
 			color: 0xf6d884,
 			transparent: true,
-			opacity: 0.48,
+			opacity: 0.42,
 			blending: THREE.AdditiveBlending
 		});
 
-		// Emblema de la tumba de Arquímedes: Esfera inscrita en un Cilindro (V = 2/3 V_cil)
 		this.tombEmblem = new THREE.Group();
-		const R = 0.34;
-		const cylEdges = new THREE.EdgesGeometry(new THREE.CylinderGeometry(R, R, R * 2, 28, 1, true));
+		const R = 0.42;
+		const cylEdges = new THREE.EdgesGeometry(new THREE.CylinderGeometry(R, R, R * 1.85, 28, 1, true));
 		this.tombEmblem.add(new THREE.LineSegments(cylEdges, goldLineMat));
-
 		for (let i = 0; i < 3; i++) {
 			const pts = [];
 			for (let k = 0; k <= 64; k++) {
@@ -753,7 +793,6 @@ export class ArchimedesHologram {
 		}
 		this.haloGroup.add(this.tombEmblem);
 
-		// Espiral de Arquímedes (r = a * theta) detrás del hombro izquierdo
 		const spiralPts = [];
 		for (let k = 0; k <= 130; k++) {
 			const th = (k / 130) * 4.5 * Math.PI;
@@ -761,14 +800,12 @@ export class ArchimedesHologram {
 			spiralPts.push(new THREE.Vector3(Math.cos(th) * r, Math.sin(th) * r, 0));
 		}
 		this.archSpiral = new THREE.Line(new THREE.BufferGeometry().setFromPoints(spiralPts), goldLineMat);
-		this.archSpiral.position.set(0.30, 0.24, -0.04);
+		this.archSpiral.position.set(0.38, 0.28, -0.02);
 		this.haloGroup.add(this.archSpiral);
 
-		// Glifos matemáticos flotantes (guiño directo al avatar canónico de Proyecto Anticitera)
 		const formulas = [
-			['V = ⅔ πr³', 'ESFERA Y CILINDRO', [-0.34, 0.28, -0.02], '#6eeeff'],
-			['254 : 19', 'CICLO METÓNICO', [0.35, -0.04, 0.02], '#f6d884'],
-			['223 Λ', 'ΣΑΡΟΣ · ECLIPSES', [-0.35, -0.08, 0.03], '#f6d884']
+			['V = ⅔ πr³', 'ESFERA Y CILINDRO', [-0.40, 0.34, 0.0], '#6eeeff'],
+			['254 : 19', 'CICLO METÓNICO', [0.42, -0.06, 0.02], '#f6d884']
 		];
 		for (const [f, sub, [x, y, z], col] of formulas) {
 			const sp = makeFormulaSprite(f, sub, col);
@@ -779,245 +816,12 @@ export class ArchimedesHologram {
 		}
 	}
 
-	/* ---------------- 3. Escultura 3D Articulada de Arquímedes ---------------- */
-	buildSculptedFigure() {
-		this.bodyGroup = new THREE.Group();
-		this.figureRoot.add(this.bodyGroup);
-
-		// A. Torso con quitón e himatión helenístico drapeado (y = 0.56 .. 1.35)
-		this.torsoGroup = new THREE.Group();
-		this.bodyGroup.add(this.torsoGroup);
-
-		const lathePts = [
-			new THREE.Vector2(0.155, 0.55),
-			new THREE.Vector2(0.172, 0.72),
-			new THREE.Vector2(0.165, 0.92),
-			new THREE.Vector2(0.195, 1.12),
-			new THREE.Vector2(0.228, 1.27),
-			new THREE.Vector2(0.145, 1.35),
-			new THREE.Vector2(0.068, 1.37)
-		];
-		const chitonGeo = new THREE.LatheGeometry(lathePts, 36);
-		// Pliegues verticales esculpidos en la túnica
-		const posAttr = chitonGeo.attributes.position;
-		for (let i = 0; i < posAttr.count; i++) {
-			const x = posAttr.getX(i), y = posAttr.getY(i), z = posAttr.getZ(i);
-			const ang = Math.atan2(z, x);
-			const fold = 1 + 0.045 * Math.sin(ang * 11.0 + y * 5.0) * smoothstepJS(0.58, 1.25, y);
-			// Escala el pecho ligeramente más ancho que profundo (proporción anatómica)
-			posAttr.setXYZ(i, x * fold * 1.12, y, z * fold * 0.78);
-		}
-		chitonGeo.computeVertexNormals();
-		this.addSculptMesh(chitonGeo, this.holoTunicMat, this.torsoGroup);
-
-		// Banda diagonal del Himatión (hombro izquierdo a costado derecho)
-		const sashCurve = new THREE.CatmullRomCurve3([
-			new THREE.Vector3(0.21, 1.32, -0.06),
-			new THREE.Vector3(0.18, 1.33, 0.11),
-			new THREE.Vector3(0.02, 1.15, 0.165),
-			new THREE.Vector3(-0.17, 0.94, 0.13),
-			new THREE.Vector3(-0.19, 0.88, -0.08)
-		]);
-		const sashGeo = new THREE.TubeGeometry(sashCurve, 32, 0.048, 12, false);
-		this.addSculptMesh(sashGeo, this.holoCyanMat, this.torsoGroup);
-
-		// Ribete áureo sobre el himatión
-		const trimGeo = new THREE.TubeGeometry(sashCurve, 32, 0.014, 8, false);
-		trimGeo.translate(0, 0.036, 0.012);
-		this.addSculptMesh(trimGeo, this.holoGoldMat, this.torsoGroup);
-
-		// Hombros envueltos en manto
-		for (const side of [-1, 1]) {
-			const pad = new THREE.SphereGeometry(0.088, 18, 14);
-			pad.scale(1.18, 0.82, 0.95);
-			const grp = this.addSculptMesh(pad, this.holoTunicMat, this.torsoGroup);
-			grp.position.set(side * 0.215, 1.285, 0.0);
-		}
-
-		// Cuello
-		const neckGeo = new THREE.CylinderGeometry(0.056, 0.066, 0.11, 20);
-		const neck = this.addSculptMesh(neckGeo, this.holoCyanMat, this.torsoGroup);
-		neck.position.set(0, 1.39, 0.01);
-
-		// B. Cabeza noble y expresiva + Barba articulada con la voz
-		this.headGroup = new THREE.Group();
-		this.headGroup.position.set(0, 1.495, 0.015);
-		this.bodyGroup.add(this.headGroup);
-
-		// Cráneo y rostro esculpido
-		const headGeo = new THREE.SphereGeometry(0.106, 28, 24);
-		const hPos = headGeo.attributes.position;
-		for (let i = 0; i < hPos.count; i++) {
-			let x = hPos.getX(i), y = hPos.getY(i), z = hPos.getZ(i);
-			x *= 0.89;
-			y *= 1.14;
-			z *= 0.98;
-			// Pómulos marcados y sienes helenísticas
-			if (z > 0.02 && y > -0.03 && y < 0.04) {
-				x *= 1.05;
-			}
-			hPos.setXYZ(i, x, y, z);
-		}
-		headGeo.computeVertexNormals();
-		this.addSculptMesh(headGeo, this.holoCyanMat, this.headGroup);
-
-		// Arco superciliar firme (mirada intensa de ingeniero sabio)
-		for (const side of [-1, 1]) {
-			const browGeo = new THREE.CapsuleGeometry(0.012, 0.036, 6, 10);
-			const brow = this.addSculptMesh(browGeo, this.holoBeardMat, this.headGroup);
-			brow.position.set(side * 0.036, 0.030, 0.094);
-			brow.rotation.z = Math.PI / 2 - side * 0.16;
-			brow.rotation.y = side * 0.22;
-		}
-
-		// Ojos luminosos (con parpadeo natural en update)
-		this.eyes = [];
-		const eyeMat = new THREE.MeshBasicMaterial({ color: 0xdffbff });
-		for (const side of [-1, 1]) {
-			const eye = new THREE.Mesh(new THREE.SphereGeometry(0.0115, 12, 10), eyeMat);
-			eye.scale.set(1.25, 0.78, 0.7);
-			eye.position.set(side * 0.034, 0.014, 0.094);
-			eye.renderOrder = 6;
-			this.headGroup.add(eye);
-			this.eyes.push(eye);
-		}
-
-		// Nariz helenística recta
-		const noseGeo = new THREE.ConeGeometry(0.018, 0.058, 12);
-		noseGeo.scale(0.78, 1.0, 1.15);
-		const nose = this.addSculptMesh(noseGeo, this.holoCyanMat, this.headGroup);
-		nose.position.set(0, -0.002, 0.106);
-		nose.rotation.x = 0.28;
-
-		// Diadema / Cinta de filósofo geómetra (Strophion dorado)
-		const filletGeo = new THREE.TorusGeometry(0.098, 0.009, 10, 32);
-		filletGeo.scale(0.91, 1.0, 1.02);
-		const fillet = this.addSculptMesh(filletGeo, this.holoGoldMat, this.headGroup);
-		fillet.rotation.x = Math.PI / 2 - 0.12;
-		fillet.position.set(0, 0.056, 0.0);
-
-		// Cabellera ondulada sabia (mechones laterales, nuca y coronilla)
-		const hairSpecs = [
-			[-0.088, 0.04, 0.02, 0.042], [0.088, 0.04, 0.02, 0.042],
-			[-0.094, 0.00, -0.01, 0.046], [0.094, 0.00, -0.01, 0.046],
-			[-0.082, -0.04, -0.04, 0.044], [0.082, -0.04, -0.04, 0.044],
-			[-0.055, 0.075, -0.05, 0.048], [0.055, 0.075, -0.05, 0.048],
-			[0.0, 0.085, -0.06, 0.052], [0.0, 0.02, -0.095, 0.055],
-			[-0.048, -0.02, -0.088, 0.048], [0.048, -0.02, -0.088, 0.048],
-			[-0.065, 0.072, 0.035, 0.036], [0.065, 0.072, 0.035, 0.036]
-		];
-		for (const [hx, hy, hz, hr] of hairSpecs) {
-			const hLock = new THREE.SphereGeometry(hr, 12, 10);
-			hLock.scale(0.88, 1.15, 1.05);
-			const m = this.addSculptMesh(hLock, this.holoBeardMat, this.headGroup);
-			m.position.set(hx, hy, hz);
-		}
-
-		// Bigote poblado
-		for (const side of [-1, 1]) {
-			const musGeo = new THREE.CapsuleGeometry(0.014, 0.034, 6, 10);
-			const mus = this.addSculptMesh(musGeo, this.holoBeardMat, this.headGroup);
-			mus.position.set(side * 0.024, -0.034, 0.096);
-			mus.rotation.z = Math.PI / 2 + side * 0.34;
-		}
-
-		// Mandíbula y Gran Barba Helenística Articulada con la Voz (jawGroup)
-		this.jawGroup = new THREE.Group();
-		this.jawGroup.position.set(0, -0.042, 0.035);
-		this.headGroup.add(this.jawGroup);
-
-		const beardCoreGeo = new THREE.ConeGeometry(0.082, 0.19, 20);
-		beardCoreGeo.scale(0.96, 1.0, 0.78);
-		const beardCore = this.addSculptMesh(beardCoreGeo, this.holoBeardMat, this.jawGroup);
-		beardCore.rotation.x = Math.PI - 0.14;
-		beardCore.position.set(0, -0.068, 0.032);
-
-		// Mechones rizados de la barba para relieve escultórico auténtico
-		for (let i = -3; i <= 3; i++) {
-			const t = i / 3;
-			const lockGeo = new THREE.CapsuleGeometry(0.017 - Math.abs(t) * 0.003, 0.085 - Math.abs(t) * 0.018, 6, 10);
-			const lock = this.addSculptMesh(lockGeo, this.holoBeardMat, this.jawGroup);
-			lock.position.set(t * 0.058, -0.062 + Math.abs(t) * 0.014, 0.052 - Math.abs(t) * 0.022);
-			lock.rotation.z = -t * 0.14;
-			lock.rotation.x = -0.10;
-		}
-
-		// C. Brazo Izquierdo sosteniendo el Compás Áureo de Siracusa (+X en espacio local del personaje)
-		this.leftArmGroup = new THREE.Group();
-		this.leftArmGroup.position.set(0.23, 1.27, 0.0);
-		this.bodyGroup.add(this.leftArmGroup);
-
-		const lUpper = this.addSculptMesh(new THREE.CylinderGeometry(0.046, 0.040, 0.25, 14), this.holoTunicMat, this.leftArmGroup);
-		lUpper.position.set(0.04, -0.11, 0.02);
-		lUpper.rotation.z = 0.24;
-		lUpper.rotation.x = -0.22;
-
-		const lFore = this.addSculptMesh(new THREE.CylinderGeometry(0.036, 0.030, 0.23, 14), this.holoCyanMat, this.leftArmGroup);
-		lFore.position.set(0.05, -0.22, 0.13);
-		lFore.rotation.x = Math.PI / 2 - 0.35;
-		lFore.rotation.z = -0.25;
-
-		const lHand = this.addSculptMesh(new THREE.SphereGeometry(0.034, 12, 10), this.holoCyanMat, this.leftArmGroup);
-		lHand.position.set(0.02, -0.18, 0.24);
-
-		// Compás de proporción áurea en la mano izquierda
-		const compassGrp = new THREE.Group();
-		compassGrp.position.set(0.01, -0.12, 0.27);
-		compassGrp.rotation.z = 0.18;
-		compassGrp.rotation.x = -0.25;
-		this.leftArmGroup.add(compassGrp);
-		const cHinge = this.addSculptMesh(new THREE.SphereGeometry(0.016, 10, 8), this.holoGoldMat, compassGrp);
-		cHinge.position.y = 0.08;
-		for (const s of [-1, 1]) {
-			const leg = this.addSculptMesh(new THREE.ConeGeometry(0.008, 0.18, 8), this.holoGoldMat, compassGrp);
-			leg.position.set(s * 0.026, -0.005, 0);
-			leg.rotation.z = Math.PI + s * 0.26;
-		}
-
-		// D. Brazo Derecho Cinemático con Estilete Puntero (-X local, orientado hacia el Mecanismo)
-		this.rightShoulder = new THREE.Group();
-		this.rightShoulder.position.set(-0.235, 1.28, 0.02);
-		this.bodyGroup.add(this.rightShoulder);
-
-		// El grupo rightArmAim apunta su eje +Z local hacia el objetivo 3D
-		this.rightArmAim = new THREE.Group();
-		this.rightShoulder.add(this.rightArmAim);
-
-		const rUpper = this.addSculptMesh(new THREE.CylinderGeometry(0.045, 0.038, 0.24, 14), this.holoTunicMat, this.rightArmAim);
-		rUpper.rotation.x = Math.PI / 2;
-		rUpper.position.z = 0.11;
-
-		const rFore = this.addSculptMesh(new THREE.CylinderGeometry(0.035, 0.027, 0.22, 14), this.holoCyanMat, this.rightArmAim);
-		rFore.rotation.x = Math.PI / 2;
-		rFore.position.z = 0.31;
-
-		const rHand = this.addSculptMesh(new THREE.SphereGeometry(0.032, 12, 10), this.holoCyanMat, this.rightArmAim);
-		rHand.position.z = 0.43;
-
-		// Estilete geométrico de bronce y luz (gnomon)
-		const stylus = this.addSculptMesh(new THREE.CylinderGeometry(0.004, 0.009, 0.20, 10), this.holoGoldMat, this.rightArmAim);
-		stylus.rotation.x = Math.PI / 2;
-		stylus.position.z = 0.52;
-
-		this.stylusTip = new THREE.Object3D();
-		this.stylusTip.position.set(0, 0, 0.62);
-		this.rightArmAim.add(this.stylusTip);
-
-		const tipGem = new THREE.Mesh(
-			new THREE.SphereGeometry(0.013, 12, 10),
-			new THREE.MeshBasicMaterial({ color: 0xfff3c4 })
-		);
-		tipGem.renderOrder = 7;
-		this.stylusTip.add(tipGem);
-	}
-
 	/* ---------------- 4. Haz Puntero Coherente y Retícula 3D ---------------- */
 	buildPointerBeamAndReticle() {
 		this.beamGroup = new THREE.Group();
 		this.beamGroup.visible = false;
 		this.scene.add(this.beamGroup);
 
-		// Línea luminosa principal estilete → objetivo
 		const beamGeo = new THREE.BufferGeometry().setFromPoints([
 			new THREE.Vector3(0, 0, 0),
 			new THREE.Vector3(0, 0, 1)
@@ -1034,7 +838,6 @@ export class ArchimedesHologram {
 		this.beamLine.frustumCulled = false;
 		this.beamGroup.add(this.beamLine);
 
-		// Pulsos de fotones viajando por el haz hacia la pieza explicada
 		const P_COUNT = 14;
 		const pArr = new Float32Array(P_COUNT * 3);
 		this.beamParticlesGeo = new THREE.BufferGeometry();
@@ -1053,9 +856,8 @@ export class ArchimedesHologram {
 		this.beamParticles.frustumCulled = false;
 		this.beamGroup.add(this.beamParticles);
 
-		// Retícula 3D sobre el engranaje / dial señalado
 		this.reticle = new THREE.Group();
-		const outerRing = new THREE.Mesh(
+		this.reticleOuter = new THREE.Mesh(
 			new THREE.RingGeometry(0.036, 0.044, 36),
 			new THREE.MeshBasicMaterial({
 				color: 0xffdf85,
@@ -1066,7 +868,7 @@ export class ArchimedesHologram {
 				depthWrite: false
 			})
 		);
-		const innerRing = new THREE.Mesh(
+		this.reticleInner = new THREE.Mesh(
 			new THREE.RingGeometry(0.016, 0.021, 24),
 			new THREE.MeshBasicMaterial({
 				color: 0x62eeff,
@@ -1077,13 +879,10 @@ export class ArchimedesHologram {
 				depthWrite: false
 			})
 		);
-		this.reticleOuter = outerRing;
-		this.reticleInner = innerRing;
-		this.reticle.add(outerRing, innerRing);
+		this.reticle.add(this.reticleOuter, this.reticleInner);
 		this.reticle.renderOrder = 8;
 		this.beamGroup.add(this.reticle);
 
-		// Etiqueta flotante 3D sobre la retícula
 		this.calloutCanvas = document.createElement('canvas');
 		this.calloutCanvas.width = 640;
 		this.calloutCanvas.height = 96;
@@ -1120,7 +919,7 @@ export class ArchimedesHologram {
 		ctx.stroke();
 
 		ctx.fillStyle = '#fff5d6';
-		ctx.font = `700 27px ${SANS}`;
+		ctx.font = `700 26px ${SANS}`;
 		ctx.textAlign = 'center';
 		ctx.fillText(label, c.width / 2, 58, c.width - 44);
 		this.calloutTex.needsUpdate = true;
@@ -1173,6 +972,11 @@ export class ArchimedesHologram {
 		const img = new Image();
 		img.onload = () => {
 			this.avatarImg = img;
+			const tex = new THREE.Texture(img);
+			tex.colorSpace = THREE.SRGBColorSpace;
+			tex.needsUpdate = true;
+			this.portraitUniforms.uMap.value = tex;
+			this.portraitUniforms.uHasMap.value = 1.0;
 			this.cartDirty = true;
 		};
 		img.src = './assets/arquimedes-holo.webp';
@@ -1186,7 +990,6 @@ export class ArchimedesHologram {
 
 		ctx.clearRect(0, 0, W, H);
 
-		// Fondo translúcido de obsidiana y borde cian/oro
 		const bg = ctx.createLinearGradient(0, 0, 0, H);
 		bg.addColorStop(0, 'rgba(9, 18, 36, 0.94)');
 		bg.addColorStop(1, 'rgba(5, 10, 22, 0.96)');
@@ -1198,7 +1001,6 @@ export class ArchimedesHologram {
 		ctx.fill();
 		ctx.stroke();
 
-		// Medallón holográfico con el retrato de nuestro Arquímedes
 		const cx = 88, cy = 88, cr = 52;
 		ctx.save();
 		ctx.beginPath();
@@ -1207,8 +1009,6 @@ export class ArchimedesHologram {
 		ctx.clip();
 		if (this.avatarImg) {
 			ctx.drawImage(this.avatarImg, cx - cr, cy - cr, cr * 2, cr * 2);
-			ctx.fillStyle = 'rgba(56, 215, 255, 0.18)';
-			ctx.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
 		} else {
 			ctx.fillStyle = '#12324a';
 			ctx.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
@@ -1220,17 +1020,15 @@ export class ArchimedesHologram {
 		ctx.arc(cx, cy, cr + 2, 0, TAU);
 		ctx.stroke();
 
-		// Cabecera del capítulo
 		ctx.textAlign = 'left';
 		ctx.fillStyle = '#68e8ff';
 		ctx.font = `700 22px ${SANS}`;
 		ctx.fillText(`CAPÍTULO ${step.roman} DE VIII · ${step.gr}`, 160, 58, W - 195);
 
 		ctx.fillStyle = '#f6d884';
-		ctx.font = `700 34px ${SERIF}`;
+		ctx.font = `700 32px ${SERIF}`;
 		ctx.fillText(step.title, 160, 102, W - 195);
 
-		// Barra de progreso del capítulo
 		ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
 		ctx.beginPath();
 		ctx.roundRect(160, 120, W - 196, 10, 5);
@@ -1240,7 +1038,6 @@ export class ArchimedesHologram {
 		ctx.roundRect(160, 120, Math.max(12, (W - 196) * prog), 10, 5);
 		ctx.fill();
 
-		// Subtítulo activo sincronizado
 		const activeSeg = this.currentSubtitleSegment(step, prog);
 		ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
 		ctx.beginPath();
@@ -1254,7 +1051,6 @@ export class ArchimedesHologram {
 			ctx.fillText(ln, 58, 202 + idx * 44, W - 116);
 		});
 
-		// 5 botones táctiles 3D
 		const defs = [
 			{ id: 'prev', label: '⏮ Ant.' },
 			{ id: 'pause', label: this.paused ? '▶ Seguir' : '❚❚ Pausa', active: !this.paused },
@@ -1352,7 +1148,7 @@ export class ArchimedesHologram {
 		this.stopFallbackSpeech();
 		this.usingFallbackSpeech = false;
 		this.stepElapsed = 0;
-		this.stepDuration = step.fallbackDuration || 24;
+		this.stepDuration = step.fallbackDuration || 28;
 		this.autoAdvanceTimer = 0;
 
 		const sound = this.hooks.sound;
@@ -1377,7 +1173,7 @@ export class ArchimedesHologram {
 	startFallbackSpeech(step) {
 		this.usingFallbackSpeech = true;
 		this.stepElapsed = 0;
-		this.stepDuration = step.fallbackDuration || 24;
+		this.stepDuration = step.fallbackDuration || 28;
 		if (!('speechSynthesis' in window)) return;
 		try {
 			window.speechSynthesis.cancel();
@@ -1408,9 +1204,8 @@ export class ArchimedesHologram {
 
 	onChapterAudioFinished() {
 		if (this.stepIdx < MASTERCLASS_STEPS.length - 1) {
-			this.autoAdvanceTimer = 1.15; // Breve respiración dramática entre capítulos
+			this.autoAdvanceTimer = 1.15;
 		} else {
-			// Capítulo VIII completado: mantiene a Arquímedes presente en calma o permite repetir
 			this.paused = true;
 			this.hooks.sound?.setSpeechDucking?.(false);
 			this.cartDirty = true;
@@ -1423,6 +1218,7 @@ export class ArchimedesHologram {
 		this.active = true;
 		this.paused = false;
 		this.revealTarget = 1;
+		this.userManualCamera = false;
 		this.root.visible = true;
 		this.hooks.sound?.playHoloSound?.('materialize');
 		this.goToStep(fromStep, true);
@@ -1435,6 +1231,11 @@ export class ArchimedesHologram {
 		this.revealTarget = 0;
 		this.autoAdvanceTimer = 0;
 		this.mechRotYTarget = 0;
+		this.scaleTarget = 2.2;
+		this.camGoalPos = null;
+		this.camGoalTarget = null;
+		this.camLookAtSkySun = false;
+		this.userManualCamera = false;
 		this.audioEl.pause();
 		this.stopFallbackSpeech();
 		this.hooks.sound?.setSpeechDucking?.(false);
@@ -1452,10 +1253,7 @@ export class ArchimedesHologram {
 	}
 
 	togglePause() {
-		if (!this.active) {
-			this.start(0);
-			return;
-		}
+		if (!this.active) return this.start(0);
 		this.paused = !this.paused;
 		this.autoAdvanceTimer = 0;
 		if (this.paused) {
@@ -1465,7 +1263,6 @@ export class ArchimedesHologram {
 			}
 			this.hooks.sound?.setSpeechDucking?.(false);
 		} else {
-			// Si terminó el último capítulo y pulsa Seguir, reinicia desde el principio
 			if (this.stepIdx === MASTERCLASS_STEPS.length - 1 && this.getProgress() >= 0.98) {
 				this.goToStep(0, false);
 				return;
@@ -1483,14 +1280,12 @@ export class ArchimedesHologram {
 
 	nextStep() {
 		if (!this.active) return this.start(0);
-		const next = (this.stepIdx + 1) % MASTERCLASS_STEPS.length;
-		this.goToStep(next, false);
+		this.goToStep((this.stepIdx + 1) % MASTERCLASS_STEPS.length, false);
 	}
 
 	prevStep() {
 		if (!this.active) return this.start(0);
-		const prev = (this.stepIdx - 1 + MASTERCLASS_STEPS.length) % MASTERCLASS_STEPS.length;
-		this.goToStep(prev, false);
+		this.goToStep((this.stepIdx - 1 + MASTERCLASS_STEPS.length) % MASTERCLASS_STEPS.length, false);
 	}
 
 	replayStep() {
@@ -1503,6 +1298,7 @@ export class ArchimedesHologram {
 		this.paused = false;
 		this.firedCues.clear();
 		this.autoAdvanceTimer = 0;
+		this.userManualCamera = false;
 		if (!silentTransition) this.hooks.sound?.playHoloSound?.('step');
 
 		const step = MASTERCLASS_STEPS[this.stepIdx];
@@ -1531,6 +1327,7 @@ export class ArchimedesHologram {
 		step.cues.forEach((cue, idx) => {
 			if (prog >= cue.at && !this.firedCues.has(idx)) {
 				this.firedCues.add(idx);
+				if (cue.scale !== undefined) this.scaleTarget = cue.scale;
 				if (cue.rotY !== undefined) this.mechRotYTarget = cue.rotY;
 				if (cue.caseState !== undefined) this.hooks.setCaseState?.(cue.caseState);
 				if (cue.train !== undefined) this.hooks.setTrain?.(cue.train);
@@ -1542,6 +1339,12 @@ export class ArchimedesHologram {
 				if (cue.sightlines !== undefined) this.hooks.setSightlines?.(cue.sightlines);
 				if (cue.warpSolar) this.hooks.warpEclipse?.('solar');
 				if (cue.target) this.activeTargetSpec = cue.target;
+				if (cue.cam) {
+					this.userManualCamera = false;
+					this.camGoalPos = new THREE.Vector3(...cue.cam.pos);
+					this.camLookAtSkySun = !!cue.cam.lookAtSkySun;
+					this.camGoalTarget = cue.cam.target ? new THREE.Vector3(...cue.cam.target) : null;
+				}
 			}
 		});
 	}
@@ -1603,9 +1406,8 @@ export class ArchimedesHologram {
 		this.isAR = false;
 		this.floorColumn.visible = true;
 		this.root.scale.setScalar(1.0);
-		this.root.position.copy(tholosPos).add(new THREE.Vector3(0.82, 0.0, 0.22));
-		// Orientado hacia el visitante con ligero giro hacia el mecanismo central
-		this.root.rotation.set(0, -0.52, 0);
+		this.root.position.copy(tholosPos).add(new THREE.Vector3(0.86, 0.0, 0.22));
+		this.root.rotation.set(0, -0.45, 0);
 	}
 
 	placeInAR(headPos, forwardDir, mechPos) {
@@ -1613,7 +1415,7 @@ export class ArchimedesHologram {
 		this.floorColumn.visible = false;
 		this.root.scale.setScalar(0.72);
 		const right = new THREE.Vector3(-forwardDir.z, 0, forwardDir.x).normalize();
-		this.root.position.copy(mechPos).addScaledVector(right, 0.52);
+		this.root.position.copy(mechPos).addScaledVector(right, 0.54);
 		this.root.position.y = mechPos.y - 0.52;
 		this.root.lookAt(headPos.x, this.root.position.y, headPos.z);
 	}
@@ -1635,15 +1437,27 @@ export class ArchimedesHologram {
 	}
 
 	/* ---------------- 9. Actualización Fotograma a Fotograma ---------------- */
-	update(dt, now, camera) {
+	update(dt, now, camera, controls, inXR = false) {
 		this.clockTime += dt;
 		this.sharedUniforms.uTime.value = this.clockTime;
 
 		// Animar aparición / desaparición láser
-		const revSpeed = this.revealTarget > this.reveal ? 1.35 : 2.1;
+		const revSpeed = this.revealTarget > this.reveal ? 1.45 : 2.1;
 		this.reveal += (this.revealTarget - this.reveal) * Math.min(1, dt * revSpeed * 2.4);
 		if (Math.abs(this.revealTarget - this.reveal) < 0.002) this.reveal = this.revealTarget;
 		this.sharedUniforms.uReveal.value = this.reveal;
+
+		// Transición suave de escala del mecanismo (1:1 original → ampliación ×2.35)
+		if (this.scaleTarget !== null && !this.isAR) {
+			const curS = this.hooks.getScale?.() ?? 2.2;
+			const nextS = curS + (this.scaleTarget - curS) * Math.min(1, dt * 2.4);
+			if (Math.abs(this.scaleTarget - nextS) < 0.004) {
+				this.hooks.setScaleSmooth?.(this.scaleTarget);
+				if (!this.active) this.scaleTarget = null;
+			} else {
+				this.hooks.setScaleSmooth?.(nextS);
+			}
+		}
 
 		if (this.reveal <= 0.002 && !this.active) {
 			this.root.visible = false;
@@ -1651,13 +1465,8 @@ export class ArchimedesHologram {
 			return;
 		}
 		this.root.visible = true;
-
-		// Altura mundial de la frontera láser de materialización
 		this.root.updateMatrixWorld(true);
-		const baseW = this.root.getWorldPosition(this._vA);
-		const scaleY = this.root.scale.y;
-		this.sharedUniforms.uFrontierY.value = baseW.y + (0.46 + this.reveal * 1.48) * scaleY;
-		this.holoLight.intensity = 1.35 * this.reveal * (0.85 + 0.35 * this.voiceEnergy);
+		this.holoLight.intensity = 1.4 * this.reveal * (0.85 + 0.4 * this.voiceEnergy);
 
 		// Avance temporal y cues del capítulo activo
 		const step = MASTERCLASS_STEPS[this.stepIdx];
@@ -1682,18 +1491,37 @@ export class ArchimedesHologram {
 			while (diff > Math.PI) diff -= TAU;
 			while (diff < -Math.PI) diff += TAU;
 			if (Math.abs(diff) > 0.002) {
-				mech.root.rotation.y += diff * Math.min(1, dt * 3.2);
+				mech.root.rotation.y += diff * Math.min(1, dt * 3.0);
 			} else if (!this.active && Math.abs(this.mechRotYTarget) < 0.001) {
 				mech.root.rotation.y = 0;
 				this.mechRotYTarget = null;
 			}
 		}
 
-		// Energía vocal real (HRTF + FFT) o envolvente sintética de respaldo
+		// Director de Cámara Cinematográfico (acerca, aleja, orbita y eleva al eclipse en escritorio/móvil)
+		if (this.active && !inXR && !this.userManualCamera && camera && controls && this.camGoalPos) {
+			const camK = Math.min(1, dt * 2.15);
+			camera.position.lerp(this.camGoalPos, camK);
+
+			let desiredTarget = this.camGoalTarget;
+			if (this.camLookAtSkySun) {
+				const tholos = this.hooks.getTholos?.();
+				if (tholos?.bodies?.sun) {
+					tholos.bodies.sun.getWorldPosition(this._vD);
+					// Apunta hacia el Sol eclipsado en la cúpula con el peristilo en la parte baja
+					desiredTarget = this._vD.clone().sub(camera.position).normalize().multiplyScalar(3.2).add(camera.position);
+				}
+			}
+			if (desiredTarget) {
+				controls.target.lerp(desiredTarget, camK);
+			}
+		}
+
+		// Energía vocal real (HRTF + FFT) o envolvente de respaldo
 		let rawVoice = 0;
 		if (this.active && !this.paused && this.autoAdvanceTimer <= 0) {
 			rawVoice = this.hooks.sound?.sampleVoiceEnergy?.() || 0;
-			if (this.usingFallbackSpeech || rawVoice < 0.01 && !this.audioEl.paused) {
+			if (this.usingFallbackSpeech || (rawVoice < 0.01 && !this.audioEl.paused)) {
 				rawVoice = Math.max(
 					rawVoice,
 					0.32 + 0.28 * Math.sin(this.clockTime * 11.5) * Math.sin(this.clockTime * 4.3)
@@ -1703,26 +1531,29 @@ export class ArchimedesHologram {
 		this.voiceEnergy += (rawVoice - this.voiceEnergy) * Math.min(1, dt * 16);
 		this.sharedUniforms.uVoice.value = this.voiceEnergy;
 
-		// Actualizar audio espacial 3D en la posición de la boca de Arquímedes
-		const headWorld = this.headGroup.getWorldPosition(this._vB);
+		// Actualizar audio espacial 3D en el centro del retrato holográfico de Arquímedes
+		const headWorld = this.portraitPivot.getWorldPosition(this._vB);
 		this.hooks.sound?.updateSpatialVoice?.(headWorld, camera);
 
-		// Animación viva de Arquímedes: respiración, mandíbula/barba, parpadeo y mirada inteligente
-		const breath = Math.sin(this.clockTime * 1.75) * 0.008;
-		this.torsoGroup.position.y = breath;
-		this.jawGroup.rotation.x = this.voiceEnergy * 0.21;
-		this.jawGroup.position.y = -0.042 - this.voiceEnergy * 0.007;
+		// Levitación suave del retrato 2D + seguimiento elegante de guiñada (yaw) hacia la cámara
+		this.portraitPivot.position.y = 1.38 + Math.sin(this.clockTime * 1.65) * 0.016;
+		const pulseScale = 1.0 + this.voiceEnergy * 0.022;
+		this.portraitMesh.scale.setScalar(pulseScale);
+		this.portraitOuterRing.scale.setScalar(1.0 + this.voiceEnergy * 0.06);
+		this.portraitInnerRing.scale.setScalar(1.0 + this.voiceEnergy * 0.11);
+		this.portraitOuterRing.material.opacity = (0.45 + this.voiceEnergy * 0.45) * this.reveal;
+		this.portraitInnerRing.material.opacity = (0.30 + this.voiceEnergy * 0.48) * this.reveal;
 
-		// Parpadeo natural cada ~4.6 s
-		const blinkCycle = this.clockTime % 4.6;
-		const blink = blinkCycle > 4.42 ? Math.sin(((blinkCycle - 4.42) / 0.18) * Math.PI) : 0;
-		for (const eye of this.eyes) {
-			eye.scale.y = Math.max(0.1, 0.78 * (1 - blink));
+		if (camera) {
+			const camW = camera.getWorldPosition(this._vA);
+			const localCam = this.root.worldToLocal(camW.clone()).sub(this.portraitPivot.position);
+			const targetYaw = THREE.MathUtils.clamp(Math.atan2(localCam.x, localCam.z), -1.25, 1.25);
+			this.portraitPivot.rotation.y += (targetYaw - this.portraitPivot.rotation.y) * Math.min(1, dt * 4.0);
 		}
 
 		// Rotación de emblemas geométricos y motas ascendentes
 		this.inscrBand.rotation.y = this.clockTime * 0.28;
-		this.tombEmblem.rotation.y = this.clockTime * 0.32;
+		this.tombEmblem.rotation.y = this.clockTime * 0.30;
 		this.tombEmblem.rotation.z = Math.sin(this.clockTime * 0.4) * 0.12;
 		this.archSpiral.rotation.z = -this.clockTime * 0.55;
 		this.voiceWaveRing.scale.setScalar(1 + this.voiceEnergy * 0.28);
@@ -1731,7 +1562,7 @@ export class ArchimedesHologram {
 		for (let i = 0; i < this.formulaSprites.length; i++) {
 			const sp = this.formulaSprites[i];
 			sp.position.y = sp.userData.baseY + Math.sin(this.clockTime * 1.4 + i * 2.1) * 0.018;
-			sp.material.opacity = 0.68 * this.reveal;
+			sp.material.opacity = 0.65 * this.reveal;
 		}
 
 		const mArr = this.moteGeo.attributes.position.array;
@@ -1741,48 +1572,24 @@ export class ArchimedesHologram {
 			const ang = ms.ang + age * 3.2;
 			const rad = ms.rad * (0.65 + 0.65 * age);
 			mArr[i * 3] = Math.cos(ang) * rad;
-			mArr[i * 3 + 1] = 0.54 + age * 1.26;
+			mArr[i * 3 + 1] = 0.54 + age * 1.24;
 			mArr[i * 3 + 2] = Math.sin(ang) * rad;
 		}
 		this.moteGeo.attributes.position.needsUpdate = true;
 
-		// Resolver objetivo 3D señalado y orientar brazo derecho + mirada
+		// Resolver objetivo 3D señalado
 		if (this.activeTargetSpec) {
 			this.resolveTargetWorld(this.activeTargetSpec, this.currentTargetWorld);
 			this.smoothedTargetWorld.lerp(this.currentTargetWorld, Math.min(1, dt * 5.5));
 			this.drawCalloutBadge(this.activeTargetSpec.label || '');
 		}
 
-		// Mirada alterna con naturalidad entre los ojos del visitante (65%) y el engranaje explicado (35%)
-		if (camera) {
-			const camW = camera.getWorldPosition(this._vA);
-			const gazeMix = 0.5 + 0.5 * Math.sin(this.clockTime * 0.65);
-			const lookPt = this._vC.copy(camW).lerp(this.smoothedTargetWorld, gazeMix > 0.68 ? 0.55 : 0.12);
-			const localLook = this.bodyGroup.worldToLocal(lookPt.clone()).sub(this.headGroup.position);
-			const yaw = THREE.MathUtils.clamp(Math.atan2(localLook.x, Math.max(0.15, localLook.z)), -0.55, 0.55);
-			const pitch = THREE.MathUtils.clamp(-Math.atan2(localLook.y, Math.hypot(localLook.x, localLook.z)), -0.42, 0.35);
-			this.headGroup.rotation.y += (yaw - this.headGroup.rotation.y) * Math.min(1, dt * 4.5);
-			this.headGroup.rotation.x += (pitch - this.headGroup.rotation.x) * Math.min(1, dt * 4.5);
-		}
-
-		// Orientar brazo derecho hacia el punto exacto del mecanismo o de la cúpula (con protección cenital)
-		const localTargetArm = this.rightShoulder.worldToLocal(this.smoothedTargetWorld.clone());
-		const lenArm = localTargetArm.length();
-		if (lenArm > 1e-4) {
-			const upVec = Math.abs(localTargetArm.y / lenArm) > 0.95
-				? new THREE.Vector3(0, 0, 1)
-				: new THREE.Vector3(0, 1, 0);
-			this._mA.lookAt(localTargetArm, new THREE.Vector3(0, 0, 0), upVec);
-			this._qA.setFromRotationMatrix(this._mA);
-			this.rightArmAim.quaternion.slerp(this._qA, Math.min(1, dt * 6.0));
-		}
-
-		// Actualizar haz puntero y retícula 3D
+		// Haz puntero desde el retrato holográfico hasta la pieza exacta del mecanismo o el eclipse
 		const showBeam = this.active && this.reveal > 0.62 && !!this.activeTargetSpec;
 		this.beamGroup.visible = showBeam;
 		if (showBeam) {
-			this.rightArmAim.updateMatrixWorld(true);
-			const tipW = this.stylusTip.getWorldPosition(this._vA);
+			this.portraitPivot.updateMatrixWorld(true);
+			const tipW = this.beamOrigin.getWorldPosition(this._vA);
 			const tgtW = this.smoothedTargetWorld;
 
 			const bPos = this.beamLine.geometry.attributes.position;
@@ -1792,7 +1599,7 @@ export class ArchimedesHologram {
 
 			const pPos = this.beamParticlesGeo.attributes.position;
 			for (let i = 0; i < pPos.count; i++) {
-				const u = ((this.clockTime * 0.85 + i / pPos.count) % 1.0);
+				const u = (this.clockTime * 0.85 + i / pPos.count) % 1.0;
 				pPos.setXYZ(
 					i,
 					THREE.MathUtils.lerp(tipW.x, tgtW.x, u),
@@ -1814,16 +1621,11 @@ export class ArchimedesHologram {
 			this.calloutSprite.scale.set(isSky ? 1.65 : 0.44, isSky ? 0.25 : 0.066, 1);
 		}
 
-		// Redibujar cartela 3D y HUD 2D a ~6 Hz (o inmediatamente si cambió botón/estado)
+		// Redibujar cartela 3D y HUD 2D a ~6 Hz
 		if (this.cartDirty || now - this.lastCartDraw > 160) {
 			this.lastCartDraw = now;
 			this.drawCartouche();
 			if (this.active) this.notifyUI();
 		}
 	}
-}
-
-function smoothstepJS(edge0, edge1, x) {
-	const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-	return t * t * (3 - 2 * t);
 }

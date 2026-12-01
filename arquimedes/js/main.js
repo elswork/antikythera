@@ -1176,7 +1176,7 @@ function frame(now) {
 		}
 	}
 	herald.update(dt, camera);
-	hologram?.update(dt, now, camera);
+	hologram?.update(dt, now, camera, controls, !!xrSession);
 	panel.update(simView(), s, now);
 	updateDomHud(s, now);
 
@@ -1285,6 +1285,11 @@ async function init() {
 		getMech: () => mech,
 		getTholos: () => tholos,
 		getSim: () => sim,
+		getScale: () => currentScale(),
+		setScaleSmooth: (s) => {
+			sim.customScale = THREE.MathUtils.clamp(s, 0.4, 8.0);
+			applyScale();
+		},
 		sound,
 		setTrain: (tid) => actions.setTrain(tid),
 		setExplode: (v) => setExplodeValue(v),
@@ -1308,6 +1313,7 @@ async function init() {
 		onStateChange: syncTourDom
 	});
 	hologram.placeInTholos(THOLOS_POS);
+	controls.addEventListener('start', () => hologram?.notifyUserCameraControl());
 
 	applyScale();
 	placeConsoleDefault();
