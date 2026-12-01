@@ -45,14 +45,15 @@ export const MASTERCLASS_STEPS = [
 				caseState: 'closed',
 				speedIdx: 4,
 				playing: true,
-				cam: { pos: [0.44, 1.38, 0.42], target: [0.22, 1.24, -0.92] },
+				cam: { pos: [0.46, 2.28, 2.25], target: [0.22, 1.24, 0.05] },
 				target: { kind: 'door', label: '📦 Tamaño real original (33 × 20 cm)' }
 			},
 			{
 				at: 0.56,
 				scale: 1.0,
+				rotY: 0.26,
 				caseState: 'open',
-				cam: { pos: [0.28, 1.30, -0.02], target: [0.02, 1.19, -0.98] },
+				cam: { pos: [0.24, 1.92, 1.52], target: [0.02, 1.19, 0.0] },
 				target: { kind: 'egypt', label: '🏛️ Apertura del relicario original 1:1' }
 			}
 		]
@@ -72,21 +73,22 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0,
+				rotY: 0.785,
 				caseState: 'extracted',
 				train: 'all',
 				xray: false,
 				explode: 0.22,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.95, 1.56, 0.72], target: [0.04, 1.36, -0.68] },
-				target: { kind: 'gear', id: 'b2', label: '⚙ Ampliado ×2 · Árbol Coaxial Maestro (b2)' }
+				cam: { pos: [-0.42, 2.38, 2.38], target: [0.06, 1.36, 0.24] },
+				target: { kind: 'gear', id: 'b2', label: '⚙ Giro 45° · Portada y Árbol Coaxial (b2)' }
 			},
 			{
 				at: 0.54,
 				scale: 2.05,
+				rotY: 0.86,
 				explode: 0.36,
-				cam: { pos: [-1.12, 1.52, 0.44], target: [0.0, 1.36, -0.66] },
+				cam: { pos: [-0.58, 2.26, 2.08], target: [0.02, 1.36, 0.24] },
 				target: { kind: 'gear', id: 'c2', label: '⚙ Portada y 35 Engranajes Triangulares' }
 			}
 		]
@@ -106,25 +108,27 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0,
+				rotY: -0.68,
 				caseState: 'extracted',
 				train: 'solar',
 				xray: false,
 				explode: 0.14,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [0.96, 1.50, 0.62], target: [0.08, 1.35, -0.64] },
+				cam: { pos: [0.58, 2.24, 2.22], target: [0.08, 1.35, 0.24] },
 				target: { kind: 'crank', label: '⚙ Manivela y Corona a1 (48 dientes)' }
 			},
 			{
 				at: 0.34,
-				cam: { pos: [-0.78, 1.48, 0.72], target: [0.0, 1.36, -0.62] },
+				rotY: 0.785,
+				cam: { pos: [-0.36, 2.22, 2.18], target: [0.0, 1.36, 0.26] },
 				target: { kind: 'gear', id: 'b1', label: '☀ Gran Rueda Solar b1 (223 dientes)' }
 			},
 			{
 				at: 0.68,
+				rotY: 0.35,
 				explode: 0.04,
-				cam: { pos: [-0.42, 1.46, 0.78], target: [0.0, 1.36, -0.60] },
+				cam: { pos: [-0.14, 2.14, 2.12], target: [0.0, 1.36, 0.30] },
 				target: { kind: 'pointer', id: 'sun', label: '📅 Anillo Egipcio (365d) y Zodiaco' }
 			}
 		]
@@ -144,7 +148,7 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0,
+				rotY: 0.785,
 				caseState: 'extracted',
 				train: 'cosmos',
 				xray: false,
@@ -152,13 +156,14 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 7,
 				playing: true,
 				sightlines: true,
-				cam: { pos: [-0.88, 1.52, 0.68], target: [0.0, 1.36, -0.62] },
-				target: { kind: 'gear', id: 'epi_venus', label: '🪐 Epiciclo de Venus (relación 289/462)' }
+				cam: { pos: [-0.46, 2.24, 2.16], target: [0.0, 1.36, 0.26] },
+				target: { kind: 'gear', id: 'epi_venus', label: '🪐 Giro 45° · Epiciclos Planetarios (UCL)' }
 			},
 			{
 				at: 0.50,
+				rotY: 0.42,
 				explode: 0.14,
-				cam: { pos: [0.46, 1.52, 0.96], target: [0.08, 1.42, -0.72] },
+				cam: { pos: [0.34, 2.30, 2.48], target: [0.08, 1.42, 0.18] },
 				target: { kind: 'pointer', id: 'mars', label: '♂ Aguja Ranurada y Retrogradación de Marte' }
 			}
 		]
@@ -178,27 +183,28 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.20,
+				rotY: 0.92,
 				caseState: 'extracted',
 				train: 'lunar',
 				xray: false,
 				explode: 0.46,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-1.26, 1.50, 0.46], target: [0.0, 1.35, -0.66] },
+				cam: { pos: [-0.66, 2.22, 2.12], target: [0.0, 1.35, 0.22] },
 				target: { kind: 'gear', id: 'd2', label: '🌙 Rueda Sideral d2 (127 dientes · 254/19)' }
 			},
 			{
 				at: 0.45,
+				rotY: 0.98,
 				explode: 0.54,
-				cam: { pos: [-1.14, 1.44, 0.24], target: [0.0, 1.34, -0.68] },
+				cam: { pos: [-0.60, 2.10, 1.92], target: [0.0, 1.34, 0.22] },
 				target: { kind: 'gear', id: 'k1', label: '⚙ Pasador y Ranura k1 / k2 (Hiparco)' }
 			},
 			{
 				at: 0.80,
-				rotY: 0,
+				rotY: 0.25,
 				explode: 0.08,
-				cam: { pos: [-0.36, 1.46, 0.68], target: [0.0, 1.38, -0.60] },
+				cam: { pos: [-0.18, 2.08, 2.04], target: [0.0, 1.38, 0.30] },
 				target: { kind: 'moonBall', label: '🌗 Esfera Diferencial Plata / Obsidiana' }
 			}
 		]
@@ -225,13 +231,13 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 7,
 				playing: true,
-				cam: { pos: [-0.42, 1.56, 0.18], target: [0.0, 1.48, -1.28] },
+				cam: { pos: [-0.26, 2.26, 1.66], target: [0.0, 1.48, -0.32] },
 				target: { kind: 'metonic', label: '📅 Espiral Metónica (19 años = 235 lunas)' }
 			},
 			{
 				at: 0.62,
 				train: 'olympiad',
-				cam: { pos: [0.36, 1.54, 0.06], target: [0.04, 1.46, -1.28] },
+				cam: { pos: [0.24, 2.16, 1.50], target: [0.04, 1.46, -0.32] },
 				target: { kind: 'olympiad', label: '🏛️ Corona de Olimpia (4a) y Calípico (76a)' }
 			}
 		]
@@ -258,19 +264,19 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [-0.38, 1.28, 0.18], target: [0.0, 1.22, -1.28] },
+				cam: { pos: [-0.24, 2.02, 1.66], target: [0.0, 1.22, -0.32] },
 				target: { kind: 'saros', label: '🌑 Espiral del Saros (223 lunas · glifos Η y Σ)' }
 			},
 			{
 				at: 0.42,
-				cam: { pos: [-0.34, 1.26, 0.04], target: [-0.04, 1.20, -1.28] },
+				cam: { pos: [-0.24, 1.94, 1.48], target: [-0.04, 1.20, -0.32] },
 				target: { kind: 'exeligmos', label: '⏳ Subdial Exeligmos (+0h / +8h / +16h)' }
 			},
 			{
 				at: 0.63,
 				rotY: 0,
 				warpSolar: true,
-				cam: { pos: [0.42, 1.34, 1.05], lookAtSkySun: true },
+				cam: { pos: [0.42, 2.15, 2.45], lookAtSkySun: true },
 				target: { kind: 'skySun', label: '☀ Corona del Eclipse Solar en la Cúpula' }
 			}
 		]
@@ -290,7 +296,7 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 1.95,
-				rotY: 0.16,
+				rotY: 0.82,
 				caseState: 'extracted',
 				train: 'all',
 				xray: true,
@@ -298,16 +304,16 @@ export const MASTERCLASS_STEPS = [
 				finish: 'forged',
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-1.52, 1.60, 0.82], target: [0.02, 1.36, -0.68] },
-				target: { kind: 'gear', id: 'e3', label: '🔬 Tomografía en Rayos X · 35 Engranajes' }
+				cam: { pos: [-0.72, 2.44, 2.52], target: [0.04, 1.36, 0.22] },
+				target: { kind: 'gear', id: 'e3', label: '🔬 Giro 47° · Rayos X de 35 Engranajes' }
 			},
 			{
 				at: 0.64,
 				scale: 2.05,
-				rotY: 0,
+				rotY: 0.35,
 				xray: false,
 				explode: 0.14,
-				cam: { pos: [0.56, 1.54, 0.98], target: [0.22, 1.38, -0.82] },
+				cam: { pos: [0.56, 2.48, 2.52], target: [0.22, 1.38, 0.06] },
 				target: { kind: 'crank', label: '✋ Tu turno: Toma la manivela lateral' }
 			}
 		]
@@ -1341,9 +1347,10 @@ export class ArchimedesHologram {
 				if (cue.target) this.activeTargetSpec = cue.target;
 				if (cue.cam) {
 					this.userManualCamera = false;
-					this.camGoalPos = new THREE.Vector3(...cue.cam.pos);
+					const base = this.tholosOrigin || new THREE.Vector3(0, 0, -2.0);
+					this.camGoalPos = new THREE.Vector3(...cue.cam.pos).add(base);
 					this.camLookAtSkySun = !!cue.cam.lookAtSkySun;
-					this.camGoalTarget = cue.cam.target ? new THREE.Vector3(...cue.cam.target) : null;
+					this.camGoalTarget = cue.cam.target ? new THREE.Vector3(...cue.cam.target).add(base) : null;
 				}
 			}
 		});
@@ -1404,18 +1411,20 @@ export class ArchimedesHologram {
 	/* ---------------- 8. Posicionamiento Espacial (Tholos vs AR) ---------------- */
 	placeInTholos(tholosPos) {
 		this.isAR = false;
+		this.tholosOrigin = tholosPos.clone();
 		this.floorColumn.visible = true;
 		this.root.scale.setScalar(1.0);
-		this.root.position.copy(tholosPos).add(new THREE.Vector3(0.86, 0.0, 0.22));
+		this.root.position.copy(tholosPos).add(new THREE.Vector3(0.92, 0.0, 0.24));
 		this.root.rotation.set(0, -0.45, 0);
 	}
 
 	placeInAR(headPos, forwardDir, mechPos) {
 		this.isAR = true;
+		this.arBaseRotY = Math.atan2(-forwardDir.x, -forwardDir.z);
 		this.floorColumn.visible = false;
 		this.root.scale.setScalar(0.72);
 		const right = new THREE.Vector3(-forwardDir.z, 0, forwardDir.x).normalize();
-		this.root.position.copy(mechPos).addScaledVector(right, 0.54);
+		this.root.position.copy(mechPos).addScaledVector(right, 0.56);
 		this.root.position.y = mechPos.y - 0.52;
 		this.root.lookAt(headPos.x, this.root.position.y, headPos.z);
 	}
@@ -1484,16 +1493,17 @@ export class ArchimedesHologram {
 			this.applyDueCues(step, prog);
 		}
 
-		// Giro motorizado suave del mecanismo para mostrar la cara trasera en Capítulos VI y VII
+		// Giro motorizado suave del mecanismo (45° para portada+engranajes, 180° cara trasera) en Escritorio, VR y AR
 		const mech = this.hooks.getMech?.();
-		if (mech && this.mechRotYTarget !== null && !this.isAR) {
-			let diff = this.mechRotYTarget - mech.root.rotation.y;
+		if (mech && this.mechRotYTarget !== null) {
+			const desiredRotY = this.isAR ? (this.arBaseRotY || 0) + this.mechRotYTarget : this.mechRotYTarget;
+			let diff = desiredRotY - mech.root.rotation.y;
 			while (diff > Math.PI) diff -= TAU;
 			while (diff < -Math.PI) diff += TAU;
 			if (Math.abs(diff) > 0.002) {
 				mech.root.rotation.y += diff * Math.min(1, dt * 3.0);
 			} else if (!this.active && Math.abs(this.mechRotYTarget) < 0.001) {
-				mech.root.rotation.y = 0;
+				mech.root.rotation.y = desiredRotY;
 				this.mechRotYTarget = null;
 			}
 		}

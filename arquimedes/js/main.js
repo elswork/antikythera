@@ -123,14 +123,16 @@ keyLight.position.set(1.4, 3.2, 2.2);
 scene.add(keyLight);
 
 const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.02, 70);
-camera.position.set(0.52, 1.56, 0.58);
+camera.position.set(0.55, 2.56, 0.58);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
-controls.maxDistance = 7.8;
-controls.minDistance = 0.18;
+controls.maxDistance = 8.8;
+controls.minDistance = 0.28;
 
-const THOLOS_POS = new THREE.Vector3(0, 0, -1.0);
+const THOLOS_POS_DESKTOP = new THREE.Vector3(0, 0, -2.0);
+const THOLOS_POS_VR = new THREE.Vector3(0, -1.0, -2.0);
+const THOLOS_POS = THOLOS_POS_DESKTOP.clone();
 let tholos, mech, herald, panel, helpBoard, hologram;
 
 function currentScale() {
@@ -1062,6 +1064,7 @@ function onXRSessionEnd() {
 	sim.mode = 'desktop';
 	sim.customScale = null;
 	document.body.classList.remove('xr-active');
+	THOLOS_POS.copy(THOLOS_POS_DESKTOP);
 	tholos.root.position.copy(THOLOS_POS);
 	tholos.setMode('vr');
 	scene.background = new THREE.Color(0x030610);
@@ -1081,17 +1084,23 @@ function placeForXRSession() {
 
 	if (sim.mode === 'ar') {
 		tholos.root.position.set(head.x, 0, head.z);
-		mech.root.position.copy(head).addScaledVector(dir, 0.62);
-		mech.root.position.y = head.y - 0.26;
+		mech.root.position.copy(head).addScaledVector(dir, 0.72);
+		mech.root.position.y = head.y - 0.30;
 		mech.root.rotation.set(0, Math.atan2(-dir.x, -dir.z), 0);
 		tholos.arCradle.position.set(mech.root.position.x - head.x, mech.root.position.y - 0.19, mech.root.position.z - head.z);
 		summonConsole();
 		panel.group.position.addScaledVector(new THREE.Vector3(dir.z, 0, -dir.x), 0.28);
 		hologram?.placeInAR(head, dir, mech.root.position);
 	} else {
+		// En VR situamos el Tholos 1 m más lejos (z = -2.0) y 1 m más abajo (y = -1.0) para una perspectiva elevada y cómoda
+		THOLOS_POS.copy(THOLOS_POS_VR);
 		tholos.root.position.copy(THOLOS_POS);
 		mechTargetPosition(mech.root.position);
-		placeConsoleDefault();
+		// Consola 3D al alcance natural de la mano del visitante en VR
+		panel.group.position.set(-0.82, 1.18, -0.78);
+		panel.group.lookAt(0, 1.38, 0.12);
+		helpBoard.position.copy(panel.group.position).add(new THREE.Vector3(0, 0.68, 0));
+		helpBoard.quaternion.copy(panel.group.quaternion);
 		hologram?.placeInTholos(THOLOS_POS);
 	}
 	return true;
