@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { formatDate } from './cosmos.js';
 import { glowTexture } from './tholos.js';
+import { t } from './i18n.js';
 
 const LIFE = { in: 0.65, hold: [4.0, 4.8, 5.8, 7.8], out: 1.35 };
 
@@ -220,7 +221,7 @@ export class CelestialHerald {
 		el.type = 'button';
 		el.className = 'toast';
 		el.style.setProperty('--c', ev.color || '#f2d98d');
-		el.title = 'Pulsa para volver al instante exacto de este fenómeno';
+		el.title = t('toastJumpTitle');
 
 		const strong = document.createElement('strong');
 		strong.textContent = ev.title;

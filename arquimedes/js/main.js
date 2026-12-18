@@ -15,7 +15,8 @@ import { Tholos, SITE } from './tholos.js';
 import { CelestialHerald } from './herald.js';
 import { SpatialConsole } from './console3d.js';
 import { SoundEngine } from './audio.js';
-import { ArchimedesHologram } from './hologram.js';
+import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js';
+import { getLang, isEn, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -254,10 +255,17 @@ const actions = {
 			}
 			const gr = $('gearReadout');
 			if (gr) {
-				gr.textContent = '🏺 Modo Evidencia: Verde = conservado físicamente (Frag. A–D) · Ámbar = deducción documental · Cian = hipótesis deductiva UCL 2021.';
+				lastInspectedGear = null;
+				gr.textContent = t('gearReadoutEvidence');
 			}
+		} else if (!lastInspectedGear) {
+			const gr = $('gearReadout');
+			if (gr) gr.textContent = t('gearReadoutDefault');
 		}
 		syncDomButtons();
+	},
+	lang: () => {
+		toggleLang();
 	},
 	sciencePanel: () => {
 		sim.sciencePanel = !sim.sciencePanel;
@@ -327,65 +335,181 @@ const actions = {
 	}
 };
 
+let xrDetectState = 'checking'; // 'checking' | 'none' | 'ready' | 'fallback'
+let lastInspectedGear = null;
+
+function formatGearReadoutText(userData) {
+	if (!userData) return mech?.evidenceMode ? t('gearReadoutEvidence') : t('gearReadoutDefault');
+	const prov = userData.evidenceBadge
+		? ` · [${userData.evidenceBadge}: ${userData.sourceNote || ''}]`
+		: '';
+	return `⚙ ${userData.info} — ${userData.role}${prov}`;
+}
+
+function updateStatusText() {
+	const st = $('status');
+	if (!st) return;
+	const key = {
+		checking: 'statusCheckingXR',
+		none: 'statusDesktopOnly',
+		ready: 'statusXRReady',
+		fallback: 'statusDesktopFallback'
+	}[xrDetectState] || 'statusDesktopOnly';
+	st.textContent = t(key);
+}
+
+function applyDomTranslations() {
+	const lang = getLang();
+	document.querySelectorAll('[data-lang]').forEach((btn) => {
+		btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+	});
+
+	const bt = $('brandTitle');
+	if (bt) {
+		bt.innerHTML = `<span lang="el">🏛️ ΘΟΛΟΣ ΑΡΧΙΜΗΔΟΥΣ</span> · ${isEn() ? 'Antikythera XR' : 'Anticitera XR'}`;
+	}
+	const setTxt = (id, key) => { const el = $(id); if (el) el.textContent = t(key); };
+	const setTitle = (id, key) => { const el = $(id); if (el) el.title = t(key); };
+
+	setTxt('brandSubtitle', 'brandSubtitle');
+	setTxt('btnScienceTop', 'btnScienceTop');
+	setTitle('btnScienceTop', 'btnScienceTopTitle');
+	setTxt('link2DSim', 'link2DSim');
+	const lsg = $('langSwitchGroup');
+	if (lsg) lsg.setAttribute('aria-label', t('langGroupLabel'));
+
+	setTitle('btnMasterTop', 'btnMasterTopTitle');
+	setTxt('btnVR', 'btnVR');
+	setTxt('btnAR', 'btnAR');
+	setTxt('btnExit', 'btnExit');
+	setTitle('btnExit', 'btnExitTitle');
+
+	// Panel científico bilingüe
+	setTxt('scienceKicker', 'scienceKicker');
+	setTxt('scienceTitle', 'scienceTitle');
+	setTitle('scienceCloseBtn', 'scienceCloseTitle');
+	const sb = $('scienceBlocks');
+	if (sb) sb.innerHTML = t('scienceBlocksHtml');
+	const sl = $('scienceLegend');
+	if (sl) sl.setAttribute('aria-label', t('scienceLegendAria'));
+	setTxt('scienceLegendTitle', 'scienceLegendTitle');
+	const slr = $('scienceLegendRows');
+	if (slr) slr.innerHTML = t('scienceLegendRowsHtml');
+
+	// Panel del Modo Maestro (Holograma de Arquímedes)
+	const tp = $('tourPanel');
+	if (tp) tp.setAttribute('aria-label', t('tourAriaLabel'));
+	const ta = $('tourAvatar');
+	if (ta) ta.alt = t('tourAvatarAlt');
+	setTxt('btnUnlockVoice', 'btnUnlockVoice');
+	const tch = $('tourChapters');
+	if (tch) tch.setAttribute('aria-label', t('tourChaptersLabel'));
+	document.querySelectorAll('[data-tour-step]').forEach((btn) => {
+		const idx = Number(btn.dataset.tourStep);
+		const st = MASTERCLASS_STEPS[idx];
+		if (st) btn.title = st.shortTitle;
+	});
+	setTxt('btnTourPrev', 'btnTourPrev');
+	setTitle('btnTourPrev', 'btnTourPrevTitle');
+	setTxt('btnTourNext', 'btnTourNext');
+	setTitle('btnTourNext', 'btnTourNextTitle');
+	setTxt('btnTourReplay', 'btnTourReplay');
+	setTitle('btnTourReplay', 'btnTourReplayTitle');
+	setTxt('btnTourClose', 'btnTourClose');
+	setTitle('btnTourClose', 'btnTourCloseTitle');
+
+	// Dock inferior
+	setTitle('btnMasterDock', 'btnMasterTopTitle');
+	setTitle('btnSlower', 'slowerTitle');
+	setTitle('btnFaster', 'fasterTitle');
+	setTitle('btnReverse', 'reverseTitle');
+	setTxt('explodeLabel', 'explodeLabel');
+	setTitle('btnEvidence', 'btnEvidenceTitle');
+	setTxt('trainSelectLabel', 'trainSelectAria');
+	setTxt('trainOptAll', 'trainOptAll');
+	setTxt('trainOptSolar', 'trainOptSolar');
+	setTxt('trainOptCosmos', 'trainOptCosmos');
+	setTxt('trainOptLunar', 'trainOptLunar');
+	setTxt('trainOptMetonic', 'trainOptMetonic');
+	setTxt('trainOptOlympiad', 'trainOptOlympiad');
+	setTxt('trainOptSaros', 'trainOptSaros');
+	setTxt('btnNextSolar', 'btnNextSolar');
+	setTitle('btnNextSolar', 'btnNextSolarTitle');
+	setTxt('btnNextLunar', 'btnNextLunar');
+	setTitle('btnNextLunar', 'btnNextLunarTitle');
+	setTxt('btnToday', 'btnToday');
+	setTitle('btnNotify', 'btnNotifyTitle');
+	setTitle('btnSight', 'btnSightTitle');
+	setTxt('shortcutsHint', 'shortcutsHint');
+
+	const gr = $('gearReadout');
+	if (gr) gr.textContent = formatGearReadoutText(lastInspectedGear);
+	updateStatusText();
+	syncDomButtons();
+}
+
 function syncDomButtons() {
+	const lang = getLang();
+	document.querySelectorAll('[data-lang]').forEach((btn) => {
+		btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+	});
 	if (!mech) return;
 	const tourOn = !!hologram?.active;
 	const bmt = $('btnMasterTop');
 	if (bmt) {
 		bmt.setAttribute('aria-pressed', String(tourOn));
-		bmt.textContent = tourOn ? '🗣 Arquímedes: En vivo' : '🗣 Holograma de Arquímedes';
+		bmt.textContent = tourOn ? t('btnMasterTopLive') : t('btnMasterTopIdle');
 	}
 	const bmd = $('btnMasterDock');
 	if (bmd) {
 		bmd.setAttribute('aria-pressed', String(tourOn));
-		bmd.textContent = tourOn ? '🗣 Guía: Activa' : '🗣 Guía: Arquímedes';
+		bmd.textContent = tourOn ? t('btnMasterDockLive') : t('btnMasterDockIdle');
 	}
 	const bp = $('btnPlay');
-	if (bp) bp.textContent = sim.playing ? '❚❚ Pausa' : '▶ Marcha';
+	if (bp) bp.textContent = sim.playing ? t('btnPlayPause') : t('btnPlayRun');
 	const bc = $('btnCase');
 	if (bc) bc.textContent = mech.caseLabel();
 	const bx = $('btnXray');
 	if (bx) {
 		bx.setAttribute('aria-pressed', String(mech.xray));
-		bx.textContent = mech.xray ? '🔬 Rayos X: Sí' : '🔬 Rayos X';
+		bx.textContent = mech.xray ? t('btnXrayOn') : t('btnXrayIdle');
 	}
 	const bev = $('btnEvidence');
 	if (bev) {
 		bev.setAttribute('aria-pressed', String(mech.evidenceMode));
-		bev.textContent = mech.evidenceMode ? '🏺 Evidencia: Sí' : '🏺 Evidencia';
+		bev.textContent = mech.evidenceMode ? t('btnEvidenceOn') : t('btnEvidenceIdle');
 	}
 	const bs3d = $('btnScience3D');
 	if (bs3d) {
 		bs3d.setAttribute('aria-pressed', String(mech.evidenceMode));
-		bs3d.textContent = mech.evidenceMode
-			? '🏺 Mapa de Evidencia 3D: Activo (pulsar para restaurar bronce)'
-			: '🏺 Colorear Evidencia vs. Hipótesis en el 3D';
+		bs3d.textContent = mech.evidenceMode ? t('btnScience3DOn') : t('btnScience3DIdle');
 	}
 	const bstop = $('btnScienceTop');
 	if (bstop) {
 		bstop.setAttribute('aria-expanded', String(sim.sciencePanel));
 	}
 	const bf = $('btnFinish');
-	if (bf) bf.textContent = mech.finish === 'forged' ? '✨ Oro Forjado' : '🏺 Naufragio';
+	if (bf) bf.textContent = mech.finish === 'forged' ? t('btnFinishForged') : t('btnFinishWreck');
 	const bn = $('btnNotify');
 	if (bn) {
 		bn.setAttribute('aria-pressed', String(sim.notifications));
-		bn.textContent = sim.notifications ? '🔔 Avisos: Sí' : '🔕 Avisos: No';
+		bn.textContent = sim.notifications ? t('btnNotifyOn') : t('btnNotifyOff');
 	}
 	const bs = $('btnSight');
 	if (bs) {
 		bs.setAttribute('aria-pressed', String(sim.sightlines));
-		bs.textContent = sim.sightlines ? '✨ Hilos: Sí' : '✨ Hilos: No';
+		bs.textContent = sim.sightlines ? t('btnSightOn') : t('btnSightOff');
 	}
 	const bm = $('btnMusic');
 	if (bm) {
 		bm.setAttribute('aria-pressed', String(sound.musicEnabled));
-		bm.textContent = sound.musicEnabled ? '♪ Lira: Sí' : '♪ Silencio';
+		bm.textContent = sound.musicEnabled ? t('btnMusicOn') : t('btnMusicOff');
 	}
 	if (panel) panel.dirty = true;
 }
 
 function simView() {
+	const spLabels = SPEED_LABELS[getLang()] || SPEED_LABELS.es;
 	return {
 		tourActive: !!hologram?.active,
 		playing: sim.playing,
@@ -404,38 +528,36 @@ function simView() {
 		music: sound.musicEnabled,
 		help: sim.help,
 		inXR: !!xrSession,
-		speedLabel: (sim.dir < 0 ? '−' : '') + SPEEDS[sim.speedIdx][1],
-		skyTimeLabel: SPEEDS[sim.speedIdx][0] >= 0.25 ? '22:00 local' : 'tiempo real'
+		speedLabel: (sim.dir < 0 ? '−' : '') + spLabels[sim.speedIdx],
+		skyTimeLabel: SPEEDS[sim.speedIdx][0] >= 0.25 ? t('c3dSkyNightLock') : t('c3dSkyRealtime')
 	};
 }
 
-function makeHelpBoard() {
-	const c = document.createElement('canvas');
-	c.width = 1060; c.height = 600;
+function paintHelpBoard(c) {
 	const ctx = c.getContext('2d');
+	ctx.clearRect(0, 0, c.width, c.height);
 	ctx.fillStyle = 'rgba(8, 12, 26, 0.94)';
 	ctx.beginPath(); ctx.roundRect(6, 6, 1048, 588, 36); ctx.fill();
 	ctx.strokeStyle = 'rgba(244, 216, 138, 0.65)'; ctx.lineWidth = 4; ctx.stroke();
 	ctx.fillStyle = '#f4d88a';
 	ctx.font = '700 38px "Noto Serif", Georgia, serif';
-	ctx.fillText('Controles en Meta Quest (Mandos y Manos)', 40, 66);
+	ctx.fillText(t('xrHelpTitle'), 40, 66, 980);
 	ctx.fillStyle = '#eef2fa';
-	ctx.font = '29px "Plus Jakarta Sans", system-ui, sans-serif';
-	[
-		'· Gatillo o dedo índice: pulsar botones y arrastrar la barra Despiece',
-		'· Grip / Pellizco (una mano): abrir caja, deslizar el chasis o cogerlo libre',
-		'· Grip / Pellizco (DOS MANOS): separar/juntar manos para escalar de ×0.4 a ×8',
-		'· Pomo dorado lateral: agárralo y gíralo en círculo para dar cuerda al tiempo',
-		'· Stick dcho. ↔ viajar por los años · ↕ abrir/cerrar despiece de capas',
-		'· Stick izq. ↔ rotar el mecanismo sobre su eje',
-		'· Botones A/B: pausa y traer consola · X/Y: abrir/extraer caja y rayos X'
-	].forEach((t, i) => ctx.fillText(t, 40, 128 + i * 58));
+	ctx.font = '28px "Plus Jakarta Sans", system-ui, sans-serif';
+	t('xrHelpLines').forEach((line, i) => ctx.fillText(line, 40, 128 + i * 58, 980));
+}
+
+function makeHelpBoard() {
+	const c = document.createElement('canvas');
+	c.width = 1060; c.height = 600;
+	paintHelpBoard(c);
 	const tex = new THREE.CanvasTexture(c);
 	tex.colorSpace = THREE.SRGBColorSpace;
 	const m = new THREE.Mesh(
 		new THREE.PlaneGeometry(0.56, (0.56 * 600) / 1060),
 		new THREE.MeshBasicMaterial({ map: tex, transparent: true })
 	);
+	m.userData.canvas = c;
 	m.visible = false;
 	return m;
 }
@@ -871,14 +993,12 @@ function mouseRay(e) {
 
 function inspectGear(userData) {
 	if (!userData || panel.info.gear === userData) return;
+	lastInspectedGear = userData;
 	panel.info.gear = userData;
 	panel.dirty = true;
 	const gr = $('gearReadout');
 	if (gr) {
-		const prov = userData.evidenceBadge
-			? ` · [${userData.evidenceBadge}: ${userData.sourceNote || ''}]`
-			: '';
-		gr.textContent = `⚙ ${userData.info} — ${userData.role}${prov}`;
+		gr.textContent = formatGearReadoutText(userData);
 	}
 }
 
@@ -1053,6 +1173,7 @@ window.addEventListener('keydown', (e) => {
 		m: 'masterclass',
 		i: 'sciencePanel',
 		c: 'evidence',
+		g: 'lang',
 		ArrowRight: 'faster',
 		ArrowLeft: 'slower',
 		r: 'reverse',
@@ -1211,9 +1332,9 @@ function frame(now) {
 				pri: 3,
 				kind: f.kind === 'solar' ? 'eclipse-solar' : 'eclipse-lunar',
 				jd: f.jd,
-				title: f.kind === 'solar' ? `Eclipse Solar (${f.subtype})` : `Eclipse de Luna (${f.subtype})`,
-				gr: f.kind === 'solar' ? 'ΕΚΛΕΙΨΙΣ ΗΛΙΟΥ · Mira la cúpula' : 'ΕΚΛΕΙΨΙΣ ΣΕΛΗΝΗΣ · Mira la cúpula',
-				detail: 'Viaje temporal completado hasta el umbral de totalidad',
+				title: f.kind === 'solar' ? t('warpSolarTitle')(f.subtype) : t('warpLunarTitle')(f.subtype),
+				gr: f.kind === 'solar' ? t('warpSolarGr') : t('warpLunarGr'),
+				detail: t('warpDetail'),
 				body: f.kind === 'solar' ? 'sun' : 'moon',
 				train: 'saros',
 				color: f.kind === 'solar' ? '#ffd269' : '#ff6e54'
@@ -1264,28 +1385,29 @@ function updateDomHud(s, now) {
 	if (now - lastHud < 180) return;
 	lastHud = now;
 	$('hudDate').textContent = formatDate(s.jd);
-	const ecTag = s.solarEclipse > 0.15 ? ' · ☀ ECLIPSE SOLAR' : s.lunarEclipse > 0.15 ? ' · 🌑 ECLIPSE LUNAR' : '';
-	$('hudSpeed').textContent = simView().speedLabel + (sim.playing ? '' : ' · pausa') + ecTag;
+	const ecTag = s.solarEclipse > 0.15 ? t('hudSolarEclipse') : s.lunarEclipse > 0.15 ? t('hudLunarEclipse') : '';
+	$('hudSpeed').textContent = simView().speedLabel + (sim.playing ? '' : t('hudPausedSuffix')) + ecTag;
 }
 
 function applyUrlParams() {
 	const q = new URLSearchParams(location.search);
-	const f = q.get('fecha');
+	const f = q.get('fecha') || q.get('date');
 	const m = f && f.match(/^(-?\d{1,4})-(\d{1,2})-(\d{1,2})$/);
 	if (m) jumpTo(calToJD(+m[1], +m[2], +m[3]) + 0.5);
-	const caja = q.get('caja');
-	if (caja === 'abierta' || caja === 'fuera') {
-		mech.caseState = caja === 'fuera' ? 'extracted' : 'open';
+	const caja = q.get('caja') || q.get('case');
+	if (caja === 'abierta' || caja === 'fuera' || caja === 'open' || caja === 'extracted') {
+		const isExt = caja === 'fuera' || caja === 'extracted';
+		mech.caseState = isExt ? 'extracted' : 'open';
 		mech.doorOpen = 1;
-		if (caja === 'fuera') { mech.extract = 1; mech.core.position.z = EXTRACT_Z; }
+		if (isExt) { mech.extract = 1; mech.core.position.z = EXTRACT_Z; }
 	}
-	if (q.has('despiece')) setExplodeValue(+q.get('despiece') || 0.85);
-	if (q.get('rayosx') === '1') mech.xray = true;
-	if (q.get('ciencia') === '1') actions.sciencePanel();
-	if (q.get('evidencia') === '1') actions.evidence();
-	if (q.get('avisos') === '0') { sim.notifications = false; herald.setEnabled(false); }
-	// Arrancar automáticamente la charla del Holograma de Arquímedes al entrar en la página (salvo ?guia=0)
-	if (q.get('guia') !== '0' && q.get('evidencia') !== '1') {
+	if (q.has('despiece') || q.has('explode')) setExplodeValue(+(q.get('despiece') ?? q.get('explode')) || 0.85);
+	if (q.get('rayosx') === '1' || q.get('xray') === '1') mech.xray = true;
+	if (q.get('ciencia') === '1' || q.get('science') === '1') actions.sciencePanel();
+	if (q.get('evidencia') === '1' || q.get('evidence') === '1') actions.evidence();
+	if (q.get('avisos') === '0' || q.get('alerts') === '0') { sim.notifications = false; herald.setEnabled(false); }
+	// Arrancar automáticamente la charla del Holograma de Arquímedes al entrar en la página (salvo ?guia=0 / ?guide=0)
+	if (q.get('guia') !== '0' && q.get('guide') !== '0' && q.get('evidencia') !== '1' && q.get('evidence') !== '1') {
 		setTimeout(() => hologram?.start(0), 180);
 	}
 	syncDomButtons();
@@ -1298,15 +1420,15 @@ function syncTourDom(st) {
 	if (bu) bu.hidden = !(st.active && st.waitingAudioUnlock);
 	if (st.active) {
 		const tk = $('tourKicker');
-		if (tk) tk.textContent = `CAPÍTULO ${st.roman} DE VIII · ${st.gr}`;
+		if (tk) tk.textContent = t('tourKickerFmt')(st.roman, st.gr);
 		const tt = $('tourTitle');
 		if (tt) tt.textContent = st.title;
 		const ts = $('tourSubtitle');
-		if (ts) ts.textContent = `«${st.subtitle}»`;
+		if (ts) ts.textContent = isEn() ? `“${st.subtitle}”` : `«${st.subtitle}”`.replace('”', '»');
 		const tf = $('tourProgressFill');
 		if (tf) tf.style.width = `${Math.round(st.progress * 100)}%`;
 		const bp = $('btnTourPause');
-		if (bp) bp.textContent = st.waitingAudioUnlock ? '🔊 Activar voz' : st.paused ? '▶ Seguir' : '❚❚ Pausa';
+		if (bp) bp.textContent = st.waitingAudioUnlock ? t('btnTourPauseVoice') : st.paused ? t('btnTourPausePlay') : t('btnTourPausePause');
 		document.querySelectorAll('[data-tour-step]').forEach((btn) => {
 			if (Number(btn.dataset.tourStep) === st.stepIdx) btn.setAttribute('aria-current', 'step');
 			else btn.removeAttribute('aria-current');
@@ -1319,31 +1441,33 @@ function syncTourDom(st) {
 /*  Arranque                                                           */
 /* ------------------------------------------------------------------ */
 const nextFrame = () => new Promise((r) => setTimeout(r, 0));
-function step(msg) {
+function step(msgKey) {
+	const msg = t(msgKey);
 	window.__step = msg;
 	const el = $('loading');
 	if (el) el.textContent = `ΑΡΧΙΜΗΔΗΣ · ${msg}…`;
 }
 
 async function init() {
-	step('leyendo el catálogo estelar Hipparcos');
+	applyDomTranslations();
+	step('stepSky');
 	const res = await fetch('../xr/data/sky.json');
-	if (!res.ok) throw new Error(`sky.json devolvió HTTP ${res.status}`);
+	if (!res.ok) throw new Error(`sky.json HTTP ${res.status}`);
 	const skyData = await res.json();
 
-	step('erigiendo el peristilo del Tholos sobre el Egeo');
+	step('stepTholos');
 	await nextFrame();
 	tholos = new Tholos(skyData);
 	tholos.root.position.copy(THOLOS_POS);
 	scene.add(tholos.root);
 
-	step('tallando los 35 engranajes y los 5 epiciclos del Cosmos');
+	step('stepGears');
 	await nextFrame();
 	mech = new Mechanism();
 	scene.add(mech.root);
 	tholos.attachSightlinesToScene(scene);
 
-	step('disponiendo la consola de bronce y el heraldo celeste');
+	step('stepConsole');
 	await nextFrame();
 	panel = new SpatialConsole(actions, setExplodeValue);
 	scene.add(panel.group);
@@ -1358,7 +1482,7 @@ async function init() {
 	});
 	herald.setEnabled(sim.notifications);
 
-	step('invocando el proyector holográfico de Arquímedes');
+	step('stepHologram');
 	await nextFrame();
 	hologram = new ArchimedesHologram(scene, {
 		getMech: () => mech,
@@ -1402,16 +1526,35 @@ async function init() {
 
 	buildXRInputs();
 	applyUrlParams();
-	syncDomButtons();
+	applyDomTranslations();
+
+	onLangChange(() => {
+		applyDomTranslations();
+		tholos?.refreshLanguage();
+		if (helpBoard?.userData?.canvas) {
+			paintHelpBoard(helpBoard.userData.canvas);
+			helpBoard.material.map.needsUpdate = true;
+		}
+		hologram?.onLanguageChanged();
+		if (panel) panel.dirty = true;
+		lastHud = 0;
+	});
+
+	document.querySelectorAll('[data-lang]').forEach((b) => {
+		b.addEventListener('click', () => {
+			sound.resume();
+			setLang(b.dataset.lang);
+		});
+	});
 
 	if (sim.notifications) {
 		herald.push({
 			pri: 2,
 			kind: 'cycle',
 			jd: sim.jd,
-			title: 'Tholos de Arquímedes activo',
+			title: t('welcomeTitle'),
 			gr: `ΑΝΤΙΚΥΘΗΡΑ · ${formatDate(sim.jd)}`,
-			detail: 'Época inaugural calibrada · Abre la caja y extrae el mecanismo',
+			detail: t('welcomeDetail'),
 			color: '#f4d88a'
 		});
 	}
@@ -1460,7 +1603,7 @@ async function init() {
 		actions.setTrain(trainSelect.value);
 	});
 
-	step('abriendo las puertas del cielo');
+	step('stepOpenSky');
 	renderer.setAnimationLoop(frame);
 	$('loading')?.remove();
 	detectXR();
@@ -1469,7 +1612,8 @@ async function init() {
 async function detectXR() {
 	if (!navigator.xr) {
 		$('btnVR').disabled = $('btnAR').disabled = true;
-		$('status').textContent = 'Modo interactivo 3D activo (abre esta URL en Meta Quest Browser para VR y AR Passthrough).';
+		xrDetectState = 'none';
+		updateStatusText();
 		return;
 	}
 	const check = (mode) =>
@@ -1480,10 +1624,8 @@ async function detectXR() {
 	const [vr, ar] = await Promise.all([check('immersive-vr'), check('immersive-ar')]);
 	$('btnVR').disabled = vr === false;
 	$('btnAR').disabled = ar === false;
-	$('status').textContent =
-		vr || ar
-			? 'Visor Meta Quest / WebXR listo: entra en VR (Tholos completo) o Portal AR (tu habitación).'
-			: 'Modo interactivo 3D activo · Ábrelo en Meta Quest para VR y AR.';
+	xrDetectState = (vr || ar) ? 'ready' : 'fallback';
+	updateStatusText();
 }
 
 init().catch((err) => {
@@ -1498,6 +1640,9 @@ window.__arquimedes = {
 	sim,
 	model,
 	actions,
+	getLang,
+	setLang,
+	toggleLang,
 	get mech() { return mech; },
 	get tholos() { return tholos; },
 	get herald() { return herald; },

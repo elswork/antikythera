@@ -5,12 +5,24 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 	<meta name="color-scheme" content="dark">
 	<title>Tholos de Arquímedes · Mecanismo de Anticitera en VR / AR</title>
-	<meta name="description" content="Reconstrucción fidedigna en WebXR (VR y AR Passthrough para Meta Quest) del Mecanismo de Anticitera con los 5 epiciclos planetarios UCL 2021, santuario helenístico sobre el mar Egeo y eclipses físicos.">
+	<meta name="description" content="Reconstrucción científica e interactiva en WebXR (VR y AR Passthrough para Meta Quest) del Mecanismo de Anticitera: trenes conservados (AMRP 2006–2016), epiciclos planetarios UCL 2021, calendario corintio-siracusano y eclipses físicos.">
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 	<script>
 		window.__errors = [];
+		const __isEnBoot = () => {
+			try {
+				const q = new URLSearchParams(location.search);
+				const ul = (q.get('lang') || q.get('idioma') || '').toLowerCase();
+				if (ul.startsWith('en')) return true;
+				if (ul.startsWith('es')) return false;
+				const sl = (localStorage.getItem('arch-lang') || '').toLowerCase();
+				if (sl === 'en') return true;
+				if (sl === 'es') return false;
+				return !String((navigator.languages && navigator.languages[0]) || navigator.language || 'es').toLowerCase().startsWith('es');
+			} catch { return false; }
+		};
 		const __showLoading = (text) => {
 			const el = document.getElementById('loading');
 			if (el) { el.textContent = text; el.classList.add('problem'); }
@@ -19,18 +31,21 @@
 			window.__errors.push(String(m));
 			document.documentElement.setAttribute('data-errors', window.__errors.join(' | '));
 			if (window.__webglFailed) return;
-			__showLoading('No se pudo abrir el Tholos: ' + window.__errors.join(' · '));
+			const prefix = __isEnBoot() ? 'Could not open the Tholos: ' : 'No se pudo abrir el Tholos: ';
+			__showLoading(prefix + window.__errors.join(' · '));
 		};
 		window.addEventListener('error', (e) => {
 			if (e.message) __log(e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno);
-			else if (e.target && e.target.tagName === 'SCRIPT') __log('error al cargar ' + e.target.src);
+			else if (e.target && e.target.tagName === 'SCRIPT') __log('script error ' + e.target.src);
 		}, true);
 		window.addEventListener('unhandledrejection', (e) => {
-			__log('promesa: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
+			__log('promise: ' + ((e.reason && (e.reason.stack || e.reason.message)) || e.reason));
 		});
 		setTimeout(() => {
 			if (document.getElementById('loading') && !window.__errors.length) {
-				__showLoading('Cargando observatorio (' + (window.__step || 'módulos 3D') + ')… Si tarda demasiado, recarga la pestaña.');
+				__showLoading(__isEnBoot()
+					? 'Loading observatory (' + (window.__step || '3D modules') + ')… Reload tab if it takes too long.'
+					: 'Cargando observatorio (' + (window.__step || 'módulos 3D') + ')… Si tarda demasiado, recarga la pestaña.');
 			}
 		}, 15000);
 	</script>
@@ -61,6 +76,21 @@
 			color: #eef2fa;
 			font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 			user-select: none;
+		}
+		:where(a:any-link, button, select):focus-visible {
+			outline: 2px solid var(--gold);
+			outline-offset: 3px;
+		}
+		.visually-hidden:where(:not(:focus-within, :active)) {
+			position: absolute !important;
+			clip-path: inset(50%) !important;
+			overflow: hidden !important;
+			width: 1px !important;
+			height: 1px !important;
+			margin: -1px !important;
+			padding: 0 !important;
+			border: 0 !important;
+			white-space: nowrap !important;
 		}
 		#stage { position: fixed; inset: 0; z-index: 1; }
 		#stage canvas { display: block; touch-action: none; }
@@ -153,6 +183,7 @@
 		.brand-links a:hover { text-decoration: underline; }
 		.brand-pill {
 			font: 600 0.75rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-block-size: 26px;
 			padding: 3px 10px;
 			border-radius: 999px;
 			border: 1px solid rgba(75, 232, 165, 0.52);
@@ -171,6 +202,36 @@
 			border-color: #7ef7c4;
 			color: #effdf7;
 			box-shadow: 0 0 14px rgba(56, 217, 150, 0.32);
+		}
+
+		/* Selector de idioma accesible (ES | EN) */
+		.lang-switch {
+			display: inline-flex;
+			align-items: center;
+			border-radius: 11px;
+			border: 1px solid rgba(244, 216, 138, 0.42);
+			background: rgba(255, 255, 255, 0.05);
+			padding: 2px;
+			gap: 2px;
+		}
+		.lang-btn {
+			font: 700 0.76rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			letter-spacing: 0.04em;
+			min-inline-size: 38px;
+			min-block-size: 32px;
+			padding: 5px 9px;
+			border-radius: 8px;
+			border: 0;
+			background: transparent;
+			color: rgba(238, 242, 250, 0.76);
+			cursor: pointer;
+			transition: background 0.15s, color 0.15s;
+		}
+		.lang-btn:hover { color: #fff8e6; background: rgba(244, 216, 138, 0.14); }
+		.lang-btn[aria-pressed="true"] {
+			background: linear-gradient(180deg, rgba(250, 231, 173, 0.94), rgba(200, 150, 56, 0.94));
+			color: #191104;
+			box-shadow: 0 0 12px rgba(244, 216, 138, 0.32);
 		}
 
 		.readout { font: 600 1rem 'Noto Serif', Georgia, serif; text-align: right; }
@@ -286,6 +347,8 @@
 		}
 		.tour-step-btn, .tour-ctrl-btn {
 			font: 600 0.75rem 'Plus Jakarta Sans', sans-serif;
+			min-block-size: 28px;
+			min-inline-size: 28px;
 			padding: 5px 9px;
 			border-radius: 8px;
 			border: 1px solid rgba(104, 232, 255, 0.32);
@@ -325,20 +388,20 @@
 			50% { box-shadow: 0 0 24px rgba(82, 229, 255, 0.62); }
 		}
 
-		/* Panel flotante divulgativo: Ciencia y Límites de la Reconstrucción (UCL 2021) */
+		/* Panel flotante divulgativo: Ciencia, Cronología y Límites de la Reconstrucción */
 		.science-panel {
 			position: fixed;
 			z-index: 16;
 			top: 86px;
 			left: 16px;
-			width: min(490px, calc(100vw - 32px));
+			width: min(530px, calc(100vw - 32px));
 			max-height: calc(100vh - 190px);
 			overflow-y: auto;
 			padding: 15px 17px;
 			display: flex;
 			flex-direction: column;
-			gap: 11px;
-			background: rgba(7, 12, 26, 0.93);
+			gap: 10px;
+			background: rgba(7, 12, 26, 0.94);
 			border-color: rgba(75, 232, 165, 0.48);
 			box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(45, 212, 152, 0.14);
 		}
@@ -351,19 +414,21 @@
 		}
 		.science-kicker {
 			display: block;
-			font-size: 0.69rem;
+			font-size: 0.68rem;
 			font-weight: 700;
-			letter-spacing: 0.08em;
+			letter-spacing: 0.07em;
 			text-transform: uppercase;
 			color: #6df2ba;
 		}
 		.science-head h2 {
 			margin: 2px 0 0;
-			font: 700 1.02rem 'Noto Serif', Georgia, serif;
+			font: 700 1.01rem 'Noto Serif', Georgia, serif;
 			color: var(--gold);
 		}
 		.science-close {
 			font: 700 0.8rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-inline-size: 30px;
+			min-block-size: 30px;
 			padding: 4px 9px;
 			border-radius: 8px;
 			border: 1px solid rgba(255, 255, 255, 0.2);
@@ -373,16 +438,24 @@
 			flex-shrink: 0;
 		}
 		.science-close:hover { border-color: var(--gold); background: rgba(244, 216, 138, 0.16); }
+		.science-blocks-wrap { display: flex; flex-direction: column; gap: 9px; }
 		.science-block {
 			padding: 9px 11px;
 			border-radius: 11px;
 			background: rgba(255, 255, 255, 0.04);
 			border-left: 3px solid rgba(244, 216, 138, 0.65);
-			font-size: 0.81rem;
+			font-size: 0.80rem;
 			line-height: 1.46;
 			color: rgba(238, 242, 250, 0.92);
 		}
 		.science-block strong { color: #fff6dc; }
+		.science-block code {
+			font-family: 'Noto Serif', Georgia, serif;
+			color: #f4d88a;
+			background: rgba(244, 216, 138, 0.12);
+			padding: 0 4px;
+			border-radius: 4px;
+		}
 		.science-block.cosmos-note { border-left-color: #5cd6ff; }
 		.science-block.limits-note { border-left-color: #4be8a5; }
 		.science-legend {
@@ -403,6 +476,7 @@
 			letter-spacing: 0.06em;
 			color: rgba(244, 216, 138, 0.9);
 		}
+		.science-legend-rows { display: flex; flex-direction: column; gap: 6px; }
 		.legend-row { display: flex; align-items: baseline; gap: 8px; }
 		.legend-dot {
 			width: 10px;
@@ -456,6 +530,7 @@
 		}
 		.dock button, .dock select {
 			font: 600 0.79rem 'Plus Jakarta Sans', sans-serif;
+			min-block-size: 32px;
 			padding: 7px 11px;
 			border-radius: 10px;
 			border: 1px solid rgba(244, 216, 138, 0.32);
@@ -582,33 +657,38 @@
 	<!-- Estelas en segundo plano (z-index: 4, por detrás del HUD) -->
 	<div id="toasts" aria-live="polite"></div>
 
-	<!-- Ficha flotante: Fuentes científicas y límites de la reconstrucción (UCL, Scientific Reports 2021) -->
+	<!-- Ficha flotante: Fuentes arqueológicas, cronología y límites de la reconstrucción -->
 	<aside class="card science-panel" id="sciencePanel" hidden aria-labelledby="scienceTitle">
 		<div class="science-head">
 			<div>
-				<span class="science-kicker">Rigor Arqueológico · UCL Scientific Reports (2021)</span>
-				<h2 id="scienceTitle">¿De dónde sale esta reconstrucción y cuáles son sus límites?</h2>
+				<span class="science-kicker" id="scienceKicker">Rigor Arqueológico · AMRP (2006–2016) · Iversen (2017) · UCL (2021) · Glasgow (2024)</span>
+				<h2 id="scienceTitle">Fuentes arqueológicas, cronología y límites de esta reconstrucción</h2>
 			</div>
-			<button type="button" class="science-close" data-action="sciencePanel" title="Cerrar ficha (Esc)">✕</button>
+			<button type="button" class="science-close" id="scienceCloseBtn" data-action="sciencePanel" title="Cerrar ficha científica (Esc)">✕</button>
 		</div>
 
-		<div class="science-block">
-			<strong>1. Los datos físicos (Rayos X e inscripciones):</strong> Del naufragio solo sobrevivieron <strong>82 fragmentos corroídos (~1/3 del aparato)</strong>. En 2005, la microtomografía de rayos X (CT) y la fotografía superficial PTM revelaron sus dientes internos y <strong>~3.500 letras griegas ocultas</strong>. En la placa frontal aparecieron dos cifras clave —<strong>462 años</strong> para Venus y <strong>442</strong> para Saturno— que permitieron al equipo del UCL (<em>Scientific Reports</em>, 2021) encajar una pieza suelta (<strong>Fragmento D</strong>, 63 dientes) y deducir matemáticamente los ciclos de los cinco planetas.
+		<div class="science-blocks-wrap" id="scienceBlocks">
+			<div class="science-block">
+				<strong>1. El hallazgo (1900–1902) y la campaña AMRP (2005–2016):</strong> Rescatado en 1900 por los buzos de esponjas de Symi del capitán <strong>Dimitrios Kontos</strong> (buzo <strong>Elias Stadiatis</strong>) entre <strong>45 y 55 m</strong> de profundidad en Anticitera e identificado en mayo de 1902 por <strong>Valerios Stais</strong> (Museo Arqueológico Nacional de Atenas, <strong>82 fragmentos</strong>, ~1/3 del original). Tras las radiografías pioneras de <strong>Derek de Solla Price (1974)</strong>, el <strong>Antikythera Mechanism Research Project</strong> (<em>Freeth, Bitsakis, Moussas, Seiradakis, Tselikas et al.</em>, <em>Nature</em> 2006 y 2008; <em>Anastasiou et al.</em> 2016) reveló mediante microtomografía CT y fotografía PTM <strong>~3.500 letras griegas</strong>, el diferencial lunar y los glifos de eclipses del Saros (<code>Σ</code> lunar, <code>Η</code> solar, <code>ωρ</code> hora y letras índice de color, magnitud y vientos).
+			</div>
+			<div class="science-block cosmos-note">
+				<strong>2. Cronología real (Arquímedes → Hiparco → Corinto/Siracusa y Rodas):</strong> <strong>Arquímedes de Siracusa († 212 a.C.)</strong> construyó las primeras esferas planetarias mecánicas documentadas por Cicerón (<em>De Re Publica</em> I.14.21–22), pero el mecanismo conservado (naufragio c. 70–60 a.C., fabricado c. 205–100 a.C.) es obra de sus herederos helenísticos: incorpora la anomalía lunar de <strong>Hiparco de Nicea</strong> (s. II a.C.) y, según las lecturas epigráficas de <strong>Paul Iversen (2017)</strong> y <strong>Alexander Jones (2017)</strong>, su espiral metónica inscribe los 12 meses del <strong>calendario corintio-siracusano</strong> (incluido <code>ΜΑΧΑΝΕΥΣ</code>) junto al dial de <strong>seis Juegos Panhelénicos</strong> (Olimpia, Delfos, Istmia, Nemea, <em>Naa</em> en Dodona y <em>Halieia</em> en Rodas), descartando el hipotético subdial Calípico propuesto en 2008.
+			</div>
+			<div class="science-block">
+				<strong>3. El Cosmos frontal (UCL 2021 frente a otros modelos):</strong> Dos cifras leídas por CT en la cubierta frontal —<strong>462 años</strong> para Venus y <strong>442</strong> para Saturno— permitieron al equipo del <strong>UCL (<em>Scientific Reports</em>, 2021)</strong> vincular la rueda suelta del <strong>Fragmento D (63 dientes)</strong> y proponer un planetario compacto de 5 epiciclos y 7 tubos coaxiales. Existen reconstrucciones alternativas relevantes (<strong>Michael T. Wright 2002–2007</strong>; <strong>Freeth &amp; Jones 2012</strong>).
+			</div>
+			<div class="science-block limits-note">
+				<strong>4. Frontera abierta (Universidad de Glasgow, 2024):</strong> Solo se conservan físicamente <strong>~30 ruedas de bronce</strong> (Frag. A–D). En julio de 2024, el análisis bayesiano de <strong>Woan y Bayley</strong> (<em>Horological Journal</em>) sobre los taladros bajo el anillo del Fragmento C halló fuerte evidencia estadística a favor de <strong>354 divisiones (calendario lunar)</strong> frente a las 365 solares egipcias tradicionales: el mecanismo sigue siendo ciencia viva.
+			</div>
 		</div>
 
-		<div class="science-block cosmos-note">
-			<strong>2. Una parte del mecanismo, no todo el aparato:</strong> El modelo del UCL (2021) <strong>reconstruye únicamente el módulo planetario frontal perdido (<em>Cosmos</em>)</strong>, no la máquina entera. El tren lunar de Hiparco y las espirales traseras de calendarios y eclipses proceden de estudios previos sobre los engranajes conservados (<em>Nature</em>, 2006 y 2008).
-		</div>
-
-		<div class="science-block limits-note">
-			<strong>3. Evidencia física frente a hipótesis deductivas:</strong> Solo se conservan físicamente <strong>~30 ruedas de bronce</strong> (casi todas en el Fragmento A, más restos en B, C y D). Los epiciclos planetarios frontales, sus agujas ranuradas y los <strong>7 tubos coaxiales concéntricos</strong> no se han hallado físicamente: son <strong>hipótesis deductivas de ingeniería</strong>, matemáticamente fieles a las inscripciones pero abiertas a debate frente a otros diseños posibles.
-		</div>
-
-		<div class="science-legend" aria-label="Leyenda del modo Evidencia en 3D">
-			<span class="science-legend-title">Mapa cromático en el modelo 3D</span>
-			<div class="legend-row"><span class="legend-dot preserved"></span><span><strong>Verde — Evidencia física:</strong> ~30 ruedas reales (Frag. A y D), puentes y fase lunar (Frag. C).</span></div>
-			<div class="legend-row"><span class="legend-dot deduced"></span><span><strong>Ámbar — Deducción documental:</strong> Inscripciones CT, ejes conservados y enlaces restituidos (<code>a1</code>, <code>m3</code>, Olimpiada/Calípico).</span></div>
-			<div class="legend-row"><span class="legend-dot hypothetical"></span><span><strong>Cian — Hipótesis mecánica (UCL 2021):</strong> Trenes epicíclicos planetarios, agujas ranuradas y tubos coaxiales sin restos físicos.</span></div>
+		<div class="science-legend" id="scienceLegend" aria-label="Leyenda cromática de evidencia arqueológica en 3D">
+			<span class="science-legend-title" id="scienceLegendTitle">Mapa cromático de certeza en el modelo 3D</span>
+			<div class="science-legend-rows" id="scienceLegendRows">
+				<div class="legend-row"><span class="legend-dot preserved"></span><span><strong>Verde — Evidencia física:</strong> ~30 ruedas reales (Frag. A y D), puentes y diferencial de fases lunares (Frag. C).</span></div>
+				<div class="legend-row"><span class="legend-dot deduced"></span><span><strong>Ámbar — Deducción documental:</strong> Inscripciones CT (AMRP / Iversen 2017), ejes conservados, <code>a1</code>, <code>m3</code> y dial de los Juegos Panhelénicos (<code>n2/o1</code>).</span></div>
+				<div class="legend-row"><span class="legend-dot hypothetical"></span><span><strong>Cian — Hipótesis mecánica:</strong> Epiciclos planetarios y 7 tubos coaxiales (UCL 2021), más subtren Calípico histórico de 2008 (<code>n3/p1/p2/q1</code>).</span></div>
+			</div>
 		</div>
 
 		<div class="science-actions">
@@ -619,13 +699,13 @@
 	<div class="hud">
 		<header class="card top">
 			<div class="brand">
-				<h1>🏛️ ΘΟΛΟΣ ΑΡΧΙΜΗΔΟΥΣ · Anticitera XR</h1>
+				<h1 id="brandTitle"><span lang="el">🏛️ ΘΟΛΟΣ ΑΡΧΙΜΗΔΟΥΣ</span> · Anticitera XR</h1>
 				<div class="brand-links">
-					<span>Peristilo del Egeo</span>
+					<span id="brandSubtitle">Peristilo del Egeo</span>
 					<span>·</span>
-					<button type="button" class="brand-pill" id="btnScienceTop" data-action="sciencePanel" aria-expanded="false" aria-controls="sciencePanel" title="Ver en qué datos científicos (Scientific Reports, 2021) se basa la reconstrucción y sus límites (Atajo: I)">📜 Ciencia y Límites · UCL 2021 ⓘ</button>
+					<button type="button" class="brand-pill" id="btnScienceTop" data-action="sciencePanel" aria-expanded="false" aria-controls="sciencePanel" title="Fuentes arqueológicas (AMRP 2006–2016, Iversen 2017, UCL 2021, Glasgow 2024) y límites de la reconstrucción (Atajo: I)">📜 Ciencia y Límites · AMRP / UCL ⓘ</button>
 					<span>·</span>
-					<a href="../">← Simulador 2D</a>
+					<a href="../" id="link2DSim">← Simulador 2D</a>
 				</div>
 			</div>
 			<div class="readout">
@@ -633,20 +713,24 @@
 				<small id="hudSpeed">—</small>
 			</div>
 			<div class="xr-buttons">
-				<button class="btn-xr master" id="btnMasterTop" type="button" data-action="masterclass" aria-pressed="false" title="Activar el Holograma 3D de Arquímedes con voz paso a paso (Atajo: M)">🗣 Holograma de Arquímedes</button>
-				<button class="btn-xr" id="btnVR" disabled>🥽 Entrar en VR</button>
-				<button class="btn-xr alt" id="btnAR" disabled>✨ Portal AR (Quest)</button>
-				<a class="btn-xr exit" href="../" title="Volver al simulador 2D">✕ Salir</a>
+				<div class="lang-switch" id="langSwitchGroup" role="group" aria-label="Selector de idioma">
+					<button type="button" class="lang-btn" data-lang="es" lang="es" aria-pressed="true" title="Español (Atajo: G)">ES</button>
+					<button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false" title="English (Shortcut: G)">EN</button>
+				</div>
+				<button class="btn-xr master" id="btnMasterTop" type="button" data-action="masterclass" aria-pressed="false" title="Activar la presentación guiada del Holograma de Arquímedes con voz paso a paso (Atajo: M)">🗣 Holograma de Arquímedes</button>
+				<button class="btn-xr" id="btnVR" type="button" disabled>🥽 Entrar en VR</button>
+				<button class="btn-xr alt" id="btnAR" type="button" disabled>✨ Portal AR (Quest)</button>
+				<a class="btn-xr exit" id="btnExit" href="../" title="Volver al simulador 2D">✕ Salir</a>
 			</div>
 		</header>
 
-		<div class="bottom">
+		<main class="bottom">
 			<section class="card tour-panel" id="tourPanel" hidden aria-label="Clase magistral del Holograma de Arquímedes">
 				<div class="tour-head">
-					<img class="tour-avatar" src="./assets/arquimedes-holo.webp" alt="Holograma de Arquímedes">
+					<img class="tour-avatar" id="tourAvatar" src="./assets/arquimedes-holo.webp" alt="Holograma de Arquímedes de Siracusa">
 					<div class="tour-meta">
 						<span class="tour-kicker" id="tourKicker">CAPÍTULO I DE VIII · ΑΡΧΙΜΗΔΗΣ</span>
-						<h2 class="tour-title" id="tourTitle">El Relicario de Anticitera</h2>
+						<h2 class="tour-title" id="tourTitle">De Siracusa a Anticitera</h2>
 						<div class="tour-progress" aria-hidden="true">
 							<div class="tour-progress-fill" id="tourProgressFill"></div>
 						</div>
@@ -655,22 +739,22 @@
 				<p class="tour-subtitle" id="tourSubtitle">«Bienvenido al Tholos del Egeo…»</p>
 				<button type="button" class="tour-unlock-btn" id="btnUnlockVoice" hidden>🔊 Activar voz de Arquímedes (o pulsa en cualquier punto)</button>
 				<div class="tour-controls">
-					<div class="tour-chapters" role="tablist" aria-label="Capítulos de la explicación">
-						<button type="button" class="tour-step-btn" data-tour-step="0" title="Capítulo I: El Relicario">I</button>
-						<button type="button" class="tour-step-btn" data-tour-step="1" title="Capítulo II: 35 Ruedas">II</button>
-						<button type="button" class="tour-step-btn" data-tour-step="2" title="Capítulo III: Motor Solar">III</button>
+					<div class="tour-chapters" id="tourChapters" role="group" aria-label="Capítulos de la presentación">
+						<button type="button" class="tour-step-btn" data-tour-step="0" title="Capítulo I: De Siracusa a Anticitera">I</button>
+						<button type="button" class="tour-step-btn" data-tour-step="1" title="Capítulo II: Arquitectura de 35 Ruedas">II</button>
+						<button type="button" class="tour-step-btn" data-tour-step="2" title="Capítulo III: El Motor Solar">III</button>
 						<button type="button" class="tour-step-btn" data-tour-step="3" title="Capítulo IV: Epiciclos Planetarios">IV</button>
-						<button type="button" class="tour-step-btn" data-tour-step="4" title="Capítulo V: Anomalía Lunar">V</button>
-						<button type="button" class="tour-step-btn" data-tour-step="5" title="Capítulo VI: Espiral Metónica y Olimpiada">VI</button>
+						<button type="button" class="tour-step-btn" data-tour-step="4" title="Capítulo V: Anomalía Lunar de Hiparco">V</button>
+						<button type="button" class="tour-step-btn" data-tour-step="5" title="Capítulo VI: Espiral Metónica y Juegos">VI</button>
 						<button type="button" class="tour-step-btn" data-tour-step="6" title="Capítulo VII: Eclipses y Saros">VII</button>
 						<button type="button" class="tour-step-btn" data-tour-step="7" title="Capítulo VIII: Rayos X y Legado">VIII</button>
 					</div>
 					<div class="tour-btns">
-						<button type="button" class="tour-ctrl-btn" data-tour-cmd="prev" title="Capítulo anterior">⏮ Ant.</button>
+						<button type="button" class="tour-ctrl-btn" id="btnTourPrev" data-tour-cmd="prev" title="Capítulo anterior ([)">⏮ Ant.</button>
 						<button type="button" class="tour-ctrl-btn" id="btnTourPause" data-tour-cmd="pause">❚❚ Pausa</button>
-						<button type="button" class="tour-ctrl-btn" data-tour-cmd="next" title="Capítulo siguiente">⏭ Sig.</button>
-						<button type="button" class="tour-ctrl-btn" data-tour-cmd="replay" title="Repetir capítulo">🔁 Repetir</button>
-						<button type="button" class="tour-ctrl-btn danger" data-tour-cmd="close" title="Cerrar Modo Maestro">✕ Cerrar</button>
+						<button type="button" class="tour-ctrl-btn" id="btnTourNext" data-tour-cmd="next" title="Capítulo siguiente (])">⏭ Sig.</button>
+						<button type="button" class="tour-ctrl-btn" id="btnTourReplay" data-tour-cmd="replay" title="Repetir capítulo actual">🔁 Repetir</button>
+						<button type="button" class="tour-ctrl-btn danger" id="btnTourClose" data-tour-cmd="close" title="Cerrar Modo Maestro (Esc)">✕ Cerrar</button>
 					</div>
 				</div>
 			</section>
@@ -679,50 +763,50 @@
 				<button type="button" data-action="masterclass" id="btnMasterDock" aria-pressed="false" title="Invocar al Holograma de Arquímedes (M)">🗣 Guía: Arquímedes</button>
 				<span class="sep" aria-hidden="true"></span>
 				<button type="button" data-action="play" id="btnPlay">❚❚ Pausa</button>
-				<button type="button" data-action="slower" title="Reducir velocidad">◀◀</button>
-				<button type="button" data-action="faster" title="Aumentar velocidad">▶▶</button>
-				<button type="button" data-action="reverse" title="Invertir sentido del tiempo">⟲</button>
+				<button type="button" data-action="slower" id="btnSlower" title="Reducir velocidad (←)">◀◀</button>
+				<button type="button" data-action="faster" id="btnFaster" title="Aumentar velocidad (→)">▶▶</button>
+				<button type="button" data-action="reverse" id="btnReverse" title="Invertir sentido del tiempo (R)">⟲</button>
 				<span class="sep" aria-hidden="true"></span>
 
 				<button type="button" data-action="case" id="btnCase">📦 Abrir puertas</button>
 				<div class="slider-wrap">
-					<label for="explodeSlider">⚙ Despiece</label>
+					<label for="explodeSlider" id="explodeLabel">⚙ Despiece</label>
 					<input type="range" id="explodeSlider" class="arch-slider" min="0" max="100" step="1" value="0" aria-valuetext="0%">
 				</div>
-				<button type="button" class="evidence-btn" data-action="evidence" id="btnEvidence" aria-pressed="false" title="Colorear piezas conservadas frente a hipótesis deductivas UCL 2021 (Atajo: C)">🏺 Evidencia</button>
+				<button type="button" class="evidence-btn" data-action="evidence" id="btnEvidence" aria-pressed="false" title="Colorear piezas físicas conservadas frente a deducciones epigráficas e hipótesis mecánicas (Atajo: C)">🏺 Evidencia</button>
 				<button type="button" data-action="xray" id="btnXray" aria-pressed="false">🔬 Rayos X</button>
 				<button type="button" data-action="finish" id="btnFinish">✨ Oro Forjado</button>
 				<span class="sep" aria-hidden="true"></span>
 
-				<label for="trainSelect" class="visually-hidden" hidden>Tren cinemático</label>
-				<select id="trainSelect" aria-label="Resaltar tren de engranajes">
-					<option value="all">⚙ Tren: Todos</option>
-					<option value="solar">☀ Tren Solar (b1/a1)</option>
-					<option value="cosmos">🪐 Cosmos Planetario (UCL)</option>
-					<option value="lunar">🌙 Anomalía Lunar (Hiparco)</option>
-					<option value="metonic">📅 Espiral Metónica (19a)</option>
-					<option value="olympiad">🏛️ Olimpiada y Calípico</option>
-					<option value="saros">🌑 Eclipses: Saros y Exeligmos</option>
+				<label for="trainSelect" id="trainSelectLabel" class="visually-hidden">Resaltar tren cinemático de engranajes</label>
+				<select id="trainSelect">
+					<option value="all" id="trainOptAll">⚙ Tren: Todos</option>
+					<option value="solar" id="trainOptSolar">☀ Tren Solar (b1/a1)</option>
+					<option value="cosmos" id="trainOptCosmos">🪐 Cosmos Planetario (UCL 2021)</option>
+					<option value="lunar" id="trainOptLunar">🌙 Anomalía Lunar (Hiparco)</option>
+					<option value="metonic" id="trainOptMetonic">📅 Espiral Metónica (Corinto/Siracusa)</option>
+					<option value="olympiad" id="trainOptOlympiad">🏛️ Juegos Panhelénicos (4a)</option>
+					<option value="saros" id="trainOptSaros">🌑 Eclipses: Saros y Exeligmos</option>
 				</select>
 
-				<button type="button" data-action="nextSolar" title="Saltar al próximo eclipse solar">☀ Próx. Ec. Solar</button>
-				<button type="button" data-action="nextLunar" title="Saltar al próximo eclipse lunar">🌑 Próx. Ec. Lunar</button>
-				<button type="button" data-action="today">Hoy</button>
+				<button type="button" data-action="nextSolar" id="btnNextSolar" title="Saltar al próximo eclipse solar (S)">☀ Próx. Ec. Solar</button>
+				<button type="button" data-action="nextLunar" id="btnNextLunar" title="Saltar al próximo eclipse lunar (L)">🌑 Próx. Ec. Lunar</button>
+				<button type="button" data-action="today" id="btnToday">Hoy</button>
 				<span class="sep" aria-hidden="true"></span>
 
-				<button type="button" data-action="notifications" id="btnNotify" aria-pressed="true" title="Activar o desactivar las notificaciones de eventos celestes">🔔 Avisos: Sí</button>
-				<button type="button" data-action="sightlines" id="btnSight" aria-pressed="true" title="Mostrar hilos de luz entre las agujas y los astros">✨ Hilos: Sí</button>
+				<button type="button" data-action="notifications" id="btnNotify" aria-pressed="true" title="Activar o desactivar las estelas de eventos celestes (V)">🔔 Avisos: Sí</button>
+				<button type="button" data-action="sightlines" id="btnSight" aria-pressed="true" title="Mostrar hilos de luz entre las agujas y los astros (N: nombres)">✨ Hilos: Sí</button>
 				<button type="button" data-action="music" id="btnMusic" aria-pressed="true">♪ Lira: Sí</button>
 			</div>
 
 			<div class="meta-bar">
-				<span id="gearReadout">💡 Pasa el cursor por cualquier rueda para ver su función y si se conserva físicamente o es una hipótesis deductiva.</span>
+				<span id="gearReadout">💡 Pasa el cursor o apunta a cualquier rueda para inspeccionar su función, su fragmento arqueológico y su nivel de certeza.</span>
 				<span id="status">Comprobando WebXR…</span>
 			</div>
-			<div class="hint">Atajos: M (Arquímedes), I (ciencia y límites), C (evidencia 3D), Espacio (pausa), ←/→ (velocidad), E (caja), D (despiece), X (rayos X), N (nombres), S (eclipse solar), H (hoy).</div>
-		</div>
+			<div class="hint" id="shortcutsHint">Atajos: M (Arquímedes), I (ciencia y límites), C (evidencia 3D), G (ES/EN), Espacio (pausa), ←/→ (velocidad), E (caja), D (despiece), X (rayos X), S (eclipse solar), H (hoy).</div>
+		</main>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261201f"></script>
+	<script type="module" src="./js/main.js?v=20261219a"></script>
 </body>
 </html>

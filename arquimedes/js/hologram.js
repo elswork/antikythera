@@ -17,23 +17,58 @@
  */
 
 import * as THREE from 'three';
+import { getLang, isEn, pick, t } from './i18n.js';
 
 const TAU = Math.PI * 2;
 const SERIF = '"Noto Serif", "Playfair Display", Georgia, serif';
 const SANS = '"Plus Jakarta Sans", system-ui, sans-serif';
 
+function biTarget(kind, labelEs, labelEn, id) {
+	return {
+		kind,
+		...(id ? { id } : {}),
+		labelEs,
+		labelEn,
+		get label() { return isEn() ? labelEn : labelEs; }
+	};
+}
+
+function biStep(def) {
+	return {
+		...def,
+		get title() { return (isEn() ? def.en : def.es).title; },
+		get shortTitle() { return (isEn() ? def.en : def.es).shortTitle; },
+		get audio() { return (isEn() ? def.en : def.es).audio; },
+		get fallbackDuration() { return (isEn() ? def.en : def.es).fallbackDuration; },
+		get segments() { return (isEn() ? def.en : def.es).segments; }
+	};
+}
+
 export const MASTERCLASS_STEPS = [
-	{
+	biStep({
 		id: 'step-01',
 		roman: 'I',
-		title: 'El Relicario de Anticitera (Tamaño Real 1:1)',
 		gr: 'ΑΡΧΙΜΗΔΗΣ · ΜΗΧΑΝΙΣΜΟΣ ΚΟΣΜΟΥ',
-		audio: './audio/step-01.mp3',
-		fallbackDuration: 30.85,
-		segments: [
-			{ at: 0.0, text: 'Bienvenido al Tholos del Egeo. Soy Arquímedes. Ante ti reposa el primer ordenador analógico de la humanidad, rescatado a cuarenta y dos metros bajo las aguas de Anticitera.' },
-			{ at: 0.52, text: 'Tras estas puertas de cedro e inscripciones griegas no duerme un simple reloj, sino el cosmos entero tallado en bronce. Abramos su relicario y despertemos sus engranajes.' }
-		],
+		es: {
+			title: 'De Siracusa a Anticitera (Escala Real 1:1)',
+			shortTitle: 'Capítulo I: De Siracusa a Anticitera',
+			audio: './audio/step-01.mp3',
+			fallbackDuration: 44.30,
+			segments: [
+				{ at: 0.0, text: 'Bienvenido al Tholos del Egeo. Soy Arquímedes de Siracusa. Antes de caer mi ciudad en el doscientos doce antes de nuestra era, tracé las primeras esferas celestes mecánicas; hoy contemplas la obra cumbre de mis herederos helenísticos, rescatada entre cuarenta y cinco y cincuenta y cinco metros bajo las aguas de Anticitera.' },
+				{ at: 0.67, text: 'Tras estas puertas e inscripciones griegas no duerme un simple reloj, sino el cosmos entero tallado en bronce. Abramos su relicario y despertemos sus engranajes.' }
+			]
+		},
+		en: {
+			title: 'From Syracuse to Antikythera (True 1:1 Scale)',
+			shortTitle: 'Chapter I: Syracuse to Antikythera',
+			audio: './audio/en/step-01.mp3',
+			fallbackDuration: 39.07,
+			segments: [
+				{ at: 0.0, text: 'Welcome to the Aegean Tholos. I am Archimedes of Syracuse. Before my city fell in two hundred and twelve BC, I crafted the first mechanical celestial spheres; before you rests the crowning masterpiece of my Hellenistic heirs, recovered between forty-five and fifty-five metres beneath the waters off Antikythera.' },
+				{ at: 0.66, text: 'Behind these bronze-clad doors and Greek inscriptions sleeps no mere clock, but the entire cosmos cast in bronze. Let us open its reliquary and awaken its gears.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -46,29 +81,44 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 4,
 				playing: true,
 				cam: { pos: [0.46, 2.28, 2.25], target: [0.22, 1.24, 0.05] },
-				target: { kind: 'door', label: '📦 Tamaño real original (33 × 20 cm)' }
+				target: biTarget('door', '📦 Tamaño real original (33 × 20 cm)', '📦 Original 1:1 true scale (33 × 20 cm)')
 			},
 			{
-				at: 0.56,
+				at: 0.67,
+				atEs: 0.68,
+				atEn: 0.67,
 				scale: 1.0,
 				rotY: 0.26,
 				caseState: 'open',
 				cam: { pos: [0.24, 1.92, 1.52], target: [0.02, 1.19, 0.0] },
-				target: { kind: 'egypt', label: '🏛️ Apertura del relicario original 1:1' }
+				target: biTarget('egypt', '🏛️ Apertura del relicario original 1:1', '🏛️ Opening the 1:1 bronze reliquary')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-02',
 		roman: 'II',
-		title: 'Ampliación y Arquitectura de 35 Ruedas',
 		gr: 'ΤΡΙΑΚΟΝΤΑ ΠΕΝΤΕ ΤΥΜΠΑΝΑ',
-		audio: './audio/step-02.mp3',
-		fallbackDuration: 26.97,
-		segments: [
-			{ at: 0.0, text: 'Observa cómo el chasis emerge sobre sus raíles de latón. En un espacio menor que un códice conviven treinta y cinco ruedas de dientes triangulares, cuatro pilares esquineros y siete tubos coaxiales concéntricos.' },
-			{ at: 0.62, text: 'Cada diente mide apenas milímetro y medio: pura geometría aplicada para encerrar el firmamento en la palma de la mano.' }
-		],
+		es: {
+			title: 'Ampliación y Arquitectura de 35 Ruedas',
+			shortTitle: 'Capítulo II: Arquitectura de 35 Ruedas',
+			audio: './audio/step-02.mp3',
+			fallbackDuration: 26.97,
+			segments: [
+				{ at: 0.0, text: 'Observa cómo el chasis emerge sobre sus raíles de latón. En un espacio menor que un códice conviven treinta y cinco ruedas de dientes triangulares, cuatro pilares esquineros y siete tubos coaxiales concéntricos.' },
+				{ at: 0.62, text: 'Cada diente mide apenas milímetro y medio: pura geometría aplicada para encerrar el firmamento en la palma de la mano.' }
+			]
+		},
+		en: {
+			title: 'Magnification & 35-Gear Architecture',
+			shortTitle: 'Chapter II: 35-Gear Architecture',
+			audio: './audio/en/step-02.mp3',
+			fallbackDuration: 24.72,
+			segments: [
+				{ at: 0.0, text: 'Watch the chassis emerge along its brass rails. Within a frame smaller than a codex live thirty-five wheels with triangular teeth, four corner pillars, and seven concentric coaxial tubes.' },
+				{ at: 0.63, text: 'Each tooth measures scarcely a millimetre and a half: pure applied geometry, enclosing the heavens in the palm of a hand.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -81,7 +131,7 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 5,
 				playing: true,
 				cam: { pos: [-0.42, 2.38, 2.38], target: [0.06, 1.36, 0.24] },
-				target: { kind: 'gear', id: 'b2', label: '⚙ Giro 45° · Portada y Árbol Coaxial (b2)' }
+				target: biTarget('gear', '⚙ Giro 45° · Portada y Árbol Coaxial (b2)', '⚙ 45° View · Front Dial & Coaxial Arbor (b2)', 'b2')
 			},
 			{
 				at: 0.54,
@@ -89,21 +139,34 @@ export const MASTERCLASS_STEPS = [
 				rotY: 0.86,
 				explode: 0.36,
 				cam: { pos: [-0.58, 2.26, 2.08], target: [0.02, 1.36, 0.24] },
-				target: { kind: 'gear', id: 'c2', label: '⚙ Portada y 35 Engranajes Triangulares' }
+				target: biTarget('gear', '⚙ Portada y 35 Engranajes Triangulares', '⚙ Front Plate & 35 Triangular-Tooth Gears', 'c2')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-03',
 		roman: 'III',
-		title: 'El Motor Solar (a1 y b1)',
 		gr: 'ΗΛΙΑΚΟΣ ΚΥΚΛΟΣ · ΣΚΓ ΟΔΟΝΤΕΣ',
-		audio: './audio/step-03.mp3',
-		fallbackDuration: 26.77,
-		segments: [
-			{ at: 0.0, text: 'Todo nace en esta manivela lateral. Al girarla, la corona de cuarenta y ocho dientes engrana en ángulo recto con la gran rueda solar b1, de cuatro radios.' },
-			{ at: 0.50, text: 'Cada vuelta completa equivale a un año trópico: arrastra la aguja del Sol por los doce signos del Zodiaco, el anillo egipcio de trescientos sesenta y cinco días y el Parapegma estelar.' }
-		],
+		es: {
+			title: 'El Motor Solar (a1 y b1)',
+			shortTitle: 'Capítulo III: El Motor Solar',
+			audio: './audio/step-03.mp3',
+			fallbackDuration: 26.77,
+			segments: [
+				{ at: 0.0, text: 'Todo nace en esta manivela lateral. Al girarla, la corona de cuarenta y ocho dientes engrana en ángulo recto con la gran rueda solar b1, de cuatro radios.' },
+				{ at: 0.50, text: 'Cada vuelta completa equivale a un año trópico: arrastra la aguja del Sol por los doce signos del Zodiaco, el anillo egipcio de trescientos sesenta y cinco días y el Parapegma estelar.' }
+			]
+		},
+		en: {
+			title: 'The Solar Drive (a1 and b1)',
+			shortTitle: 'Chapter III: The Solar Drive',
+			audio: './audio/en/step-03.mp3',
+			fallbackDuration: 27.14,
+			segments: [
+				{ at: 0.0, text: 'Everything begins at this side crank. Turning it drives a forty-eight-tooth crown wheel at right angles against the great four-spoked solar gear, b1.' },
+				{ at: 0.49, text: 'Each full revolution equals one solar year, carrying the Sun pointer across the twelve signs of the Zodiac, the three-hundred-and-sixty-five-day calendar ring, and the stellar Parapegma.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -116,34 +179,47 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 6,
 				playing: true,
 				cam: { pos: [0.58, 2.24, 2.22], target: [0.08, 1.35, 0.24] },
-				target: { kind: 'crank', label: '⚙ Manivela y Corona a1 (48 dientes)' }
+				target: biTarget('crank', '⚙ Manivela y Corona a1 (48 dientes)', '⚙ Side Crank & Crown Wheel a1 (48 teeth)')
 			},
 			{
 				at: 0.34,
 				rotY: 0.785,
 				cam: { pos: [-0.36, 2.22, 2.18], target: [0.0, 1.36, 0.26] },
-				target: { kind: 'gear', id: 'b1', label: '☀ Gran Rueda Solar b1 (223 dientes)' }
+				target: biTarget('gear', '☀ Gran Rueda Solar b1 (223 dientes)', '☀ Four-Spoked Main Solar Gear b1 (223 teeth)', 'b1')
 			},
 			{
 				at: 0.68,
 				rotY: 0.35,
 				explode: 0.04,
 				cam: { pos: [-0.14, 2.14, 2.12], target: [0.0, 1.36, 0.30] },
-				target: { kind: 'pointer', id: 'sun', label: '📅 Anillo Egipcio (365d) y Zodiaco' }
+				target: biTarget('pointer', '📅 Anillo de Calendario y Zodiaco', '📅 Calendar Ring, Zodiac & Parapegma', 'sun')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-04',
 		roman: 'IV',
-		title: 'Los Cinco Planetas y sus Epiciclos',
 		gr: 'ΠΕΝΤΕ ΠΛΑΝΗΤΑΙ · ΕΠΙΚΥΚΛΟΙ',
-		audio: './audio/step-04.mp3',
-		fallbackDuration: 29.89,
-		segments: [
-			{ at: 0.0, text: 'Sobre la rueda solar cabalga el planetario frontal reconstruido por los investigadores de Londres: Mercurio, Venus, Marte, Júpiter y Saturno.' },
-			{ at: 0.48, text: 'Sus trenes epicíclicos emplean pasadores dorados y agujas ranuradas. Cuando la Tierra los adelanta en su órbita, el pasador invierte el giro y traza en bronce sus bucles retrógrados bajo la cúpula celeste.' }
-		],
+		es: {
+			title: 'Los Cinco Planetas y sus Epiciclos (UCL 2021)',
+			shortTitle: 'Capítulo IV: Epiciclos Planetarios',
+			audio: './audio/step-04.mp3',
+			fallbackDuration: 29.89,
+			segments: [
+				{ at: 0.0, text: 'Sobre la rueda solar cabalga el planetario frontal reconstruido por los investigadores de Londres: Mercurio, Venus, Marte, Júpiter y Saturno.' },
+				{ at: 0.48, text: 'Sus trenes epicíclicos emplean pasadores dorados y agujas ranuradas. Cuando la Tierra los adelanta en su órbita, el pasador invierte el giro y traza en bronce sus bucles retrógrados bajo la cúpula celeste.' }
+			]
+		},
+		en: {
+			title: 'The Five Planets & Their Epicycles (UCL 2021)',
+			shortTitle: 'Chapter IV: Planetary Epicycles',
+			audio: './audio/en/step-04.mp3',
+			fallbackDuration: 31.56,
+			segments: [
+				{ at: 0.0, text: 'Riding upon the solar wheel is the front planetarium reconstructed by researchers in London from the cover inscriptions: Mercury, Venus, Mars, Jupiter, and Saturn.' },
+				{ at: 0.49, text: 'Their epicyclic trains use golden pins and slotted followers. Whenever Earth overtakes a planet in its orbit, the pin reverses the pointer and traces its retrograde loop in bronze beneath the celestial dome.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -157,28 +233,41 @@ export const MASTERCLASS_STEPS = [
 				playing: true,
 				sightlines: true,
 				cam: { pos: [-0.46, 2.24, 2.16], target: [0.0, 1.36, 0.26] },
-				target: { kind: 'gear', id: 'epi_venus', label: '🪐 Giro 45° · Epiciclos Planetarios (UCL)' }
+				target: biTarget('gear', '🪐 Giro 45° · Epiciclos Planetarios (UCL 2021)', '🪐 45° View · Planetary Epicycles (UCL 2021)', 'epi_venus')
 			},
 			{
 				at: 0.50,
 				rotY: 0.42,
 				explode: 0.14,
 				cam: { pos: [0.34, 2.30, 2.48], target: [0.08, 1.42, 0.18] },
-				target: { kind: 'pointer', id: 'mars', label: '♂ Aguja Ranurada y Retrogradación de Marte' }
+				target: biTarget('pointer', '♂ Aguja Ranurada y Retrogradación de Marte', '♂ Slotted Follower & Mars Retrograde Loop', 'mars')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-05',
 		roman: 'V',
-		title: 'El Diferencial Lunar de Hiparco',
 		gr: 'ΣΕΛΗΝΗΣ ΑΝΩΜΑΛΙΑ · ΙΠΠΑΡΧΟΣ',
-		audio: './audio/step-05.mp3',
-		fallbackDuration: 31.85,
-		segments: [
-			{ at: 0.0, text: 'Dirige ahora la mirada al corazón profundo del bastidor. La Luna no recorre su órbita a velocidad uniforme: acelera en el perigeo y frena en el apogeo.' },
-			{ at: 0.44, text: 'Para encarnar la teoría de Hiparco, la rueda de ciento veintisiete dientes impulsa las gemelas k1 y k2: un pasador excéntrico dentro de una ranura radial que modula el giro hasta la esfera de plata y obsidiana.' }
-		],
+		es: {
+			title: 'La Anomalía Lunar de Hiparco (k1 / k2)',
+			shortTitle: 'Capítulo V: Anomalía Lunar de Hiparco',
+			audio: './audio/step-05.mp3',
+			fallbackDuration: 31.85,
+			segments: [
+				{ at: 0.0, text: 'Dirige ahora la mirada al corazón profundo del bastidor. La Luna no recorre su órbita a velocidad uniforme: acelera en el perigeo y frena en el apogeo.' },
+				{ at: 0.44, text: 'Para encarnar la teoría de Hiparco, la rueda de ciento veintisiete dientes impulsa las gemelas k1 y k2: un pasador excéntrico dentro de una ranura radial que modula el giro hasta la esfera de plata y obsidiana.' }
+			]
+		},
+		en: {
+			title: 'Hipparchus’ Lunar Anomaly Mechanism (k1 / k2)',
+			shortTitle: 'Chapter V: Hipparchus’ Lunar Anomaly',
+			audio: './audio/en/step-05.mp3',
+			fallbackDuration: 35.95,
+			segments: [
+				{ at: 0.0, text: 'Now look deep into the heart of the frame. The Moon does not sweep its orbit at a uniform pace: it accelerates near perigee and slows toward apogee.' },
+				{ at: 0.40, text: 'To embody the lunar theory of Hipparchus of Nicaea, the one-hundred-and-twenty-seven-tooth gear drives the twin wheels k1 and k2: an eccentric pin sliding inside a radial slot, modulating the motion all the way to the silver-and-obsidian phase sphere.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -191,35 +280,48 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 5,
 				playing: true,
 				cam: { pos: [-0.66, 2.22, 2.12], target: [0.0, 1.35, 0.22] },
-				target: { kind: 'gear', id: 'd2', label: '🌙 Rueda Sideral d2 (127 dientes · 254/19)' }
+				target: biTarget('gear', '🌙 Rueda Sideral d2 (127 dientes · 254/19)', '🌙 Sidereal Prime Gear d2 (127 teeth · 254/19)', 'd2')
 			},
 			{
 				at: 0.45,
 				rotY: 0.98,
 				explode: 0.54,
 				cam: { pos: [-0.60, 2.10, 1.92], target: [0.0, 1.34, 0.22] },
-				target: { kind: 'gear', id: 'k1', label: '⚙ Pasador y Ranura k1 / k2 (Hiparco)' }
+				target: biTarget('gear', '⚙ Pasador y Ranura k1 / k2 (Hiparco · 1,1 mm)', '⚙ Pin-and-Slot Pair k1 / k2 (Hipparchus · 1.1 mm)', 'k1')
 			},
 			{
 				at: 0.80,
 				rotY: 0.25,
 				explode: 0.08,
 				cam: { pos: [-0.18, 2.08, 2.04], target: [0.0, 1.38, 0.30] },
-				target: { kind: 'moonBall', label: '🌗 Esfera Diferencial Plata / Obsidiana' }
+				target: biTarget('moonBall', '🌗 Esfera Diferencial Plata / Obsidiana (Frag. C)', '🌗 Silver / Obsidian Lunar Phase Sphere (Frag. C)')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-06',
 		roman: 'VI',
-		title: 'Espiral Metónica y Corona Olímpica',
 		gr: 'ΜΕΤΩΝΟΣ ΕΛΙΞ · ΟΛΥΜΠΙΑΣ',
-		audio: './audio/step-06.mp3',
-		fallbackDuration: 29.97,
-		segments: [
-			{ at: 0.0, text: 'Giremos el instrumento hacia su faz posterior. En la espiral superior de cinco vueltas late el ciclo de Metón: diecinueve años solares igualan exactamente doscientas treinta y cinco lunaciones, seguidas por un cursor deslizante.' },
-			{ at: 0.60, text: 'En su interior giran el ciclo Calípico de setenta y seis años y la corona cuadrienal que convoca los Juegos Panhelénicos de Olimpia.' }
-		],
+		es: {
+			title: 'Meses de Corinto-Siracusa y Juegos Panhelénicos',
+			shortTitle: 'Capítulo VI: Espiral Metónica y Juegos',
+			audio: './audio/step-06.mp3',
+			fallbackDuration: 38.28,
+			segments: [
+				{ at: 0.0, text: 'Giremos el instrumento hacia su faz posterior. En la espiral superior de cinco vueltas late el ciclo de Metón: diecinueve años solares igualan doscientas treinta y cinco lunaciones, grabadas con los doce meses del calendario de Corinto y de mi natal Siracusa.' },
+				{ at: 0.67, text: 'En su interior gira el cuadrante de cuatro años que convoca los seis grandes Juegos Panhelénicos: desde Olimpia y Delfos hasta Dodona y Rodas.' }
+			]
+		},
+		en: {
+			title: 'Corinthian-Syracusan Calendar & Panhellenic Games',
+			shortTitle: 'Chapter VI: Metonic Spiral & Games',
+			audio: './audio/en/step-06.mp3',
+			fallbackDuration: 33.00,
+			segments: [
+				{ at: 0.0, text: 'Let us turn the instrument to its rear face. Across the upper five-turn spiral beats the Metonic cycle: nineteen solar years equal two hundred and thirty-five lunations, inscribed with the twelve months of the calendar of Corinth and my native Syracuse.' },
+				{ at: 0.69, text: 'Within it turns the four-year dial proclaiming the six great Panhellenic Games, from Olympia and Delphi to Dodona and Rhodes.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -232,27 +334,42 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 7,
 				playing: true,
 				cam: { pos: [-0.26, 2.26, 1.66], target: [0.0, 1.48, -0.32] },
-				target: { kind: 'metonic', label: '📅 Espiral Metónica (19 años = 235 lunas)' }
+				target: biTarget('metonic', '📅 Espiral Metónica · Calendario Corintio-Siracusano', '📅 Metonic Spiral · Corinthian-Syracusan Months')
 			},
 			{
-				at: 0.62,
+				at: 0.67,
+				atEs: 0.67,
+				atEn: 0.69,
 				train: 'olympiad',
 				cam: { pos: [0.24, 2.16, 1.50], target: [0.04, 1.46, -0.32] },
-				target: { kind: 'olympiad', label: '🏛️ Corona de Olimpia (4a) y Calípico (76a)' }
+				target: biTarget('olympiad', '🏛️ Dial de los 6 Juegos Panhelénicos (Iversen 2017)', '🏛️ Six Panhellenic Games Dial (Iversen 2017)')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-07',
 		roman: 'VII',
-		title: 'La Máquina de Profetizar Eclipses',
 		gr: 'ΣΑΡΟΣ · ΕΚΛΕΙΨΙΣ ΗΛΙΟΥ',
-		audio: './audio/step-07.mp3',
-		fallbackDuration: 31.89,
-		segments: [
-			{ at: 0.0, text: 'En la espiral inferior de cuatro vueltas habita el ciclo babilónico del Saros: doscientas veintitrés lunas donde los glifos griegos Eta y Sigma profetizan eclipses de Sol y de Luna, desplazados ocho horas cada ciclo por el Exeligmos.' },
-			{ at: 0.62, text: 'Viajemos ahora mismo al próximo eclipse solar: alza la vista a la cúpula y contempla la corona encenderse en pleno día.' }
-		],
+		es: {
+			title: 'La Máquina de Profetizar Eclipses (Saros)',
+			shortTitle: 'Capítulo VII: Eclipses y Saros',
+			audio: './audio/step-07.mp3',
+			fallbackDuration: 31.89,
+			segments: [
+				{ at: 0.0, text: 'En la espiral inferior de cuatro vueltas habita el ciclo babilónico del Saros: doscientas veintitrés lunas donde los glifos griegos Eta y Sigma profetizan eclipses de Sol y de Luna, desplazados ocho horas cada ciclo por el Exeligmos.' },
+				{ at: 0.62, text: 'Viajemos ahora mismo al próximo eclipse solar: alza la vista a la cúpula y contempla la corona encenderse en pleno día.' }
+			]
+		},
+		en: {
+			title: 'The Eclipse Prediction Engine (Saros & Exeligmos)',
+			shortTitle: 'Chapter VII: Eclipses & Saros',
+			audio: './audio/en/step-07.mp3',
+			fallbackDuration: 36.72,
+			segments: [
+				{ at: 0.0, text: 'In the lower four-turn spiral resides the Babylonian Saros cycle: two hundred and twenty-three lunations where the Greek glyphs Eta and Sigma foretell eclipses of the Sun and Moon, shifted eight hours each cycle by the Exeligmos subdial.' },
+				{ at: 0.68, text: 'Let us travel right now to the next solar eclipse: lift your gaze to the dome and watch the solar corona ignite in broad daylight.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -265,33 +382,48 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 6,
 				playing: true,
 				cam: { pos: [-0.24, 2.02, 1.66], target: [0.0, 1.22, -0.32] },
-				target: { kind: 'saros', label: '🌑 Espiral del Saros (223 lunas · glifos Η y Σ)' }
+				target: biTarget('saros', '🌑 Espiral del Saros (223 lunas · glifos Η, Σ, ωρ)', '🌑 Saros Spiral (223 moons · glyphs Η, Σ, ωρ)')
 			},
 			{
 				at: 0.42,
 				cam: { pos: [-0.24, 1.94, 1.48], target: [-0.04, 1.20, -0.32] },
-				target: { kind: 'exeligmos', label: '⏳ Subdial Exeligmos (+0h / +8h / +16h)' }
+				target: biTarget('exeligmos', '⏳ Subdial Exeligmos (+0h / +8h / +16h)', '⏳ Exeligmos Subdial (+0h / +8h / +16h)')
 			},
 			{
 				at: 0.63,
+				atEs: 0.63,
+				atEn: 0.68,
 				rotY: 0,
 				warpSolar: true,
 				cam: { pos: [0.42, 2.15, 2.45], lookAtSkySun: true },
-				target: { kind: 'skySun', label: '☀ Corona del Eclipse Solar en la Cúpula' }
+				target: biTarget('skySun', '☀ Corona del Eclipse Solar en la Cúpula', '☀ Total Solar Eclipse Corona in the Dome')
 			}
 		]
-	},
-	{
+	}),
+	biStep({
 		id: 'step-08',
 		roman: 'VIII',
-		title: 'Rayos X, Oro Forjado y Tu Turno',
 		gr: 'ΔΟΣ ΜΟΙ ΠΑ ΣΤΩ ΚΑΙ ΤΟΝ ΚΟΣΜΟΝ ΚΙΝΗΣΩ',
-		audio: './audio/step-08.mp3',
-		fallbackDuration: 26.41,
-		segments: [
-			{ at: 0.0, text: 'Despleguemos por último todas sus capas en visión de rayos X, tal como la tomografía reveló sus entrañas milenarias, devolviéndole el fulgor del oro y el bronce recién forjados en nuestros talleres helenísticos.' },
-			{ at: 0.62, text: 'Dadme un punto de apoyo y moveré el cosmos: ahora el mecanismo es tuyo. Toma la manivela con tus propias manos y gobierna los siglos.' }
-		],
+		es: {
+			title: 'Tomografía de Rayos X, Oro Forjado y Tu Turno',
+			shortTitle: 'Capítulo VIII: Rayos X y Legado',
+			audio: './audio/step-08.mp3',
+			fallbackDuration: 26.41,
+			segments: [
+				{ at: 0.0, text: 'Despleguemos por último todas sus capas en visión de rayos X, tal como la tomografía reveló sus entrañas milenarias, devolviéndole el fulgor del oro y el bronce recién forjados en nuestros talleres helenísticos.' },
+				{ at: 0.62, text: 'Dadme un punto de apoyo y moveré el cosmos: ahora el mecanismo es tuyo. Toma la manivela con tus propias manos y gobierna los siglos.' }
+			]
+		},
+		en: {
+			title: 'X-Ray Tomography, Newly Forged Bronze & Your Turn',
+			shortTitle: 'Chapter VIII: X-Ray & Legacy',
+			audio: './audio/en/step-08.mp3',
+			fallbackDuration: 32.90,
+			segments: [
+				{ at: 0.0, text: 'Finally, let us unfold every layer in X-ray view, just as micro-focus tomography revealed its two-thousand-year-old interior, restoring the gleam of newly forged Hellenistic bronze and gold.' },
+				{ at: 0.59, text: 'Give me a place to stand, and I shall move the cosmos. Now the mechanism is yours: take the crank in your own hands and command the centuries.' }
+			]
+		},
 		cues: [
 			{
 				at: 0.0,
@@ -305,7 +437,7 @@ export const MASTERCLASS_STEPS = [
 				speedIdx: 5,
 				playing: true,
 				cam: { pos: [-0.72, 2.44, 2.52], target: [0.04, 1.36, 0.22] },
-				target: { kind: 'gear', id: 'e3', label: '🔬 Giro 47° · Rayos X de 35 Engranajes' }
+				target: biTarget('gear', '🔬 Giro 47° · Micro-CT de Rayos X (AMRP)', '🔬 47° View · Micro-Focus X-Ray CT (AMRP)', 'e3')
 			},
 			{
 				at: 0.64,
@@ -314,10 +446,10 @@ export const MASTERCLASS_STEPS = [
 				xray: false,
 				explode: 0.14,
 				cam: { pos: [0.56, 2.48, 2.52], target: [0.22, 1.38, 0.06] },
-				target: { kind: 'crank', label: '✋ Tu turno: Toma la manivela lateral' }
+				target: biTarget('crank', '✋ Tu turno: Toma la manivela lateral', '✋ Your turn: Grab and turn the side crank')
 			}
 		]
-	}
+	})
 ];
 
 /* ------------------------------------------------------------------ */
@@ -449,11 +581,9 @@ function wrapParagraph(ctx, text, maxW) {
 	return lines;
 }
 
-function makeFormulaSprite(text, sub, color = '#6eeeff') {
-	const c = document.createElement('canvas');
-	c.width = 320;
-	c.height = 112;
+function paintFormulaCanvas(c, text, sub, color = '#6eeeff') {
 	const ctx = c.getContext('2d');
+	ctx.clearRect(0, 0, c.width, c.height);
 	ctx.strokeStyle = color;
 	ctx.lineWidth = 2;
 	ctx.fillStyle = 'rgba(6, 18, 34, 0.42)';
@@ -468,7 +598,14 @@ function makeFormulaSprite(text, sub, color = '#6eeeff') {
 	ctx.fillText(text, 160, 54);
 	ctx.fillStyle = 'rgba(244, 216, 138, 0.88)';
 	ctx.font = `600 19px ${SANS}`;
-	ctx.fillText(sub, 160, 84);
+	ctx.fillText(sub, 160, 84, 286);
+}
+
+function makeFormulaSprite(text, subKey, color = '#6eeeff') {
+	const c = document.createElement('canvas');
+	c.width = 320;
+	c.height = 112;
+	paintFormulaCanvas(c, text, t(subKey), color);
 
 	const tex = new THREE.CanvasTexture(c);
 	tex.colorSpace = THREE.SRGBColorSpace;
@@ -481,6 +618,10 @@ function makeFormulaSprite(text, sub, color = '#6eeeff') {
 	});
 	const sp = new THREE.Sprite(mat);
 	sp.scale.set(0.28, 0.098, 1);
+	sp.userData.canvas = c;
+	sp.userData.formula = text;
+	sp.userData.subKey = subKey;
+	sp.userData.color = color;
 	return sp;
 }
 
@@ -811,8 +952,8 @@ export class ArchimedesHologram {
 		this.haloGroup.add(this.archSpiral);
 
 		const formulas = [
-			['V = ⅔ πr³', 'ESFERA Y CILINDRO', [-0.40, 0.34, 0.0], '#6eeeff'],
-			['254 : 19', 'CICLO METÓNICO', [0.42, -0.06, 0.02], '#f6d884']
+			['V = ⅔ πr³', 'holoSphereSub', [-0.40, 0.34, 0.0], '#6eeeff'],
+			['254 : 19', 'holoMetonicSub', [0.42, -0.06, 0.02], '#f6d884']
 		];
 		for (const [f, sub, [x, y, z], col] of formulas) {
 			const sp = makeFormulaSprite(f, sub, col);
@@ -1030,7 +1171,7 @@ export class ArchimedesHologram {
 		ctx.textAlign = 'left';
 		ctx.fillStyle = '#68e8ff';
 		ctx.font = `700 22px ${SANS}`;
-		ctx.fillText(`CAPÍTULO ${step.roman} DE VIII · ${step.gr}`, 160, 58, W - 195);
+		ctx.fillText(t('tourKickerFmt')(step.roman, step.gr), 160, 58, W - 195);
 
 		ctx.fillStyle = '#f6d884';
 		ctx.font = `700 32px ${SERIF}`;
@@ -1053,21 +1194,22 @@ export class ArchimedesHologram {
 
 		ctx.fillStyle = '#f3f7ff';
 		ctx.font = `500 29px ${SANS}`;
-		const lines = wrapParagraph(ctx, `«${activeSeg}»`, W - 116);
+		const quoteStr = isEn() ? `“${activeSeg}”` : `«${activeSeg}»`;
+		const lines = wrapParagraph(ctx, quoteStr, W - 116);
 		lines.slice(0, 5).forEach((ln, idx) => {
 			ctx.fillText(ln, 58, 202 + idx * 44, W - 116);
 		});
 
 		const defs = [
-			{ id: 'prev', label: '⏮ Ant.' },
+			{ id: 'prev', label: t('btnTourPrev') },
 			{
 				id: 'pause',
-				label: this.waitingAudioUnlock ? '🔊 Voz' : this.paused ? '▶ Seguir' : '❚❚ Pausa',
+				label: this.waitingAudioUnlock ? t('holoCartVoice') : this.paused ? t('btnTourPausePlay') : t('btnTourPausePause'),
 				active: !this.paused || this.waitingAudioUnlock
 			},
-			{ id: 'next', label: '⏭ Sig.' },
-			{ id: 'replay', label: '🔁 Repetir' },
-			{ id: 'close', label: '✕ Cerrar', danger: true }
+			{ id: 'next', label: t('btnTourNext') },
+			{ id: 'replay', label: t('btnTourReplay') },
+			{ id: 'close', label: t('btnTourClose'), danger: true }
 		];
 		const gap = 14;
 		const bw = (W - 68 - gap * (defs.length - 1)) / defs.length;
@@ -1146,6 +1288,13 @@ export class ArchimedesHologram {
 		this.audioEl.addEventListener('loadedmetadata', () => {
 			if (Number.isFinite(this.audioEl.duration) && this.audioEl.duration > 1) {
 				this.stepDuration = this.audioEl.duration;
+				if (this._pendingSeekRatio !== null && this._pendingSeekRatio !== undefined) {
+					const ratio = this._pendingSeekRatio;
+					this._pendingSeekRatio = null;
+					if (ratio > 0.02 && ratio < 0.96) {
+						try { this.audioEl.currentTime = ratio * this.audioEl.duration; } catch { /* ignore */ }
+					}
+				}
 			}
 		});
 		this.audioEl.addEventListener('ended', () => {
@@ -1218,14 +1367,19 @@ export class ArchimedesHologram {
 			window.speechSynthesis.cancel();
 			const fullText = step.segments.map((s) => s.text).join(' ');
 			const utt = new SpeechSynthesisUtterance(fullText);
-			utt.lang = 'es-ES';
+			const en = isEn();
+			utt.lang = en ? 'en-GB' : 'es-ES';
 			utt.rate = 0.95;
 			utt.pitch = 0.82;
 			const voices = window.speechSynthesis.getVoices();
-			const esSpain = voices.find((v) => /es[-_]ES/i.test(v.lang) && /jorge|pablo|alvaro|male|google/i.test(v.name))
-				|| voices.find((v) => /es[-_]ES/i.test(v.lang))
-				|| voices.find((v) => /^es/i.test(v.lang));
-			if (esSpain) utt.voice = esSpain;
+			const chosen = en
+				? (voices.find((v) => /en[-_]GB/i.test(v.lang) && /daniel|ryan|oliver|thomas|male|google/i.test(v.name))
+					|| voices.find((v) => /en[-_]GB/i.test(v.lang))
+					|| voices.find((v) => /^en/i.test(v.lang)))
+				: (voices.find((v) => /es[-_]ES/i.test(v.lang) && /jorge|pablo|alvaro|male|google/i.test(v.name))
+					|| voices.find((v) => /es[-_]ES/i.test(v.lang))
+					|| voices.find((v) => /^es/i.test(v.lang)));
+			if (chosen) utt.voice = chosen;
 			utt.onend = () => {
 				if (this.active && !this.paused && this.usingFallbackSpeech) {
 					this.onChapterAudioFinished();
@@ -1233,6 +1387,49 @@ export class ArchimedesHologram {
 			};
 			window.speechSynthesis.speak(utt);
 		} catch { /* sin síntesis local */ }
+	}
+
+	/** Conmuta en caliente la voz, cartela 3D y emblemas geométricos al cambiar ES ↔ EN. */
+	onLanguageChanged() {
+		for (const sp of this.formulaSprites) {
+			paintFormulaCanvas(sp.userData.canvas, sp.userData.formula, t(sp.userData.subKey), sp.userData.color);
+			sp.material.map.needsUpdate = true;
+		}
+		this.currentTargetLabel = '';
+		this.cartDirty = true;
+		if (!this.active) {
+			this.notifyUI();
+			return;
+		}
+		const step = MASTERCLASS_STEPS[this.stepIdx];
+		const prevRatio = this.getProgress();
+		const wasPaused = this.paused;
+		const wasWaitingUnlock = this.waitingAudioUnlock;
+		this.stopFallbackSpeech();
+		this.usingFallbackSpeech = false;
+		this._pendingSeekRatio = prevRatio;
+		this.stepDuration = step.fallbackDuration || 28;
+		this.stepElapsed = prevRatio * this.stepDuration;
+		this.audioEl.pause();
+		this.audioEl.src = step.audio;
+		this.audioEl.load();
+		if (!wasPaused && !wasWaitingUnlock) {
+			this.hooks.sound?.setSpeechDucking?.(true);
+			const p = this.audioEl.play();
+			if (p && typeof p.catch === 'function') {
+				p.catch((err) => {
+					if (err && (err.name === 'NotAllowedError' || /user.*interact|autoplay|allowed/i.test(String(err.message || '')))) {
+						this.waitingAudioUnlock = true;
+						this.hooks.sound?.setSpeechDucking?.(false);
+					} else {
+						this.startFallbackSpeech(step);
+					}
+					this.cartDirty = true;
+					this.notifyUI();
+				});
+			}
+		}
+		this.notifyUI();
 	}
 
 	stopFallbackSpeech() {
@@ -1366,8 +1563,10 @@ export class ArchimedesHologram {
 	}
 
 	applyDueCues(step, prog) {
+		const en = isEn();
 		step.cues.forEach((cue, idx) => {
-			if (prog >= cue.at && !this.firedCues.has(idx)) {
+			const cueAt = en && cue.atEn !== undefined ? cue.atEn : (!en && cue.atEs !== undefined ? cue.atEs : cue.at);
+			if (prog >= cueAt && !this.firedCues.has(idx)) {
 				this.firedCues.add(idx);
 				if (cue.scale !== undefined) this.scaleTarget = cue.scale;
 				if (cue.rotY !== undefined) this.mechRotYTarget = cue.rotY;

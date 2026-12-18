@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { DEG, TAU, ZODIAC, PLANETS, obliquity, precession, gmst } from './cosmos.js';
+import { CONS_EN, isEn, t } from './i18n.js';
 
 export const SITE = { name: 'Rodas · Egeo', lat: 36.43, lon: 28.22 };
 const EPS0 = 23.4392911 * DEG;
@@ -70,28 +71,36 @@ export function glowTexture(inner = 'rgba(255,255,255,1)', mid = 'rgba(255,215,1
 	return t;
 }
 
-function labelSprite(text, sub = '', color = '#efe0b4', w = 1.45) {
-	const c = document.createElement('canvas');
-	c.width = 512;
-	c.height = sub ? 164 : 96;
+function paintLabelCanvas(c, text, sub = '', color = '#efe0b4') {
 	const ctx = c.getContext('2d');
+	ctx.clearRect(0, 0, c.width, c.height);
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'middle';
 	ctx.shadowColor = 'rgba(0,0,0,0.92)';
 	ctx.shadowBlur = 10;
 	ctx.fillStyle = color;
 	ctx.font = '600 50px "Noto Serif", Georgia, serif';
-	ctx.fillText(text, 256, sub ? 52 : 48);
+	ctx.fillText(text, 256, sub ? 52 : 48, 492);
 	if (sub) {
 		ctx.font = '500 36px "Plus Jakarta Sans", system-ui, sans-serif';
 		ctx.globalAlpha = 0.82;
-		ctx.fillText(sub, 256, 118);
+		ctx.fillText(sub, 256, 118, 492);
+		ctx.globalAlpha = 1;
 	}
+}
+
+function labelSprite(text, sub = '', color = '#efe0b4', w = 1.45) {
+	const c = document.createElement('canvas');
+	c.width = 512;
+	c.height = sub ? 164 : 96;
+	paintLabelCanvas(c, text, sub, color);
 	const tex = new THREE.CanvasTexture(c);
 	tex.colorSpace = THREE.SRGBColorSpace;
 	const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.9 }));
 	s.scale.set(w, (w * c.height) / c.width, 1);
 	s.userData.baseOpacity = 0.9;
+	s.userData.canvas = c;
+	s.userData.color = color;
 	return s;
 }
 
@@ -658,11 +667,16 @@ export class Tholos {
 
 		// Etiquetas de constelaciones y estrellas de 1.ª magnitud
 		this.labels = [];
+		this.consLabels = [];
 		for (const [es, , ra, dec] of data.cons) {
-			const s = labelSprite(es, '', '#92addf', 1.2);
+			const enName = CONS_EN[es] || es;
+			const s = labelSprite(isEn() ? enName : es, '', '#92addf', 1.2);
 			s.userData.dir = eqToEclJ2000(ra, dec, new THREE.Vector3());
+			s.userData.esText = es;
+			s.userData.enText = enName;
 			this.starFrame.add(s);
 			this.labels.push(s);
+			this.consLabels.push(s);
 		}
 		this.starDirs = {};
 		for (const [name, ra, dec, mag] of data.named) {
@@ -705,11 +719,14 @@ export class Tholos {
 		this.ecliptic.frustumCulled = false;
 		this.eclFrame.add(this.ecliptic);
 
+		this.zodiacLabels = [];
 		ZODIAC.forEach((z, i) => {
-			const s = labelSprite(`${z.sym} ${z.gr}`, z.es, '#eccb7c', 1.32);
+			const s = labelSprite(`${z.sym} ${z.gr}`, z.name, '#eccb7c', 1.32);
 			s.userData.dir = eclVec(i * 30 + 15, -3.4, 1);
+			s.userData.zodiacIdx = i;
 			this.eclFrame.add(s);
 			this.labels.push(s);
+			this.zodiacLabels.push(s);
 		});
 
 		// Sol + Corona de Eclipse Solar (GLSL billboard) + Luna 3D + 5 Planetas
@@ -806,12 +823,13 @@ export class Tholos {
 
 		this.bodyLabels = {};
 		const names = {
-			sun: ['Sol', 'ΗΛΙΟΣ'],
-			moon: ['Luna', 'ΣΕΛΗΝΗ'],
-			...Object.fromEntries(PLANETS.map((p) => [p.id, [p.es, p.gr]]))
+			sun: [t('sunLabel'), 'ΗΛΙΟΣ'],
+			moon: [t('moonLabel'), 'ΣΕΛΗΝΗ'],
+			...Object.fromEntries(PLANETS.map((p) => [p.id, [p.name, p.gr]]))
 		};
-		for (const [id, [es, gr]] of Object.entries(names)) {
-			const s = labelSprite(es, gr, id === 'sun' ? '#ffd98a' : '#f5edd8', 1.12);
+		for (const [id, [locName, gr]] of Object.entries(names)) {
+			const s = labelSprite(locName, gr, id === 'sun' ? '#ffd98a' : '#f5edd8', 1.12);
+			s.userData.gr = gr;
 			this.eclFrame.add(s);
 			this.bodyLabels[id] = s;
 		}
@@ -866,6 +884,24 @@ export class Tholos {
 
 	setLabelsVisible(v) {
 		this.labelsVisible = v;
+	}
+
+	refreshLanguage() {
+		const en = isEn();
+		for (const s of this.consLabels || []) {
+			paintLabelCanvas(s.userData.canvas, en ? s.userData.enText : s.userData.esText, '', s.userData.color);
+			s.material.map.needsUpdate = true;
+		}
+		for (const s of this.zodiacLabels || []) {
+			const z = ZODIAC[s.userData.zodiacIdx];
+			paintLabelCanvas(s.userData.canvas, `${z.sym} ${z.gr}`, z.name, s.userData.color);
+			s.material.map.needsUpdate = true;
+		}
+		for (const [id, s] of Object.entries(this.bodyLabels || {})) {
+			const locName = id === 'sun' ? t('sunLabel') : id === 'moon' ? t('moonLabel') : PLANETS.find((p) => p.id === id)?.name || id;
+			paintLabelCanvas(s.userData.canvas, locName, s.userData.gr, s.userData.color);
+			s.material.map.needsUpdate = true;
+		}
 	}
 
 	update(s, jdSky, dt, xrPixelScale, camera, mech) {

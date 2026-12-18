@@ -1,15 +1,20 @@
 /**
- * console3d.js — Atril espacial 3D de bronce y obsidiana para Meta Quest (VR / AR, manos y mandos) y escritorio.
+ * console3d.js — Atril espacial 3D bilingüe (ES / EN + epigrafía griega) de bronce y obsidiana
+ * para Meta Quest (VR / AR, manos y mandos) y escritorio.
  *
  * Incluye:
- *   - Lectura en vivo de los 7 diales astronómicos del mecanismo + ficha técnica del engranaje apuntado.
- *   - Barra deslizante 3D interactiva para Despiece Continuo (0%–100%) accionable con láser, dedo índice o ratón.
- *   - Selector de Trenes Cinemáticos (Todos, Solar, Cosmos, Lunar, Metón, Olimpiada, Saros).
- *   - Salto directo al Próximo Eclipse Solar y Lunar, cambio de acabado (Forja / Naufragio), hilos de luz y ayuda.
+ *   - Conmutador directo de idioma 3D (ES ↔ EN) accionable con láser o dedo índice dentro de VR/AR.
+ *   - Lectura en vivo de los 7 diales astronómicos (incluido el mes corintio-siracusano de la espiral metónica
+ *     según Iversen 2017) + ficha arqueológica bilingüe del engranaje apuntado.
+ *   - Barra deslizante 3D interactiva para Despiece Continuo (0%–100%).
+ *   - Selector de Trenes Cinemáticos y controles completos de simulación y observatorio.
  */
 
 import * as THREE from 'three';
-import { formatDate, ZODIAC, EGYPTIAN_MONTHS, EGYPTIAN_ES, GAMES, TRAINS, egyptianDate, jdToCal } from './cosmos.js';
+import {
+	formatDate, ZODIAC, EGYPTIAN_MONTHS, egyptianMonthName, getGamesForYear, TRAINS, egyptianDate, jdToCal
+} from './cosmos.js';
+import { t, toggleLang } from './i18n.js';
 
 const W = 1120, H = 1480;
 
@@ -37,7 +42,7 @@ export class SpatialConsole {
 		this.group = new THREE.Group();
 		this.group.add(this.mesh);
 
-		// Marco posterior biselado de bronce helenístico + asidero inferior
+		// Marco posterior biselado de bronce helenístico
 		const frame = new THREE.Mesh(
 			new THREE.BoxGeometry(physW + 0.022, physH + 0.022, 0.008),
 			new THREE.MeshStandardMaterial({ color: 0x6e4e22, metalness: 0.88, roughness: 0.34 })
@@ -57,6 +62,18 @@ export class SpatialConsole {
 
 	layoutButtons(sim) {
 		const b = [];
+		// Botón superior derecho de cambio de idioma en VR / AR (ES ↔ EN)
+		b.push({
+			id: 'lang',
+			label: t('c3dLangBtn'),
+			x: W - 260,
+			y: 26,
+			w: 220,
+			h: 58,
+			active: true,
+			accent: '#68e8ff'
+		});
+
 		const row = (y, h, items) => {
 			const gap = 14;
 			const w = (W - 80 - gap * (items.length - 1)) / items.length;
@@ -65,10 +82,7 @@ export class SpatialConsole {
 
 		// Fila de filtro de trenes cinemáticos
 		const trainKeys = ['all', 'solar', 'cosmos', 'lunar', 'metonic', 'olympiad', 'saros'];
-		const shortNames = {
-			all: 'Todos', solar: 'Solar', cosmos: 'Cosmos', lunar: 'Lunar',
-			metonic: 'Metón', olympiad: 'Olimp.', saros: 'Saros'
-		};
+		const shortNames = t('c3dTrainShort');
 		row(798, 68, trainKeys.map((tk) => ({
 			id: `train:${tk}`,
 			label: shortNames[tk],
@@ -78,52 +92,52 @@ export class SpatialConsole {
 
 		// Fila de transporte temporal
 		row(886, 86, [
-			{ id: 'slower', label: '◀◀ Lento' },
-			{ id: 'play', label: sim.playing ? '❚❚ Pausa' : '▶ Marcha', active: sim.playing },
-			{ id: 'faster', label: 'Rápido ▶▶' },
-			{ id: 'reverse', label: sim.dir > 0 ? '⟲ Invertir' : '⟳ Directo' }
+			{ id: 'slower', label: t('c3dSlower') },
+			{ id: 'play', label: sim.playing ? t('btnPlayPause') : t('btnPlayRun'), active: sim.playing },
+			{ id: 'faster', label: t('c3dFaster') },
+			{ id: 'reverse', label: sim.dir > 0 ? t('c3dReverse') : t('c3dForward') }
 		]);
 
 		// Fila de modo maestro (Holograma de Arquímedes), evidencia científica, mecánica y acabado
 		row(988, 86, [
 			{
 				id: 'masterclass',
-				label: sim.tourActive ? '🗣 Guía ✓' : '🗣 Arquímedes',
+				label: sim.tourActive ? t('c3dGuideOn') : t('c3dGuideOff'),
 				active: sim.tourActive,
 				accent: '#68e8ff'
 			},
 			{ id: 'case', label: sim.caseLabel },
 			{
 				id: 'evidence',
-				label: sim.evidence ? '🏺 Evidencia ✓' : '🏺 Evidencia',
+				label: sim.evidence ? t('c3dEvidenceOn') : t('c3dEvidenceOff'),
 				active: sim.evidence,
 				accent: '#4be8a5'
 			},
-			{ id: 'xray', label: sim.xray ? '🔬 Rayos X ✓' : '🔬 Rayos X', active: sim.xray },
-			{ id: 'finish', label: sim.finish === 'forged' ? '✨ Oro Forjado' : '🏺 Naufragio' }
+			{ id: 'xray', label: sim.xray ? t('c3dXrayOn') : t('c3dXrayOff'), active: sim.xray },
+			{ id: 'finish', label: sim.finish === 'forged' ? t('btnFinishForged') : t('btnFinishWreck') }
 		]);
 
 		// Fila de saltos astronómicos (Eclipses e hitos)
 		row(1090, 86, [
-			{ id: 'nextSolar', label: '☀ Próx. Ec. Solar' },
-			{ id: 'nextLunar', label: '🌑 Próx. Ec. Lunar' },
-			{ id: 'start', label: '178 a.C.' },
-			{ id: 'today', label: 'Hoy' }
+			{ id: 'nextSolar', label: t('c3dNextSolar') },
+			{ id: 'nextLunar', label: t('c3dNextLunar') },
+			{ id: 'start', label: t('c3dEpoch178') },
+			{ id: 'today', label: t('c3dToday') }
 		]);
 
 		// Fila de opciones de observatorio y salida
 		row(1192, 82, [
-			{ id: 'notifications', label: sim.notifications ? '🔔 Avisos: Sí' : '🔕 Avisos: No', active: sim.notifications },
-			{ id: 'sightlines', label: sim.sightlines ? '✨ Hilos: Sí' : '✨ Hilos: No', active: sim.sightlines },
-			{ id: 'labels', label: sim.labels ? 'Nombres ✓' : 'Nombres ✗', active: sim.labels },
-			{ id: 'scale', label: `Escala ×${sim.scale}` }
+			{ id: 'notifications', label: sim.notifications ? t('btnNotifyOn') : t('btnNotifyOff'), active: sim.notifications },
+			{ id: 'sightlines', label: sim.sightlines ? t('btnSightOn') : t('btnSightOff'), active: sim.sightlines },
+			{ id: 'labels', label: sim.labels ? t('c3dLabelsOn') : t('c3dLabelsOff'), active: sim.labels },
+			{ id: 'scale', label: t('c3dScaleFmt')(sim.scale) }
 		]);
 
 		row(1290, 80, [
-			{ id: 'music', label: sim.music ? '♪ Lira: Sí' : '♪ Silencio', active: sim.music },
-			{ id: 'sound', label: sim.sound ? '⚙ Tics: Sí' : '⚙ Tics: No', active: sim.sound },
-			{ id: 'help', label: sim.help ? 'Ocultar Guía' : '❓ Guía XR', active: sim.help },
-			{ id: 'exit', label: sim.inXR ? '✕ Salir de XR' : '← Simulador 2D', danger: true }
+			{ id: 'music', label: sim.music ? t('btnMusicOn') : t('btnMusicOff'), active: sim.music },
+			{ id: 'sound', label: sim.sound ? t('c3dTicksOn') : t('c3dTicksOff'), active: sim.sound },
+			{ id: 'help', label: sim.help ? t('c3dHelpOn') : t('c3dHelpOff'), active: sim.help },
+			{ id: 'exit', label: sim.inXR ? t('c3dExitXR') : t('c3dExit2D'), danger: true }
 		]);
 
 		this.buttons = b;
@@ -148,9 +162,9 @@ export class SpatialConsole {
 
 		// Cabecera
 		ctx.fillStyle = '#f2d98d';
-		ctx.font = '700 42px "Noto Serif", Georgia, serif';
+		ctx.font = '700 39px "Noto Serif", Georgia, serif';
 		ctx.textAlign = 'left';
-		ctx.fillText('ΑΡΧΙΜΗΔΗΣ · ΘΟΛΟΣ ΤΩΝ ΑΝΤΙΚΥΘΗΡΩΝ', 40, 68);
+		ctx.fillText('ΑΡΧΙΜΗΔΗΣ · ΘΟΛΟΣ ΤΩΝ ΑΝΤΙΚΥΘΗΡΩΝ', 40, 66, W - 315);
 
 		ctx.fillStyle = '#ffffff';
 		ctx.font = '700 60px "Plus Jakarta Sans", system-ui, sans-serif';
@@ -160,7 +174,7 @@ export class SpatialConsole {
 		ctx.font = '500 28px "Plus Jakarta Sans", system-ui, sans-serif';
 		ctx.fillStyle = 'rgba(218, 224, 240, 0.78)';
 		ctx.fillText(
-			`${c.julian ? 'Cal. Juliano' : 'Cal. Gregoriano'} · ${sim.speedLabel}${sim.playing ? '' : ' (Pausa)'} · Cielo ${sim.skyTimeLabel}`,
+			`${c.julian ? t('c3dCalJulian') : t('c3dCalGregorian')} · ${sim.speedLabel}${sim.playing ? '' : t('c3dPaused')} · ${t('c3dSkyPrefix')}${sim.skyTimeLabel}`,
 			40,
 			186
 		);
@@ -169,22 +183,22 @@ export class SpatialConsole {
 		const eg = egyptianDate(s.jd);
 		const sign = ZODIAC[Math.floor(s.sun / 30)];
 		const moonSign = ZODIAC[Math.floor(s.moon / 30)];
-		const games = GAMES[s.olympiadYear];
+		const games = getGamesForYear(s.olympiadYear);
 		const rows = [
-			['Calendario Egipcio', `${eg.day} ${EGYPTIAN_MONTHS[eg.month]} (${EGYPTIAN_ES[eg.month]})`],
-			['Sol Verdadero', `${sign.sym} ${sign.gr} · ${sign.es} ${(s.sun % 30).toFixed(1)}°`],
-			['Luna e Hiparco', `${moonSign.sym} ${moonSign.gr} · ${(s.phase * 100).toFixed(0)}% ilum. (anom. ${s.moonAnomalyDeg >= 0 ? '+' : ''}${s.moonAnomalyDeg.toFixed(1)}°)`],
-			['Espiral Metónica', `Celda ${s.metonicCell + 1}/235 · Año ${s.metonicYear}/19`],
-			['Ciclo Calípico', `Sector ${'ΑΒΓΔ'[s.callippicSector]} de 4 (76 años)`],
-			['Olimpiada', `Año ${s.olympiadYear + 1}/4 · ${games[0].split(' · ')[0]} & ${games[1].split(' · ')[0]}`],
-			['Saros y Exeligmos', `Celda ${s.sarosCell + 1}/223 · Ajuste +${[0, 8, 16][s.exeligmosSector]} h`]
+			[t('c3dRowEgypt'), `${eg.day} ${EGYPTIAN_MONTHS[eg.month]} (${egyptianMonthName(eg.month)})`],
+			[t('c3dRowSun'), `${sign.sym} ${sign.gr} · ${sign.name} ${(s.sun % 30).toFixed(1)}°`],
+			[t('c3dRowMoon'), `${moonSign.sym} ${moonSign.gr} · ${(s.phase * 100).toFixed(0)}% ${t('c3dMoonIllum')} (${t('c3dMoonAnom')} ${s.moonAnomalyDeg >= 0 ? '+' : ''}${s.moonAnomalyDeg.toFixed(1)}°)`],
+			[t('c3dRowMetonic'), t('c3dMetonicFmt')(s.metonicCell + 1, s.metonicYear, `${s.metonicMonth.gr} (${s.metonicMonth.lat})`)],
+			[t('c3dRowGames'), t('c3dGamesFmt')(s.olympiadYear + 1, games[0].split(' · ')[1], games[1].split(' · ')[1])],
+			[t('c3dRowCallippic'), t('c3dCallippicFmt')('ΑΒΓΔ'[s.callippicSector])],
+			[t('c3dRowSaros'), t('c3dSarosFmt')(s.sarosCell + 1, [0, 8, 16][s.exeligmosSector])]
 		];
 		rows.forEach(([k, v], i) => {
 			const y = 242 + i * 48;
-			ctx.font = '600 27px "Plus Jakarta Sans", system-ui, sans-serif';
+			ctx.font = '600 26px "Plus Jakarta Sans", system-ui, sans-serif';
 			ctx.fillStyle = 'rgba(242, 217, 141, 0.88)';
 			ctx.fillText(k, 40, y, 275);
-			ctx.font = '500 30px "Noto Serif", Georgia, serif';
+			ctx.font = '500 29px "Noto Serif", Georgia, serif';
 			ctx.fillStyle = '#eef2fa';
 			ctx.fillText(v, 325, y, W - 365);
 		});
@@ -196,22 +210,22 @@ export class SpatialConsole {
 		ctx.fill();
 		const gi = this.info.gear;
 		ctx.fillStyle = '#7ef0b8';
-		ctx.font = '700 27px "Plus Jakarta Sans", system-ui, sans-serif';
-		ctx.fillText(gi ? `⚙ ${gi.info}` : '⚙ Apunta o haz clic sobre cualquier engranaje para inspeccionar su origen', 60, 613, W - 120);
+		ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.fillText(gi ? `⚙ ${gi.info}` : t('c3dInspectPrompt'), 60, 613, W - 120);
 		ctx.fillStyle = 'rgba(225, 236, 232, 0.88)';
-		ctx.font = '500 23px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.font = '500 22px "Plus Jakarta Sans", system-ui, sans-serif';
 		ctx.fillText(
-			gi ? gi.role : 'Activa «🏺 Evidencia» para distinguir piezas conservadas frente a hipótesis deductivas (UCL 2021).',
+			gi ? gi.role : t('c3dInspectHint'),
 			60,
 			651,
 			W - 120
 		);
 		ctx.fillStyle = gi?.evidenceHex || (sim.evidence ? '#4be8a5' : 'rgba(242, 217, 141, 0.82)');
-		ctx.font = '600 22px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.font = '600 21px "Plus Jakarta Sans", system-ui, sans-serif';
 		ctx.fillText(
 			gi && gi.evidenceBadge
 				? `${gi.evidenceBadge} — ${gi.sourceNote || ''}`
-				: '🟢 Evidencia física (Frag. A–D) · 🟡 Deducción documental · 🔵 Hipótesis mecánica UCL 2021',
+				: t('c3dInspectLegend'),
 			60,
 			690,
 			W - 120
@@ -220,8 +234,8 @@ export class SpatialConsole {
 		// Barra deslizante 3D de Despiece (Exploded View)
 		const sr = this.sliderRect;
 		ctx.fillStyle = '#f2d98d';
-		ctx.font = '700 28px "Plus Jakarta Sans", system-ui, sans-serif';
-		ctx.fillText(`Despiece ${Math.round(sim.explodeVal * 100)}%`, 40, sr.y + 34);
+		ctx.font = '700 27px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.fillText(t('c3dExplodeFmt')(Math.round(sim.explodeVal * 100)), 40, sr.y + 34);
 		ctx.fillStyle = 'rgba(255,255,255,0.12)';
 		ctx.beginPath();
 		ctx.roundRect(sr.x, sr.y + 14, sr.w, 20, 10);
@@ -248,7 +262,7 @@ export class SpatialConsole {
 			if (b.danger) {
 				ctx.fillStyle = down ? 'rgba(255,110,90,0.62)' : hot ? 'rgba(255,110,90,0.36)' : 'rgba(255,85,65,0.16)';
 			} else if (b.active) {
-				ctx.fillStyle = down ? 'rgba(242,217,141,0.62)' : 'rgba(242,217,141,0.28)';
+				ctx.fillStyle = down ? 'rgba(242,217,141,0.62)' : b.accent === '#68e8ff' ? 'rgba(72,224,255,0.22)' : 'rgba(242,217,141,0.28)';
 			} else {
 				ctx.fillStyle = down ? 'rgba(242,217,141,0.48)' : hot ? 'rgba(242,217,141,0.20)' : 'rgba(255,255,255,0.06)';
 			}
@@ -265,14 +279,14 @@ export class SpatialConsole {
 
 			ctx.fillStyle = '#fff8e6';
 			ctx.textAlign = 'center';
-			ctx.font = `600 ${b.h < 72 ? 26 : 30}px "Plus Jakarta Sans", system-ui, sans-serif`;
+			ctx.font = `600 ${b.h < 72 ? 25 : 29}px "Plus Jakarta Sans", system-ui, sans-serif`;
 			ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2 + 10, b.w - 14);
 			ctx.textAlign = 'left';
 		}
 
-		ctx.font = '500 23px "Plus Jakarta Sans", system-ui, sans-serif';
+		ctx.font = '500 22px "Plus Jakarta Sans", system-ui, sans-serif';
 		ctx.fillStyle = 'rgba(195, 204, 224, 0.62)';
-		ctx.fillText('Agarra con dos manos en VR/AR para escalar hasta tamaño gigante · Gira la manivela para mover los siglos', 40, 1432, W - 80);
+		ctx.fillText(t('c3dFooter'), 40, 1432, W - 80);
 
 		this.tex.needsUpdate = true;
 		this.dirty = false;
@@ -318,7 +332,10 @@ export class SpatialConsole {
 			this.pressed = hit.id;
 			this.pressedAt = now;
 			this.dirty = true;
-			if (hit.id.startsWith('train:')) {
+			if (hit.id === 'lang') {
+				if (this.actions.lang) this.actions.lang();
+				else toggleLang();
+			} else if (hit.id.startsWith('train:')) {
 				this.actions.setTrain?.(hit.id.slice(6));
 			} else {
 				this.actions[hit.id]?.();

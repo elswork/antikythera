@@ -15,9 +15,10 @@
 
 import * as THREE from 'three';
 import {
-	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, PLANETS,
+	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, METONIC_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
 } from './cosmos.js';
+import { isEn, t } from './i18n.js';
 
 /* ------------------------------------------------------------------ */
 /*  Coordenadas exactas de árboles (mm, origen en eje principal B)     */
@@ -346,15 +347,18 @@ function backPlateCanvas(glyphs, verdigris = false) {
 
 	ctx.textAlign = 'center';
 	ctx.textBaseline = 'middle';
-	ctx.font = `600 ${1.7 * MM}px ${GREEK_SERIF}`;
-	drawSpiral(P.N, 5, 235, (i, x, y) => {
-		if (i % 5 === 0) {
-			ctx.fillStyle = ink;
-			ctx.fillText(String(i + 1), x, y);
-		}
+	ctx.font = `700 ${1.28 * MM}px ${GREEK_SERIF}`;
+	drawSpiral(P.N, 5, 235, (i, x, y, mid) => {
+		const mAbbr = METONIC_MONTHS[Math.floor((i % (235 / 19)) * (12 / (235 / 19))) % 12].gr.slice(0, 3);
+		ctx.save();
+		ctx.translate(x, y);
+		ctx.rotate(mid);
+		ctx.fillStyle = ink;
+		ctx.fillText(mAbbr, 0, 0);
+		ctx.restore();
 	});
 
-	ctx.font = `700 ${2.65 * MM}px ${GREEK_SERIF}`;
+	ctx.font = `700 ${2.35 * MM}px ${GREEK_SERIF}`;
 	drawSpiral(P.G, 4, 223, (i, x, y, mid) => {
 		const g = glyphs && glyphs[i];
 		if (!g || (!g.solar && !g.lunar)) return;
@@ -362,7 +366,8 @@ function backPlateCanvas(glyphs, verdigris = false) {
 		ctx.translate(x, y);
 		ctx.rotate(mid);
 		ctx.fillStyle = g.solar ? 'rgba(138, 28, 8, 0.96)' : 'rgba(24, 34, 88, 0.96)';
-		ctx.fillText(g.solar && g.lunar ? 'ΣΗ' : g.solar ? 'Η' : 'Σ', 0, 0);
+		const sym = g.solar && g.lunar ? 'ΣΗ' : g.solar ? 'Η' : 'Σ';
+		ctx.fillText(`${sym}·ωρ`, 0, 0);
 		ctx.restore();
 	});
 
@@ -877,13 +882,13 @@ export class Mechanism {
 				train: g.train,
 				teeth: g.n,
 				baseZ: Z[id],
-				info: g.info,
-				role: g.role,
 				rate: RATES[g.arbor],
 				evidence: tier,
-				evidenceBadge: tierMeta.badge,
 				evidenceHex: tierMeta.hex,
-				sourceNote: g.sourceNote
+				get info() { return g.info; },
+				get role() { return g.role; },
+				get evidenceBadge() { return tierMeta.badge; },
+				get sourceNote() { return g.sourceNote; }
 			};
 			this.tagEvidence(mesh, tier);
 			mesh.position.z = Z[id];
@@ -900,7 +905,7 @@ export class Mechanism {
 			const rod = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1, 10), this.mat.steel);
 			rod.rotation.x = Math.PI / 2;
 			rod.userData = { rodRange: [z0, z1] };
-			const arborTier = ['O', 'P', 'Q'].includes(arborName) ? 'deduced' : 'preserved';
+			const arborTier = ['P', 'Q'].includes(arborName) ? 'hypothetical' : arborName === 'O' ? 'deduced' : 'preserved';
 			this.tagEvidence(rod, arborTier);
 			g.add(rod);
 			this.layered.push(rod);
@@ -928,7 +933,7 @@ export class Mechanism {
 		this.cosmosGroup = new THREE.Group();
 		this.core.add(this.cosmosGroup);
 
-		// Rueda solar fija al bastidor (63 dientes, Freeth 2021) en Z = +7.5 mm
+		// Rueda solar fija al bastidor (63 dientes, Frag. D · UCL 2021) en Z = +7.5 mm
 		const fixedSun = new THREE.Mesh(gearGeometry(63, 18.5, 1.5, false), this.mat.cosmos);
 		fixedSun.position.z = 7.5;
 		fixedSun.userData = {
@@ -936,12 +941,24 @@ export class Mechanism {
 			train: 'cosmos',
 			teeth: 63,
 			baseZ: 7.5,
-			info: 'Rueda fija de 63 dientes (Frag. D · UCL 2021)',
-			role: 'Fija al bastidor central; al girar b1 arrastra los epiciclos de Venus (462 años) y Saturno (442 años).',
 			evidence: 'preserved',
-			evidenceBadge: EVIDENCE_TIERS.preserved.badge,
 			evidenceHex: EVIDENCE_TIERS.preserved.hex,
-			sourceNote: 'Frag. D · Rueda física real de 63 dientes conservada; su encaje en Venus fue deducido por UCL (2021).'
+			get info() {
+				return isEn()
+					? 'Fixed 63-Tooth Gear (Fragment D · UCL 2021)'
+					: 'Rueda fija de 63 dientes (Fragmento D · UCL 2021)';
+			},
+			get role() {
+				return isEn()
+					? 'Mounted to the central frame; as b1 rotates, it drives the epicyclic ratios of Venus (289/462 yrs) and Saturn (427/442 yrs).'
+					: 'Fija al bastidor central; al girar b1 arrastra los cocientes epicíclicos de Venus (289/462 años) y Saturno (427/442 años).';
+			},
+			get evidenceBadge() { return EVIDENCE_TIERS.preserved.badge; },
+			get sourceNote() {
+				return isEn()
+					? 'Frag. D · Surviving physical ~63-tooth bronze wheel; matched to the 462-yr Venus inscription by UCL (2021) alongside alternative models (Wright; Freeth & Jones 2012).'
+					: 'Frag. D · Rueda física real (~63 dientes) conservada; vinculada a la inscripción de 462 años de Venus por UCL (2021) frente a propuestas alternativas (Wright; Freeth & Jones 2012).';
+			}
 		};
 		this.tagEvidence(fixedSun, 'preserved');
 		this.addLayered(fixedSun, 7.5, this.cosmosGroup);
@@ -958,7 +975,9 @@ export class Mechanism {
 		PLANETS.forEach((p, idx) => {
 			const zLayer = 10.5 + idx * 3.6;
 			const hypoMeta = EVIDENCE_TIERS.hypothetical;
-			const hypoNote = 'Hipótesis deductiva UCL (Scientific Reports, 2021) a partir de inscripciones CT · Sin pieza física conservada.';
+			const getHypoNote = () => (isEn()
+				? 'UCL deductive engineering hypothesis (Scientific Reports, 2021) from front-plate CT period inscriptions · No physical gear survives (cf. Wright 2005).'
+				: 'Hipótesis deductiva UCL (Scientific Reports, 2021) a partir de las inscripciones CT frontales · Sin pieza física conservada (cf. Wright 2005).');
 			if (p.inner) {
 				// Centro del epiciclo en (0, R_INF) del portador solar
 				const epiHub = new THREE.Group();
@@ -974,12 +993,20 @@ export class Mechanism {
 					train: 'cosmos',
 					teeth: p.teeth[1],
 					baseZ: zLayer,
-					info: `Epiciclo de ${p.es} (${p.gr}) · relación ${p.syn}/${p.yrs}`,
-					role: `Su pasador dorado a ${pinR.toFixed(1)} mm guía la aguja ranurada reproduciendo las estaciones retrógradas de ${p.es}.`,
 					evidence: 'hypothetical',
-					evidenceBadge: hypoMeta.badge,
 					evidenceHex: hypoMeta.hex,
-					sourceNote: hypoNote
+					get info() {
+						return isEn()
+							? `${p.en} Epicycle Gear (${p.gr}) · ratio ${p.syn}/${p.yrs}`
+							: `Epiciclo de ${p.es} (${p.gr}) · relación ${p.syn}/${p.yrs}`;
+					},
+					get role() {
+						return isEn()
+							? `Its golden pin at ${pinR.toFixed(1)} mm radius guides the slotted follower to generate ${p.en}’s stations and retrograde arcs.`
+							: `Su pasador dorado a ${pinR.toFixed(1)} mm guía la aguja ranurada reproduciendo las estaciones retrógradas de ${p.es}.`;
+					},
+					get evidenceBadge() { return hypoMeta.badge; },
+					get sourceNote() { return getHypoNote(); }
 				};
 				this.tagEvidence(wheel, 'hypothetical');
 				epiHub.add(wheel);
@@ -1022,12 +1049,20 @@ export class Mechanism {
 					train: 'cosmos',
 					teeth: p.teeth[0],
 					baseZ: zLayer,
-					info: `Rueda deferente de ${p.es} (${p.gr}) · ${p.syn}/${p.yrs}`,
-					role: `Gira al periodo heliocéntrico de ${p.es} portando el epiciclo anual que genera su bucle retrógrado.`,
 					evidence: 'hypothetical',
-					evidenceBadge: hypoMeta.badge,
 					evidenceHex: hypoMeta.hex,
-					sourceNote: hypoNote
+					get info() {
+						return isEn()
+							? `${p.en} Deferent Carrier (${p.gr}) · ${p.syn}/${p.yrs}`
+							: `Rueda deferente de ${p.es} (${p.gr}) · ${p.syn}/${p.yrs}`;
+					},
+					get role() {
+						return isEn()
+							? `Rotates at ${p.en}’s mean period while carrying the annual epicycle that produces its retrograde loop.`
+							: `Gira al periodo medio de ${p.es} portando el epiciclo anual que genera su bucle retrógrado.`;
+					},
+					get evidenceBadge() { return hypoMeta.badge; },
+					get sourceNote() { return getHypoNote(); }
 				};
 				this.tagEvidence(defWheel, 'hypothetical');
 				deferent.add(defWheel);
@@ -1046,12 +1081,20 @@ export class Mechanism {
 					train: 'cosmos',
 					teeth: p.teeth[1],
 					baseZ: zLayer + 1.2,
-					info: `Epiciclo paraláctico de ${p.es} (${p.teeth[1]} dientes)`,
-					role: `Introduce la paralaje anual terrestre (radio ${pinR.toFixed(1)} mm) sobre la aguja de ${p.es}.`,
 					evidence: 'hypothetical',
-					evidenceBadge: hypoMeta.badge,
 					evidenceHex: hypoMeta.hex,
-					sourceNote: hypoNote
+					get info() {
+						return isEn()
+							? `${p.en} Annual Parallax Epicycle (${p.teeth[1]} teeth)`
+							: `Epiciclo paraláctico de ${p.es} (${p.teeth[1]} dientes)`;
+					},
+					get role() {
+						return isEn()
+							? `Imparts Earth’s annual parallax (${pinR.toFixed(1)} mm radius) onto ${p.en}’s slotted pointer.`
+							: `Introduce la paralaje anual terrestre (radio ${pinR.toFixed(1)} mm) sobre la aguja ranurada de ${p.es}.`;
+					},
+					get evidenceBadge() { return hypoMeta.badge; },
+					get sourceNote() { return getHypoNote(); }
 				};
 				this.tagEvidence(epiWheel, 'hypothetical');
 				epiHub.add(epiWheel);
@@ -1223,9 +1266,9 @@ export class Mechanism {
 		};
 		this.metonicFollower = mkFollower(this.metonicArm);
 		this.sarosFollower = mkFollower(this.sarosArm);
-		this.olympiadArm = mkArm(P.O, 10, this.mat.gold);
-		this.callippicArm = mkArm(P.Q, 10);
-		this.exeligmosArm = mkArm(P.I, 10);
+		this.olympiadArm = mkArm(P.O, 10, this.mat.gold, 'deduced');
+		this.callippicArm = mkArm(P.Q, 10, this.mat.pointer, 'hypothetical');
+		this.exeligmosArm = mkArm(P.I, 10, this.mat.pointer, 'preserved');
 	}
 
 	/* ---------- Manivela lateral de corona a1 ---------- */
@@ -1243,13 +1286,13 @@ export class Mechanism {
 			gearId: 'a1',
 			train: 'solar',
 			teeth: 48,
-			info: GEARS.a1.info,
-			role: GEARS.a1.role,
 			rate: RATES.A,
 			evidence: 'deduced',
-			evidenceBadge: EVIDENCE_TIERS.deduced.badge,
 			evidenceHex: EVIDENCE_TIERS.deduced.hex,
-			sourceNote: GEARS.a1.sourceNote
+			get info() { return GEARS.a1.info; },
+			get role() { return GEARS.a1.role; },
+			get evidenceBadge() { return EVIDENCE_TIERS.deduced.badge; },
+			get sourceNote() { return GEARS.a1.sourceNote; }
 		};
 		this.tagEvidence(crown, 'deduced');
 		this.crankSpin = new THREE.Group();
@@ -1427,9 +1470,9 @@ export class Mechanism {
 
 	caseLabel() {
 		return {
-			closed: '📦 Abrir puertas',
-			open: '📤 Extraer chasis',
-			extracted: '📥 Guardar en caja'
+			closed: t('caseClosed'),
+			open: t('caseOpen'),
+			extracted: t('caseExtracted')
 		}[this.caseState];
 	}
 
