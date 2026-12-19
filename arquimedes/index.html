@@ -272,6 +272,12 @@
 		.archaeo-panels-grid > [role="tabpanel"] {
 			grid-area: 1 / 1;
 		}
+		.archaeo-panels-grid > [role="tabpanel"][hidden] {
+			pointer-events: none !important;
+			visibility: hidden !important;
+			block-size: 0 !important;
+			overflow: hidden !important;
+		}
 		.tab-pane-inner {
 			display: flex;
 			flex-direction: column;
@@ -1105,6 +1111,6 @@
 		</main>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261219c"></script>
+	<script type="module" src="./js/main.js?v=20261219d"></script>
 </body>
 </html>

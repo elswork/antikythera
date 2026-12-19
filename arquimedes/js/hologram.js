@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { getLang, isEn, pick, t } from './i18n.js?v=20261219c';
+import { getLang, isEn, pick, t } from './i18n.js?v=20261219d';
 
 const TAU = Math.PI * 2;
 const SERIF = '"Noto Serif", "Playfair Display", Georgia, serif';
@@ -691,6 +691,16 @@ export class ArchimedesHologram {
 	/** Invocado por OrbitControls 'start' si el usuario gira/acerca la cámara manualmente. */
 	notifyUserCameraControl() {
 		if (this.active) this.userManualCamera = true;
+	}
+
+	/** Libera el bloqueo de giro/escala/cámara cuando el visitante inspecciona fragmentos o epigrafía manualmente. */
+	releasePoseLock() {
+		this.mechRotYTarget = null;
+		this.scaleTarget = null;
+		this.camGoalPos = null;
+		this.camGoalTarget = null;
+		this.camLookAtSkySun = false;
+		this.userManualCamera = true;
 	}
 
 	/* ---------------- 1. Pedestal Holoproyector ---------------- */

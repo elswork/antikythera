@@ -8,9 +8,9 @@
  */
 
 import * as THREE from 'three';
-import { formatDate } from './cosmos.js?v=20261219c';
-import { glowTexture } from './tholos.js?v=20261219c';
-import { t } from './i18n.js?v=20261219c';
+import { formatDate } from './cosmos.js?v=20261219d';
+import { glowTexture } from './tholos.js?v=20261219d';
+import { t } from './i18n.js?v=20261219d';
 
 const LIFE = { in: 0.65, hold: [4.0, 4.8, 5.8, 7.8], out: 1.35 };
 

@@ -9,20 +9,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	AntikytheraModel, EventEngine, JD_START, J2000, RATES, YEAR, TAU,
 	formatDate, calToJD
-} from './cosmos.js?v=20261219c';
-import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219c';
-import { Tholos, SITE } from './tholos.js?v=20261219c';
-import { CelestialHerald } from './herald.js?v=20261219c';
-import { SpatialConsole } from './console3d.js?v=20261219c';
-import { SoundEngine } from './audio.js?v=20261219c';
-import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js?v=20261219c';
+} from './cosmos.js?v=20261219d';
+import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219d';
+import { Tholos, SITE } from './tholos.js?v=20261219d';
+import { CelestialHerald } from './herald.js?v=20261219d';
+import { SpatialConsole } from './console3d.js?v=20261219d';
+import { SoundEngine } from './audio.js?v=20261219d';
+import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js?v=20261219d';
 import {
 	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
 	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
 	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
 	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
-} from './epigraphy.js?v=20261219c';
-import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219c';
+} from './epigraphy.js?v=20261219d';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219d';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -298,11 +298,16 @@ const actions = {
 	},
 	selectFragment: (fragId) => {
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
 		if (!fragId || fragId === 'off') {
 			mech.setFragmentMode(false, 'all');
 			renderFragmentDossier();
 			syncDomButtons();
 			return;
+		}
+		if (sim.mode === 'desktop' && currentScale() < 1.8) {
+			sim.customScale = 2.2;
+			applyScale();
 		}
 		const sel = $('trainSelect');
 		if (sel) sel.value = 'all';
@@ -323,6 +328,7 @@ const actions = {
 			if (mech.explodeTarget < 0.24) setExplodeValue(0.30);
 			sim.mechRotGoal = 0.68;
 		}
+		sound.playGearTick(0.6);
 		const info = getFragmentInfo(fragId);
 		const gr = $('gearReadout');
 		if (gr) gr.textContent = `🏛️ ${info.title} — ${info.summary}`;
@@ -515,6 +521,11 @@ function applyEpigraphyEntry(entry, orientFace = false) {
 
 	if (orientFace && mech) {
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
+		if (sim.mode === 'desktop' && currentScale() < 1.8) {
+			sim.customScale = 2.2;
+			applyScale();
+		}
 		if (mech.caseState === 'closed') {
 			mech.caseState = 'extracted';
 			sound.playCaseSound('slide');
@@ -1661,7 +1672,7 @@ function frame(now) {
 	else controls.update();
 
 	// Rotación suave solicitada por el Explorador de Fragmentos o el Lector Epigráfico
-	if (sim.mechRotGoal !== null && mech && !hologram?.active) {
+	if (sim.mechRotGoal !== null && mech) {
 		let diff = sim.mechRotGoal - mech.root.rotation.y;
 		while (diff > Math.PI) diff -= TAU;
 		while (diff < -Math.PI) diff += TAU;
@@ -1989,26 +2000,31 @@ async function init() {
 		else actions.selectFragment('all');
 	});
 	$('btnEpiFaceFront')?.addEventListener('click', () => {
-		sound.resume();
+		sound.resume(true);
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
+		if (sim.mode === 'desktop' && currentScale() < 1.8) { sim.customScale = 2.2; applyScale(); }
 		if (mech.caseState === 'closed') { mech.caseState = 'extracted'; sound.playCaseSound('slide'); }
 		if (mech.explodeTarget > 0.14) setExplodeValue(0);
 		sim.mechRotGoal = 0;
 		syncDomButtons();
 	});
 	$('btnEpiFaceBack')?.addEventListener('click', () => {
-		sound.resume();
+		sound.resume(true);
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
+		if (sim.mode === 'desktop' && currentScale() < 1.8) { sim.customScale = 2.2; applyScale(); }
 		if (mech.caseState === 'closed') { mech.caseState = 'extracted'; sound.playCaseSound('slide'); }
 		if (mech.explodeTarget > 0.14) setExplodeValue(0);
 		sim.mechRotGoal = Math.PI;
 		syncDomButtons();
 	});
 	$('btnEpiWarp')?.addEventListener('click', () => {
-		sound.resume();
+		sound.resume(true);
 		const ep = activeEpigraphySpec?.entry;
 		if (!ep || !Number.isFinite(ep.warpJd)) return;
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
 		if (ep.train) actions.setTrain(ep.train);
 		if (ep.warpEclipseKind) {
 			sim.warp = {
