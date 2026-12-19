@@ -518,6 +518,38 @@
 			box-shadow: 0 12px 38px rgba(0, 0, 0, 0.62), 0 0 26px rgba(72, 224, 255, 0.16);
 		}
 		.tour-panel[hidden] { display: none !important; }
+		.tour-acts {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+			align-items: center;
+			padding-bottom: 5px;
+			border-bottom: 1px solid rgba(104, 232, 255, 0.18);
+		}
+		.tour-act-btn {
+			flex: 1 1 210px;
+			font: 700 0.77rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-block-size: 30px;
+			padding: 5px 11px;
+			border-radius: 9px;
+			border: 1px solid rgba(104, 232, 255, 0.30);
+			background: rgba(255, 255, 255, 0.05);
+			color: rgba(234, 246, 255, 0.85);
+			cursor: pointer;
+			text-align: left;
+			transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+		}
+		.tour-act-btn:hover {
+			background: rgba(104, 232, 255, 0.18);
+			border-color: #7ef0ff;
+			color: #ffffff;
+		}
+		.tour-act-btn[aria-pressed="true"] {
+			background: linear-gradient(135deg, rgba(82, 229, 255, 0.28), rgba(244, 216, 138, 0.22));
+			border-color: var(--gold);
+			color: #fff8df;
+			box-shadow: 0 0 14px rgba(104, 232, 255, 0.22);
+		}
 		.tour-head {
 			display: flex;
 			align-items: center;
@@ -1029,6 +1061,10 @@
 
 		<main class="bottom">
 			<section class="card tour-panel" id="tourPanel" hidden aria-label="Clase magistral del Holograma de Arquímedes">
+				<div class="tour-acts" id="tourActsGroup" role="group" aria-label="Actos de la clase magistral">
+					<button type="button" class="tour-act-btn" id="btnAct1" data-tour-act="act1" aria-pressed="true" title="Acto I (8 capítulos): Cómo el mecanismo calcula el Sol, la Luna, los 5 planetas, los Juegos y los eclipses">⚙ Acto I · El Cosmos (8 cap.)</button>
+					<button type="button" class="tour-act-btn" id="btnAct2" data-tour-act="act2" aria-pressed="false" title="Acto II (6 capítulos): Del naufragio de 1900 (50 m) y Valerios Stais a la microtomografía CT de 2005 y Glasgow 2024">🏺 Acto II · Odisea 1900–2024 (6 cap.)</button>
+				</div>
 				<div class="tour-head">
 					<img class="tour-avatar" id="tourAvatar" src="./assets/arquimedes-holo.webp" alt="Holograma de Arquímedes de Siracusa">
 					<div class="tour-meta">
@@ -1111,6 +1147,6 @@
 		</main>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261219d"></script>
+	<script type="module" src="./js/main.js?v=20261219e"></script>
 </body>
 </html>

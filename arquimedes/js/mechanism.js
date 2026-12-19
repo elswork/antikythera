@@ -17,9 +17,9 @@ import * as THREE from 'three';
 import {
 	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, METONIC_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
-} from './cosmos.js?v=20261219d';
-import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261219d';
-import { isEn, pick, t } from './i18n.js?v=20261219d';
+} from './cosmos.js?v=20261219e';
+import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261219e';
+import { isEn, pick, t } from './i18n.js?v=20261219e';
 
 /* ------------------------------------------------------------------ */
 /*  Coordenadas exactas de árboles (mm, origen en eje principal B)     */
@@ -509,6 +509,8 @@ export class Mechanism {
 		this.explode = 0;
 		this.explodeTarget = 0;
 		this.xray = false;
+		this.ctScan = false;
+		this.ctScanPhase = 0;
 		this.evidenceMode = false;
 		this.evidenceRegistry = [];
 		this.fragmentMode = false;
@@ -636,6 +638,7 @@ export class Mechanism {
 		this.buildCrank();
 		this.buildFragmentPlateOverlays();
 		this.buildEpigraphyMarker();
+		this.buildCtScannerSlice();
 	}
 
 	/* ---------- Caja relicario con raíles de latón y herrajes ---------- */
@@ -1590,6 +1593,60 @@ export class Mechanism {
 		if (this.epigraphyMarker) this.epigraphyMarker.visible = false;
 	}
 
+	/* ---------- Haz Volumétrico 3D de Microtomografía de Rayos X (AMRP 2005) ---------- */
+	buildCtScannerSlice() {
+		this.ctScannerGroup = new THREE.Group();
+		this.ctScannerGroup.visible = false;
+		const W = PW + 36, H = PH + 36;
+		const sliceMat = new THREE.MeshBasicMaterial({
+			color: 0x4ce8ff,
+			side: THREE.DoubleSide,
+			transparent: true,
+			opacity: 0.17,
+			blending: THREE.AdditiveBlending,
+			depthWrite: false
+		});
+		const plane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), sliceMat);
+		const border = new THREE.LineSegments(
+			new THREE.EdgesGeometry(plane.geometry),
+			new THREE.LineBasicMaterial({
+				color: 0x8cf4ff,
+				transparent: true,
+				opacity: 0.92,
+				blending: THREE.AdditiveBlending
+			})
+		);
+		const crossPts = [
+			new THREE.Vector3(-W / 2, 0, 0.1), new THREE.Vector3(W / 2, 0, 0.1),
+			new THREE.Vector3(0, -H / 2, 0.1), new THREE.Vector3(0, H / 2, 0.1)
+		];
+		const cross = new THREE.LineSegments(
+			new THREE.BufferGeometry().setFromPoints(crossPts),
+			new THREE.LineBasicMaterial({ color: 0xf6d884, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })
+		);
+		const ring = new THREE.Mesh(
+			new THREE.RingGeometry(74, 77.5, 64),
+			new THREE.MeshBasicMaterial({
+				color: 0x72f0ff,
+				side: THREE.DoubleSide,
+				transparent: true,
+				opacity: 0.72,
+				blending: THREE.AdditiveBlending,
+				depthWrite: false
+			})
+		);
+		plane.renderOrder = border.renderOrder = ring.renderOrder = 11;
+		this.ctScannerRing = ring;
+		this.ctScannerPlane = plane;
+		this.ctScannerGroup.add(plane, border, cross, ring);
+		this.core.add(this.ctScannerGroup);
+	}
+
+	setCtScan(on) {
+		this.ctScan = !!on;
+		if (this.ctScannerGroup) this.ctScannerGroup.visible = this.ctScan;
+	}
+
 	/** Posición mundial de la gema de un puntero frontal (para trazar rayos de luz hacia los astros). */
 	getPointerTipWorld(id, out = new THREE.Vector3()) {
 		const b = this.pointerBeads[id];
@@ -1726,6 +1783,16 @@ export class Mechanism {
 			this.epigraphyMarker.scale.setScalar(pulse);
 			this.epigraphyOuter.rotation.z += dt * 1.1;
 			this.epigraphyInner.rotation.z -= dt * 1.8;
+		}
+		if (this.ctScan && this.ctScannerGroup) {
+			this.ctScannerGroup.visible = true;
+			this.ctScanPhase += dt * 1.35;
+			const u = 0.5 + 0.5 * Math.sin(this.ctScanPhase);
+			const zMin = (PLATE.backDial - 6) * f;
+			const zMax = (PLATE.front + 14) * f;
+			this.ctScannerGroup.position.z = zMin + (zMax - zMin) * u;
+			this.ctScannerRing.rotation.z += dt * 0.9;
+			this.ctScannerPlane.material.opacity = 0.13 + 0.07 * Math.sin(this.ctScanPhase * 3.0);
 		}
 	}
 

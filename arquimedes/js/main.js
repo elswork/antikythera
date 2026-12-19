@@ -9,20 +9,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	AntikytheraModel, EventEngine, JD_START, J2000, RATES, YEAR, TAU,
 	formatDate, calToJD
-} from './cosmos.js?v=20261219d';
-import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219d';
-import { Tholos, SITE } from './tholos.js?v=20261219d';
-import { CelestialHerald } from './herald.js?v=20261219d';
-import { SpatialConsole } from './console3d.js?v=20261219d';
-import { SoundEngine } from './audio.js?v=20261219d';
-import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js?v=20261219d';
+} from './cosmos.js?v=20261219e';
+import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219e';
+import { Tholos, SITE } from './tholos.js?v=20261219e';
+import { CelestialHerald } from './herald.js?v=20261219e';
+import { SpatialConsole } from './console3d.js?v=20261219e';
+import { SoundEngine } from './audio.js?v=20261219e';
+import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261219e';
 import {
 	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
 	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
 	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
 	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
-} from './epigraphy.js?v=20261219d';
-import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219d';
+} from './epigraphy.js?v=20261219e';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219e';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -666,17 +666,24 @@ function applyDomTranslations() {
 	const slr = $('scienceLegendRows');
 	if (slr) slr.innerHTML = t('scienceLegendRowsHtml');
 
-	// Panel del Modo Maestro (Holograma de Arquímedes)
+	// Panel del Modo Maestro (Holograma de Arquímedes · Acto I y Acto II)
 	const tp = $('tourPanel');
 	if (tp) tp.setAttribute('aria-label', t('tourAriaLabel'));
+	const tag = $('tourActsGroup');
+	if (tag) tag.setAttribute('aria-label', t('tourActsAria'));
+	setTxt('btnAct1', 'act1Tab');
+	setTitle('btnAct1', 'act1TitleAttr');
+	setTxt('btnAct2', 'act2Tab');
+	setTitle('btnAct2', 'act2TitleAttr');
 	const ta = $('tourAvatar');
 	if (ta) ta.alt = t('tourAvatarAlt');
 	setTxt('btnUnlockVoice', 'btnUnlockVoice');
 	const tch = $('tourChapters');
 	if (tch) tch.setAttribute('aria-label', t('tourChaptersLabel'));
+	const activeStepsList = hologram?.currentSteps || MASTERCLASS_STEPS;
 	document.querySelectorAll('[data-tour-step]').forEach((btn) => {
 		const idx = Number(btn.dataset.tourStep);
-		const st = MASTERCLASS_STEPS[idx];
+		const st = activeStepsList[idx];
 		if (st) btn.title = st.shortTitle;
 	});
 	setTxt('btnTourPrev', 'btnTourPrev');
@@ -1758,29 +1765,58 @@ function applyUrlParams() {
 		if (match) selectEpigraphyBuilder(match.key, match.build, true);
 	}
 	if (q.get('avisos') === '0' || q.get('alerts') === '0') { sim.notifications = false; herald.setEnabled(false); }
+	const actoParam = (q.get('acto') || q.get('act') || '').trim().toLowerCase();
+	if (hologram && (actoParam === '2' || actoParam === 'ii' || actoParam === 'act2')) {
+		hologram.actId = 'act2';
+	}
+	const pasoRaw = Number(q.get('paso') || q.get('step') || 1);
+	const initialStep = Number.isFinite(pasoRaw) && pasoRaw >= 1 ? Math.floor(pasoRaw - 1) : 0;
 	// Arrancar automáticamente la charla del Holograma de Arquímedes al entrar en la página (salvo ?guia=0 / ?guide=0 o modos analíticos)
 	if (
 		q.get('guia') !== '0' && q.get('guide') !== '0'
 		&& q.get('evidencia') !== '1' && q.get('evidence') !== '1'
 		&& !fragParam && !epiParam
 	) {
-		setTimeout(() => hologram?.start(0), 180);
+		setTimeout(() => hologram?.start(initialStep), 180);
 	}
 	syncDomButtons();
 }
+
+let renderedTourChaptersKey = '';
 
 function syncTourDom(st) {
 	const tp = $('tourPanel');
 	if (tp) tp.hidden = !st.active;
 	const bu = $('btnUnlockVoice');
 	if (bu) bu.hidden = !(st.active && st.waitingAudioUnlock);
+	document.querySelectorAll('[data-tour-act]').forEach((btn) => {
+		btn.setAttribute('aria-pressed', String(btn.dataset.tourAct === (st.actId || 'act1')));
+	});
+	if (Array.isArray(st.stepsMeta)) {
+		const nextKey = `${st.actId || 'act1'}:${st.stepsMeta.length}:${getLang()}`;
+		const tch = $('tourChapters');
+		if (tch && renderedTourChaptersKey !== nextKey) {
+			renderedTourChaptersKey = nextKey;
+			tch.replaceChildren(
+				...st.stepsMeta.map((meta, idx) => {
+					const b = document.createElement('button');
+					b.type = 'button';
+					b.className = 'tour-step-btn';
+					b.dataset.tourStep = String(idx);
+					b.title = meta.shortTitle || '';
+					b.textContent = meta.roman;
+					return b;
+				})
+			);
+		}
+	}
 	if (st.active) {
 		const tk = $('tourKicker');
-		if (tk) tk.textContent = t('tourKickerFmt')(st.roman, st.gr);
+		if (tk) tk.textContent = t('tourKickerActFmt')(st.actRoman || 'I', st.roman, st.totalRoman || 'VIII', st.gr);
 		const tt = $('tourTitle');
 		if (tt) tt.textContent = st.title;
 		const ts = $('tourSubtitle');
-		if (ts) ts.textContent = isEn() ? `“${st.subtitle}”` : `«${st.subtitle}”`.replace('”', '»');
+		if (ts) ts.textContent = isEn() ? `“${st.subtitle}”` : `«${st.subtitle}»`;
 		const tf = $('tourProgressFill');
 		if (tf) tf.style.width = `${Math.round(st.progress * 100)}%`;
 		const bp = $('btnTourPause');
@@ -1853,9 +1889,20 @@ async function init() {
 		setTrain: (tid) => actions.setTrain(tid),
 		setExplode: (v) => setExplodeValue(v),
 		setXray: (on) => { mech.xray = !!on; syncDomButtons(); },
+		setCtScan: (on) => { mech.setCtScan(!!on); },
 		setEvidence: (on) => {
 			if (!on && mech.fragmentMode) mech.setFragmentMode(false, 'all');
 			mech.setEvidenceMode(!!on);
+			renderFragmentDossier();
+			syncDomButtons();
+		},
+		setFragment: (fid) => {
+			if (!fid || fid === 'off') {
+				mech.setFragmentMode(false, 'all');
+			} else {
+				if (sim.activeTrain !== 'all') actions.setTrain('all');
+				mech.setFragmentMode(true, fid);
+			}
 			renderFragmentDossier();
 			syncDomButtons();
 		},
@@ -1932,13 +1979,19 @@ async function init() {
 			actions[b.dataset.action]?.();
 		});
 	});
-	document.querySelectorAll('[data-tour-step]').forEach((b) => {
+	document.querySelectorAll('[data-tour-act]').forEach((b) => {
 		b.addEventListener('click', () => {
-			sound.resume();
-			const idx = Number(b.dataset.tourStep);
-			if (!hologram.active) hologram.start(idx);
-			else hologram.goToStep(idx, false);
+			sound.resume(true);
+			hologram?.setAct(b.dataset.tourAct, true);
 		});
+	});
+	$('tourChapters')?.addEventListener('click', (e) => {
+		const b = e.target.closest('[data-tour-step]');
+		if (!b) return;
+		sound.resume(true);
+		const idx = Number(b.dataset.tourStep);
+		if (!hologram.active) hologram.start(idx);
+		else hologram.goToStep(idx, false);
 	});
 	document.querySelectorAll('[data-tour-cmd]').forEach((b) => {
 		b.addEventListener('click', () => {

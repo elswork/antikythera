@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { getLang, isEn, pick, t } from './i18n.js?v=20261219d';
+import { getLang, isEn, pick, t } from './i18n.js?v=20261219e';
 
 const TAU = Math.PI * 2;
 const SERIF = '"Noto Serif", "Playfair Display", Georgia, serif';
@@ -74,6 +74,9 @@ export const MASTERCLASS_STEPS = [
 				at: 0.0,
 				scale: 1.0,
 				rotY: 0,
+				finish: 'shipwreck',
+				ctScan: false,
+				fragment: 'off',
 				train: 'all',
 				xray: false,
 				explode: 0,
@@ -453,6 +456,324 @@ export const MASTERCLASS_STEPS = [
 ];
 
 /* ------------------------------------------------------------------ */
+/*  Acto II: Del Naufragio de 1900 a la Microtomografía CT (2005–2024) */
+/* ------------------------------------------------------------------ */
+export const ACT2_STEPS = [
+	biStep({
+		id: 'act2-01',
+		roman: 'I',
+		gr: 'ΑΝΤΙΚΥΘΗΡΑ · ΑϠ (1900)',
+		es: {
+			title: 'Primavera de 1900: El Pecio a 50 Metros',
+			shortTitle: 'Acto II · I: El Pecio de 1900 (45–55 m)',
+			audio: './audio/act2-01.mp3',
+			fallbackDuration: 37.27,
+			segments: [
+				{ at: 0.0, text: 'Primavera de mil novecientos. Tras una tempestad frente al cabo Glifadia, en Anticitera, los buzos de esponjas de Simi guiados por el capitán Dimitrios Kontos y Elias Stadiatis descienden entre cuarenta y cinco y cincuenta y cinco metros en el Egeo.' },
+				{ at: 0.58, text: 'Entre estatuas de mármol y bronce de una nave hundida hacia el año sesenta antes de nuestra era, rescatan un bloque calcificado y verdoso que había dormido dos milenios en la oscuridad del mar.' }
+			]
+		},
+		en: {
+			title: 'Spring 1900: The Shipwreck at 50 Metres',
+			shortTitle: 'Act II · I: The 1900 Shipwreck (45–55 m)',
+			audio: './audio/en/act2-01.mp3',
+			fallbackDuration: 33.26,
+			segments: [
+				{ at: 0.0, text: 'Spring, nineteen hundred. Driven by an Aegean gale off Cape Glyphadia on Antikythera, Symi sponge divers led by Captain Dimitrios Kontos and Elias Stadiatis descend between 45 and 55 metres beneath the waves.' },
+				{ at: 0.59, text: 'Amid marble and bronze sculptures from a ship wrecked around 60 BC, they raise a calcified, sea-green mass that had slumbered for two millennia on the ocean floor.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 1.15,
+				rotY: -0.18,
+				caseState: 'closed',
+				finish: 'shipwreck',
+				train: 'all',
+				xray: false,
+				ctScan: false,
+				fragment: 'off',
+				explode: 0,
+				speedIdx: 3,
+				playing: true,
+				cam: { pos: [0.42, 2.18, 2.05], target: [0.12, 1.24, 0.02] },
+				target: biTarget('door', '🏺 Pátina del Pecio de Anticitera (1900 · 45–55 m)', '🏺 Antikythera Wreck Patina (1900 · 45–55 m)')
+			},
+			{
+				at: 0.58,
+				atEs: 0.58,
+				atEn: 0.59,
+				scale: 1.35,
+				rotY: 0.24,
+				caseState: 'open',
+				cam: { pos: [0.22, 1.98, 1.62], target: [0.02, 1.22, 0.02] },
+				target: biTarget('egypt', '🌊 Bronce calcificado tras 2.000 años bajo el Egeo', '🌊 Calcified bronze after 2,000 years under the Aegean')
+			}
+		]
+	}),
+	biStep({
+		id: 'act2-02',
+		roman: 'II',
+		gr: 'ΣΤΑΗΣ (1902) · ΠΡΑΙΣ (1974)',
+		es: {
+			title: '1902–1974: Valerios Stais y las Radiografías de Price',
+			shortTitle: 'Acto II · II: Stais (1902) y Price (1974)',
+			audio: './audio/act2-02.mp3',
+			fallbackDuration: 39.79,
+			segments: [
+				{ at: 0.0, text: 'En mayo de mil novecientos dos, en el Museo Arqueológico Nacional de Atenas, la madera seca se agrieta y el arqueólogo Valerios Stais descubre atónito un diente de bronce e inscripciones astronómicas griegas entre ochenta y dos fragmentos.' },
+				{ at: 0.55, text: 'Setenta años después, las radiografías pioneras de Derek de Solla Price y Jarálampos Karákalos revelan veintisiete ruedas ocultas en el Fragmento A y la rueda lunar de ciento veintisiete dientes.' }
+			]
+		},
+		en: {
+			title: '1902–1974: Valerios Stais & Price’s Radiographs',
+			shortTitle: 'Act II · II: Stais (1902) & Price (1974)',
+			audio: './audio/en/act2-02.mp3',
+			fallbackDuration: 40.08,
+			segments: [
+				{ at: 0.0, text: 'In May 1902, at the National Archaeological Museum of Athens, the drying casing splits open, and archaeologist Valerios Stais spots a precision bronze gear tooth and Greek astronomical inscriptions among 82 corroded fragments.' },
+				{ at: 0.54, text: 'Seventy years later, pioneering radiographs by Derek de Solla Price and Charalampos Karakalos pierce Fragment A, unveiling 27 internal gears and the 127-tooth lunar wheel.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: 0.68,
+				caseState: 'extracted',
+				finish: 'shipwreck',
+				fragment: 'A',
+				xray: false,
+				ctScan: false,
+				explode: 0.22,
+				speedIdx: 4,
+				playing: true,
+				cam: { pos: [-0.46, 2.28, 2.22], target: [0.04, 1.36, 0.22] },
+				target: biTarget('gear', '🏛️ NAM X 15087 · Fragmento A (Valerios Stais, 1902)', '🏛️ NAM X 15087 · Fragment A (Valerios Stais, 1902)', 'b1')
+			},
+			{
+				at: 0.55,
+				atEs: 0.55,
+				atEn: 0.54,
+				rotY: 0.88,
+				explode: 0.38,
+				cam: { pos: [-0.62, 2.20, 2.06], target: [0.0, 1.35, 0.22] },
+				target: biTarget('gear', '☢ Radiografías de Price y Karakalos (27 ruedas · d2=127)', '☢ Price & Karakalos X-Rays (27 gears · d2=127)', 'd2')
+			}
+		]
+	}),
+	biStep({
+		id: 'act2-03',
+		roman: 'III',
+		gr: 'ΑΘΗΝΑΙ (2005) · ΑΚΤΙΝΕΣ Χ',
+		es: {
+			title: 'Atenas, 2005: El Tomógrafo Micro-CT de 8 Toneladas',
+			shortTitle: 'Acto II · III: Microtomografía CT (AMRP 2005)',
+			audio: './audio/act2-03.mp3',
+			fallbackDuration: 33.55,
+			segments: [
+				{ at: 0.0, text: 'El gran salto llega en otoño de dos mil cinco. El Proyecto de Investigación del Mecanismo de Anticitera introduce en el Museo de Atenas un tomógrafo de rayos X de microfoco de ocho toneladas y una cúpula de fotografía por reflectancia.' },
+				{ at: 0.53, text: 'Corte a corte, el haz atraviesa la piedra marina: emergen tres mil quinientas letras ocultas y el asombroso pasador excéntrico de apenas un milímetro con uno que encarna la anomalía lunar de Hiparco.' }
+			]
+		},
+		en: {
+			title: 'Athens, 2005: The Eight-Tonne Micro-Focus CT Scanner',
+			shortTitle: 'Act II · III: Micro-Focus CT (AMRP 2005)',
+			audio: './audio/en/act2-03.mp3',
+			fallbackDuration: 36.07,
+			segments: [
+				{ at: 0.0, text: 'The decisive breakthrough arrives in autumn 2005. The Antikythera Mechanism Research Project brings an eight-tonne micro-focus X-ray CT scanner and reflectance imaging dome directly into the Athens Museum.' },
+				{ at: 0.51, text: 'Slice by slice, the X-ray beam cuts through marine concretion: 3,500 hidden letters emerge, alongside the astonishing 1.1 millimetre pin-and-slot differential of Hipparchus’ lunar theory.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.08,
+				rotY: 0.84,
+				caseState: 'extracted',
+				fragment: 'off',
+				train: 'all',
+				xray: true,
+				ctScan: true,
+				explode: 0.44,
+				speedIdx: 4,
+				playing: true,
+				cam: { pos: [-0.66, 2.34, 2.32], target: [0.02, 1.36, 0.22] },
+				target: biTarget('gear', '🔬 Barrido Micro-CT 450 kV (AMRP · Atenas 2005)', '🔬 450 kV Micro-Focus CT Sweep (AMRP · Athens 2005)', 'e3')
+			},
+			{
+				at: 0.53,
+				atEs: 0.53,
+				atEn: 0.51,
+				rotY: 0.98,
+				train: 'lunar',
+				explode: 0.56,
+				cam: { pos: [-0.58, 2.12, 1.92], target: [0.0, 1.34, 0.22] },
+				target: biTarget('gear', '⚙ Descubrimiento CT: Pasador y Ranura k1/k2 (1,1 mm)', '⚙ CT Discovery: 1.1 mm Pin-and-Slot Pair k1/k2', 'k1')
+			}
+		]
+	}),
+	biStep({
+		id: 'act2-04',
+		roman: 'IV',
+		gr: 'ΕΠΙΓΡΑΦΙΚΗ · ΚΟΡΙΝΘΟΣ ΚΑΙ ΣΥΡΑΚΟΥΣΑΙ',
+		es: {
+			title: 'Fragmentos B y F: Glifos de Eclipses y Meses de Siracusa',
+			shortTitle: 'Acto II · IV: Fragmentos B/F y Epigrafía',
+			audio: './audio/act2-04.mp3',
+			fallbackDuration: 36.48,
+			segments: [
+				{ at: 0.0, text: 'En los almacenes del museo aparece además el Fragmento F, completando la espiral del Saros donde los glifos Sigma, Eta y hora anuncian el color, la magnitud y los vientos de cada eclipse.' },
+				{ at: 0.48, text: 'Y en el Fragmento B, las lecturas epigráficas de Paul Iversen y Alexander Jones en dos mil diecisiete desvelan seis Juegos Panhelénicos y los doce meses de Corinto y de mi natal Siracusa, incluido Majaneus.' }
+			]
+		},
+		en: {
+			title: 'Fragments B & F: Eclipse Glyphs & Months of Syracuse',
+			shortTitle: 'Act II · IV: Fragments B/F & Epigraphy',
+			audio: './audio/en/act2-04.mp3',
+			fallbackDuration: 37.34,
+			segments: [
+				{ at: 0.0, text: 'In museum storage, researchers also uncover Fragment F, completing the lower Saros spiral where glyphs Sigma, Eta, and hora foretell eclipse colour, magnitude, and prevailing winds.' },
+				{ at: 0.53, text: 'Meanwhile on Fragment B, epigraphic readings by Paul Iversen and Alexander Jones in 2017 reveal six Panhellenic Games and the twelve months of Corinth and my native Syracuse, including Machaneus.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: Math.PI,
+				caseState: 'extracted',
+				ctScan: false,
+				xray: false,
+				fragment: 'EFG',
+				explode: 0.06,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [-0.24, 2.02, 1.64], target: [0.0, 1.22, -0.32] },
+				target: biTarget('saros', '🟣 Frag. E y F · Glifos Σ, Η, ωρ (Anastasiou et al. 2016)', '🟣 Frag. E & F · Glyphs Σ, Η, ωρ (Anastasiou et al. 2016)')
+			},
+			{
+				at: 0.48,
+				atEs: 0.48,
+				atEn: 0.53,
+				fragment: 'B',
+				cam: { pos: [0.22, 2.22, 1.58], target: [0.02, 1.48, -0.32] },
+				target: biTarget('metonic', '🟢 Frag. B · ΜΑΧΑΝΕΥΣ y 6 Juegos (Iversen 2017)', '🟢 Frag. B · ΜΑΧΑΝΕΥΣ & 6 Games (Iversen 2017)')
+			}
+		]
+	}),
+	biStep({
+		id: 'act2-05',
+		roman: 'V',
+		gr: 'ΘΡΑΥΣΜΑ Δ · ΞΓ ΟΔΟΝΤΕΣ (462 / 442)',
+		es: {
+			title: 'El Enigma del Fragmento D (63 Dientes) y el Cosmos UCL 2021',
+			shortTitle: 'Acto II · V: Fragmento D (63) y UCL 2021',
+			audio: './audio/act2-05.mp3',
+			fallbackDuration: 37.15,
+			segments: [
+				{ at: 0.0, text: 'Quedaba un enigma solitario: el Fragmento D, una rueda huérfana de sesenta y tres dientes sin unión física con el bloque principal, estudiada desde Price hasta las reconstrucciones de Michael Wright.' },
+				{ at: 0.47, text: 'Al leer por tomografía en el Fragmento G los ciclos de cuatrocientos sesenta y dos años para Venus y cuatrocientos cuarenta y dos para Saturno, el equipo de Londres encajó esa rueda en dos mil veintiuno para devolver la vida a los cinco planetas.' }
+			]
+		},
+		en: {
+			title: 'The Riddle of Fragment D (63 Teeth) & UCL 2021 Cosmos',
+			shortTitle: 'Act II · V: Fragment D (63) & UCL 2021',
+			audio: './audio/en/act2-05.mp3',
+			fallbackDuration: 33.67,
+			segments: [
+				{ at: 0.0, text: 'One solitary riddle remained: Fragment D, an orphaned 63-tooth bronze gear with no physical join to the main block, debated from Price to the reconstructions of Michael Wright.' },
+				{ at: 0.44, text: 'When CT scans of front-cover Fragment G yielded periods of 462 years for Venus and 442 for Saturn, the London team matched that 63-tooth wheel in 2021 to restore all five planets.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.08,
+				rotY: 0.64,
+				caseState: 'extracted',
+				fragment: 'D',
+				xray: false,
+				ctScan: false,
+				explode: 0.56,
+				speedIdx: 6,
+				playing: true,
+				cam: { pos: [-0.52, 2.24, 2.08], target: [0.0, 1.36, 0.28] },
+				target: biTarget('gear', '🔴 Fragmento D · Rueda física de 63 dientes', '🔴 Fragment D · Surviving 63-Tooth Bronze Gear', 'cosmos_sun63')
+			},
+			{
+				at: 0.47,
+				atEs: 0.47,
+				atEn: 0.45,
+				fragment: 'off',
+				finish: 'forged',
+				train: 'cosmos',
+				explode: 0.26,
+				rotY: 0.52,
+				cam: { pos: [-0.40, 2.24, 2.18], target: [0.0, 1.36, 0.26] },
+				target: biTarget('gear', '🪐 Venus 289/462 y Saturno 427/442 (UCL 2021)', '🪐 Venus 289/462 & Saturn 427/442 (UCL 2021)', 'epi_venus')
+			}
+		]
+	}),
+	biStep({
+		id: 'act2-06',
+		roman: 'VI',
+		gr: 'ΕΠΙΣΤΗΜΗ ΖΩΣΑ · ΓΛΑΣΚΩΒΗ (2024)',
+		es: {
+			title: '2024 y Más Allá: Ciencia Viva sobre el Fragmento C',
+			shortTitle: 'Acto II · VI: Frontera de Glasgow 2024',
+			audio: './audio/act2-06.mp3',
+			fallbackDuration: 32.71,
+			segments: [
+				{ at: 0.0, text: 'Pero dos tercios del bronce original siguen perdidos en el mar y la ciencia permanece abierta: en dos mil veinticuatro, el análisis bayesiano de Woan y Bayley en Glasgow sobre los taladros del Fragmento C apuntó a un anillo lunar de trescientos cincuenta y cuatro días.' },
+				{ at: 0.58, text: 'Distinguir la prueba física de la conjetura es el alma de la ciencia. Explora ahora con tus manos cada fragmento y cada inscripción grabada en este bronce inmortal.' }
+			]
+		},
+		en: {
+			title: '2024 & Beyond: Living Science on Fragment C',
+			shortTitle: 'Act II · VI: Glasgow 2024 Frontier',
+			audio: './audio/en/act2-06.mp3',
+			fallbackDuration: 34.15,
+			segments: [
+				{ at: 0.0, text: 'Yet two thirds of the original bronze still lies lost to the sea, and inquiry never stops: in 2024, Woan and Bayley’s Bayesian analysis in Glasgow of Fragment C’s alignment holes pointed toward a 354-day lunar ring.' },
+				{ at: 0.62, text: 'Separating physical evidence from bold hypothesis is the lifeblood of science. Now inspect every surviving fragment and every Greek inscription with your own hands.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: 0.18,
+				caseState: 'extracted',
+				fragment: 'C',
+				explode: 0.16,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [0.18, 2.12, 1.96], target: [0.02, 1.32, 0.30] },
+				target: biTarget('egypt', '🔵 Frag. C · Taladros de alineación (354 vs 365 · Glasgow 2024)', '🔵 Frag. C · Alignment Holes (354 vs 365 · Glasgow 2024)')
+			},
+			{
+				at: 0.59,
+				atEs: 0.59,
+				atEn: 0.62,
+				fragment: 'all',
+				rotY: 0.58,
+				explode: 0.34,
+				cam: { pos: [0.52, 2.40, 2.44], target: [0.14, 1.36, 0.12] },
+				target: biTarget('moonBall', '🏛️ Mapa Completo A–G · Explora fragmentos e inscripciones', '🏛️ Full Map A–G · Inspect fragments & Greek epigraphy')
+			}
+		]
+	})
+];
+
+export const MASTERCLASS_ACTS = {
+	act1: { id: 'act1', roman: 'I', totalRoman: 'VIII', steps: MASTERCLASS_STEPS },
+	act2: { id: 'act2', roman: 'II', totalRoman: 'VI', steps: ACT2_STEPS }
+};
+
+/* ------------------------------------------------------------------ */
 /*  Shaders GLSL: Proyección Holográfica 2D + Cono Volumétrico         */
 /* ------------------------------------------------------------------ */
 const PORTRAIT_VERT = /* glsl */ `
@@ -635,6 +956,7 @@ export class ArchimedesHologram {
 
 		this.active = false;
 		this.paused = false;
+		this.actId = 'act1';
 		this.stepIdx = 0;
 		this.reveal = 0;
 		this.revealTarget = 0;
@@ -688,7 +1010,30 @@ export class ArchimedesHologram {
 		this.currentTargetLabel = '';
 	}
 
-	/** Invocado por OrbitControls 'start' si el usuario gira/acerca la cámara manualmente. */
+	get currentAct() {
+		return MASTERCLASS_ACTS[this.actId] || MASTERCLASS_ACTS.act1;
+	}
+
+	get currentSteps() {
+		return this.currentAct.steps;
+	}
+
+	setAct(actId, startFromZero = true) {
+		const nextId = MASTERCLASS_ACTS[actId] ? actId : 'act1';
+		this.actId = nextId;
+		this.stepIdx = 0;
+		this.cartDirty = true;
+		if (startFromZero) {
+			if (!this.active) this.start(0);
+			else this.goToStep(0, false);
+		} else {
+			this.notifyUI();
+		}
+	}
+
+	toggleAct() {
+		this.setAct(this.actId === 'act1' ? 'act2' : 'act1', true);
+	}
 	notifyUserCameraControl() {
 		if (this.active) this.userManualCamera = true;
 	}
@@ -1143,7 +1488,9 @@ export class ArchimedesHologram {
 	drawCartouche() {
 		const W = this.cartW, H = this.cartH;
 		const ctx = this.cartCtx;
-		const step = MASTERCLASS_STEPS[this.stepIdx];
+		const act = this.currentAct;
+		const steps = this.currentSteps;
+		const step = steps[this.stepIdx] || steps[0];
 		const prog = this.getProgress();
 
 		ctx.clearRect(0, 0, W, H);
@@ -1181,7 +1528,7 @@ export class ArchimedesHologram {
 		ctx.textAlign = 'left';
 		ctx.fillStyle = '#68e8ff';
 		ctx.font = `700 22px ${SANS}`;
-		ctx.fillText(t('tourKickerFmt')(step.roman, step.gr), 160, 58, W - 195);
+		ctx.fillText(t('tourKickerActFmt')(act.roman, step.roman, act.totalRoman, step.gr), 160, 58, W - 365);
 
 		ctx.fillStyle = '#f6d884';
 		ctx.font = `700 32px ${SERIF}`;
@@ -1224,7 +1571,18 @@ export class ArchimedesHologram {
 		const gap = 14;
 		const bw = (W - 68 - gap * (defs.length - 1)) / defs.length;
 		const by = 424, bh = 84;
-		this.cartButtons = defs.map((d, i) => ({ ...d, x: 34 + i * (bw + gap), y: by, w: bw, h: bh }));
+		this.cartButtons = [
+			{
+				id: 'switchAct',
+				label: this.actId === 'act1' ? t('holoCartSwitchAct2') : t('holoCartSwitchAct1'),
+				x: W - 194,
+				y: 24,
+				w: 160,
+				h: 48,
+				active: true
+			},
+			...defs.map((d, i) => ({ ...d, x: 34 + i * (bw + gap), y: by, w: bw, h: bh }))
+		];
 
 		for (const b of this.cartButtons) {
 			const hot = this.cartHover === b.id;
@@ -1277,7 +1635,8 @@ export class ArchimedesHologram {
 		if (this._lastClickAt && now - this._lastClickAt < 260) return true;
 		this._lastClickAt = now;
 
-		if (hit.id === 'prev') this.prevStep();
+		if (hit.id === 'switchAct') this.toggleAct();
+		else if (hit.id === 'prev') this.prevStep();
 		else if (hit.id === 'pause') {
 			if (this.waitingAudioUnlock) this.unlockBlockedAudio();
 			else this.togglePause();
@@ -1313,7 +1672,7 @@ export class ArchimedesHologram {
 		});
 		this.audioEl.addEventListener('error', () => {
 			if (!this.active) return;
-			this.startFallbackSpeech(MASTERCLASS_STEPS[this.stepIdx]);
+			this.startFallbackSpeech(this.currentSteps[this.stepIdx]);
 		});
 	}
 
@@ -1360,7 +1719,7 @@ export class ArchimedesHologram {
 		if (!this.paused) {
 			sound?.setSpeechDucking?.(true);
 			this.audioEl.play().catch(() => {
-				this.startFallbackSpeech(MASTERCLASS_STEPS[this.stepIdx]);
+				this.startFallbackSpeech(this.currentSteps[this.stepIdx]);
 			});
 		}
 		this.cartDirty = true;
@@ -1411,7 +1770,7 @@ export class ArchimedesHologram {
 			this.notifyUI();
 			return;
 		}
-		const step = MASTERCLASS_STEPS[this.stepIdx];
+		const step = this.currentSteps[this.stepIdx];
 		const prevRatio = this.getProgress();
 		const wasPaused = this.paused;
 		const wasWaitingUnlock = this.waitingAudioUnlock;
@@ -1449,7 +1808,7 @@ export class ArchimedesHologram {
 	}
 
 	onChapterAudioFinished() {
-		if (this.stepIdx < MASTERCLASS_STEPS.length - 1) {
+		if (this.stepIdx < this.currentSteps.length - 1) {
 			this.autoAdvanceTimer = 1.15;
 		} else {
 			this.paused = true;
@@ -1488,6 +1847,8 @@ export class ArchimedesHologram {
 		this.hooks.sound?.setSpeechDucking?.(false);
 		this.hooks.sound?.playHoloSound?.('dematerialize');
 		this.beamGroup.visible = false;
+		this.hooks.setCtScan?.(false);
+		this.hooks.setFragment?.('off');
 		this.hooks.setTrain?.('all');
 		this.hooks.setXray?.(false);
 		this.notifyUI();
@@ -1511,7 +1872,7 @@ export class ArchimedesHologram {
 			}
 			this.hooks.sound?.setSpeechDucking?.(false);
 		} else {
-			if (this.stepIdx === MASTERCLASS_STEPS.length - 1 && this.getProgress() >= 0.98) {
+			if (this.stepIdx === this.currentSteps.length - 1 && this.getProgress() >= 0.98) {
 				this.goToStep(0, false);
 				return;
 			}
@@ -1528,12 +1889,12 @@ export class ArchimedesHologram {
 
 	nextStep() {
 		if (!this.active) return this.start(0);
-		this.goToStep((this.stepIdx + 1) % MASTERCLASS_STEPS.length, false);
+		this.goToStep((this.stepIdx + 1) % this.currentSteps.length, false);
 	}
 
 	prevStep() {
 		if (!this.active) return this.start(0);
-		this.goToStep((this.stepIdx - 1 + MASTERCLASS_STEPS.length) % MASTERCLASS_STEPS.length, false);
+		this.goToStep((this.stepIdx - 1 + this.currentSteps.length) % this.currentSteps.length, false);
 	}
 
 	replayStep() {
@@ -1542,15 +1903,17 @@ export class ArchimedesHologram {
 	}
 
 	goToStep(idx, silentTransition = false) {
-		this.stepIdx = THREE.MathUtils.clamp(idx, 0, MASTERCLASS_STEPS.length - 1);
+		const steps = this.currentSteps;
+		this.stepIdx = THREE.MathUtils.clamp(idx, 0, steps.length - 1);
 		this.paused = false;
 		this.firedCues.clear();
 		this.autoAdvanceTimer = 0;
 		this.userManualCamera = false;
+		this.hooks.setCtScan?.(false);
 		this.hooks.setEvidence?.(false);
 		if (!silentTransition) this.hooks.sound?.playHoloSound?.('step');
 
-		const step = MASTERCLASS_STEPS[this.stepIdx];
+		const step = steps[this.stepIdx];
 		this.applyDueCues(step, 0);
 		this.playStepAudio(step);
 		this.cartDirty = true;
@@ -1583,7 +1946,9 @@ export class ArchimedesHologram {
 				if (cue.caseState !== undefined) this.hooks.setCaseState?.(cue.caseState);
 				if (cue.train !== undefined) this.hooks.setTrain?.(cue.train);
 				if (cue.xray !== undefined) this.hooks.setXray?.(cue.xray);
+				if (cue.ctScan !== undefined) this.hooks.setCtScan?.(cue.ctScan);
 				if (cue.evidence !== undefined) this.hooks.setEvidence?.(cue.evidence);
+				if (cue.fragment !== undefined) this.hooks.setFragment?.(cue.fragment);
 				if (cue.explode !== undefined) this.hooks.setExplode?.(cue.explode);
 				if (cue.finish !== undefined) this.hooks.setFinish?.(cue.finish);
 				if (cue.speedIdx !== undefined) this.hooks.setSpeedIdx?.(cue.speedIdx);
@@ -1677,14 +2042,20 @@ export class ArchimedesHologram {
 	}
 
 	notifyUI() {
-		const step = MASTERCLASS_STEPS[this.stepIdx];
+		const act = this.currentAct;
+		const steps = this.currentSteps;
+		const step = steps[this.stepIdx] || steps[0];
 		const prog = this.getProgress();
 		this.hooks.onStateChange?.({
 			active: this.active,
 			paused: this.paused,
 			waitingAudioUnlock: this.waitingAudioUnlock,
+			actId: this.actId,
+			actRoman: act.roman,
+			totalRoman: act.totalRoman,
 			stepIdx: this.stepIdx,
-			totalSteps: MASTERCLASS_STEPS.length,
+			totalSteps: steps.length,
+			stepsMeta: steps.map((s) => ({ roman: s.roman, shortTitle: s.shortTitle })),
 			roman: step.roman,
 			title: step.title,
 			gr: step.gr,
@@ -1726,7 +2097,7 @@ export class ArchimedesHologram {
 		this.holoLight.intensity = 1.4 * this.reveal * (0.85 + 0.4 * this.voiceEnergy);
 
 		// Avance temporal y cues del capítulo activo (si espera desbloqueo de voz, mantiene el inicio listo en 0:00)
-		const step = MASTERCLASS_STEPS[this.stepIdx];
+		const step = this.currentSteps[this.stepIdx] || this.currentSteps[0];
 		if (this.active && !this.paused && !this.waitingAudioUnlock) {
 			this.stepElapsed += dt;
 			if (this.autoAdvanceTimer > 0) {
