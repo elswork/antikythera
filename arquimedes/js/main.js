@@ -16,7 +16,13 @@ import { CelestialHerald } from './herald.js';
 import { SpatialConsole } from './console3d.js';
 import { SoundEngine } from './audio.js';
 import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js';
-import { getLang, isEn, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js';
+import {
+	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
+	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
+	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
+	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
+} from './epigraphy.js';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -71,6 +77,9 @@ const sim = {
 	sound: true,
 	help: false,
 	sciencePanel: false,
+	archaeoPanel: false,
+	archaeoTab: 'fragments', // 'fragments' | 'epigraphy'
+	mechRotGoal: null,
 	warp: null // { fromJd, toJd, t, dur }
 };
 
@@ -256,19 +265,91 @@ const actions = {
 			const gr = $('gearReadout');
 			if (gr) {
 				lastInspectedGear = null;
+				activeEpigraphySpec = null;
+				panel.info.epigraphy = null;
+				mech.clearEpigraphyMarker();
 				gr.textContent = t('gearReadoutEvidence');
 			}
-		} else if (!lastInspectedGear) {
+		} else if (!lastInspectedGear && !activeEpigraphySpec) {
 			const gr = $('gearReadout');
 			if (gr) gr.textContent = t('gearReadoutDefault');
 		}
+		renderFragmentDossier();
 		syncDomButtons();
+	},
+	archaeoPanel: () => {
+		sim.archaeoPanel = !sim.archaeoPanel;
+		if (sim.archaeoPanel && sim.sciencePanel) {
+			sim.sciencePanel = false;
+			const sp = $('sciencePanel');
+			if (sp) sp.hidden = true;
+		}
+		const ap = $('archaeoPanel');
+		if (ap) ap.hidden = !sim.archaeoPanel;
+		if (sim.archaeoPanel) {
+			renderFragmentDossier();
+			renderFeaturedEpigraphyChips();
+			if (!activeEpigraphySpec) {
+				selectEpigraphyBuilder('machaneus', () => buildMetonicEntry(3, model, model.state(sim.jd)), false);
+			}
+		}
+		syncDomButtons();
+	},
+	selectFragment: (fragId) => {
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		if (!fragId || fragId === 'off') {
+			mech.setFragmentMode(false, 'all');
+			renderFragmentDossier();
+			syncDomButtons();
+			return;
+		}
+		const sel = $('trainSelect');
+		if (sel) sel.value = 'all';
+		mech.setFragmentMode(true, fragId);
+		const fDef = FRAGMENTS[fragId];
+		if (fDef?.pose) {
+			if (mech.caseState !== 'extracted') {
+				mech.caseState = 'extracted';
+				sound.playCaseSound('slide');
+			}
+			setExplodeValue(fDef.pose.explode);
+			sim.mechRotGoal = fDef.pose.rotY;
+		} else {
+			if (mech.caseState === 'closed') {
+				mech.caseState = 'extracted';
+				sound.playCaseSound('slide');
+			}
+			if (mech.explodeTarget < 0.24) setExplodeValue(0.30);
+			sim.mechRotGoal = 0.68;
+		}
+		const info = getFragmentInfo(fragId);
+		const gr = $('gearReadout');
+		if (gr) gr.textContent = `🏛️ ${info.title} — ${info.summary}`;
+		renderFragmentDossier();
+		syncDomButtons();
+	},
+	cycleFragment: () => {
+		if (!mech.fragmentMode) {
+			actions.selectFragment('all');
+			return;
+		}
+		const idx = FRAGMENT_ORDER.indexOf(mech.activeFragment);
+		if (idx < 0 || idx === FRAGMENT_ORDER.length - 1) {
+			actions.selectFragment('off');
+		} else {
+			actions.selectFragment(FRAGMENT_ORDER[idx + 1]);
+		}
 	},
 	lang: () => {
 		toggleLang();
 	},
 	sciencePanel: () => {
 		sim.sciencePanel = !sim.sciencePanel;
+		if (sim.sciencePanel && sim.archaeoPanel) {
+			sim.archaeoPanel = false;
+			const ap = $('archaeoPanel');
+			if (ap) ap.hidden = true;
+		}
 		const sp = $('sciencePanel');
 		if (sp) sp.hidden = !sim.sciencePanel;
 		syncDomButtons();
@@ -337,13 +418,183 @@ const actions = {
 
 let xrDetectState = 'checking'; // 'checking' | 'none' | 'ready' | 'fallback'
 let lastInspectedGear = null;
+let activeEpigraphySpec = null; // { key, buildFn, entry }
 
 function formatGearReadoutText(userData) {
-	if (!userData) return mech?.evidenceMode ? t('gearReadoutEvidence') : t('gearReadoutDefault');
+	if (!userData) {
+		if (activeEpigraphySpec?.entry) {
+			const ep = activeEpigraphySpec.entry;
+			return `📜 ${ep.greek} (${ep.translit}) — ${ep.translation}`;
+		}
+		if (mech?.fragmentMode) {
+			const fi = getFragmentInfo(mech.activeFragment);
+			return `🏛️ ${fi.title} — ${fi.inv}`;
+		}
+		return mech?.evidenceMode ? t('gearReadoutEvidence') : t('gearReadoutDefault');
+	}
+	const fragTag = userData.fragmentBadge ? `${userData.fragmentBadge} · ` : '';
 	const prov = userData.evidenceBadge
-		? ` · [${userData.evidenceBadge}: ${userData.sourceNote || ''}]`
+		? ` · [${fragTag}${userData.evidenceBadge}: ${userData.sourceNote || ''}]`
 		: '';
 	return `⚙ ${userData.info} — ${userData.role}${prov}`;
+}
+
+function selectArchaeoTab(tabName, moveFocus = false) {
+	sim.archaeoTab = tabName === 'epigraphy' ? 'epigraphy' : 'fragments';
+	const btnFrag = $('tabBtnFragments'), btnEpi = $('tabBtnEpigraphy');
+	const paneFrag = $('tabPaneFragments'), paneEpi = $('tabPaneEpigraphy');
+	const isEpi = sim.archaeoTab === 'epigraphy';
+	if (btnFrag && btnEpi) {
+		btnFrag.setAttribute('aria-selected', String(!isEpi));
+		btnEpi.setAttribute('aria-selected', String(isEpi));
+		btnFrag.tabIndex = isEpi ? -1 : 0;
+		btnEpi.tabIndex = isEpi ? 0 : -1;
+		btnFrag.toggleAttribute('focusgroupstart', !isEpi);
+		btnEpi.toggleAttribute('focusgroupstart', isEpi);
+		if (moveFocus) (isEpi ? btnEpi : btnFrag).focus();
+	}
+	if (paneFrag && paneEpi) {
+		if (isEpi) {
+			paneFrag.setAttribute('hidden', 'until-found');
+			paneEpi.removeAttribute('hidden');
+			renderFeaturedEpigraphyChips();
+			if (!activeEpigraphySpec) {
+				selectEpigraphyBuilder('machaneus', () => buildMetonicEntry(3, model, model.state(sim.jd)), false);
+			}
+		} else {
+			paneEpi.setAttribute('hidden', 'until-found');
+			paneFrag.removeAttribute('hidden');
+			renderFragmentDossier();
+		}
+	}
+}
+
+function renderFragmentDossier() {
+	if (!mech) return;
+	const fid = mech.fragmentMode ? mech.activeFragment : 'all';
+	const info = getFragmentInfo(fid);
+	const card = $('fragDossierCard');
+	if (card) card.style.setProperty('--frag-accent', info.hex || '#f4d88a');
+	const inv = $('fragDossierInv');
+	if (inv) inv.textContent = info.inv;
+	const title = $('fragDossierTitle');
+	if (title) title.textContent = info.title;
+	const stats = $('fragDossierStats');
+	if (stats) stats.textContent = t('fragStatsFmt')(info.gearsCount ?? 30, info.dims);
+	const body = $('fragDossierBody');
+	if (body) body.textContent = info.summary;
+	const cite = $('fragDossierCite');
+	if (cite) cite.textContent = info.citation || '';
+
+	document.querySelectorAll('[data-frag]').forEach((btn) => {
+		const active = mech.fragmentMode && btn.dataset.frag === mech.activeFragment;
+		btn.setAttribute('aria-pressed', String(active));
+	});
+	const bToggle = $('btnFragToggle3D');
+	if (bToggle) {
+		bToggle.setAttribute('aria-pressed', String(mech.fragmentMode));
+		bToggle.textContent = mech.fragmentMode ? t('fragRestoreBtn') : t('fragEnableBtn');
+	}
+}
+
+function applyEpigraphyEntry(entry, orientFace = false) {
+	if (!entry) return;
+	lastInspectedGear = null;
+	if (panel) {
+		panel.info.gear = null;
+		panel.info.epigraphy = entry;
+		panel.dirty = true;
+	}
+	mech?.setEpigraphyMarker(entry.localPos);
+
+	if (orientFace && mech) {
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		if (mech.caseState === 'closed') {
+			mech.caseState = 'extracted';
+			sound.playCaseSound('slide');
+		}
+		if (mech.explodeTarget > 0.16) setExplodeValue(0.04);
+		sim.mechRotGoal = entry.face === 'back' ? Math.PI : 0;
+	}
+
+	const b = $('epiBadge'); if (b) b.textContent = entry.badge;
+	const g = $('epiGreek'); if (g) g.textContent = entry.greek;
+	const tr = $('epiTranslit'); if (tr) tr.textContent = entry.translit;
+	const tl = $('epiTranslation'); if (tl) tl.textContent = entry.translation;
+	const dt = $('epiDetail'); if (dt) dt.textContent = entry.detail;
+	const bw = $('btnEpiWarp');
+	if (bw) {
+		const canWarp = Number.isFinite(entry.warpJd);
+		bw.hidden = !canWarp;
+		if (canWarp) bw.textContent = entry.warpLabel || '⏱';
+	}
+	const gr = $('gearReadout');
+	if (gr) gr.textContent = `📜 ${entry.greek} (${entry.translit}) — ${entry.translation}`;
+}
+
+function selectEpigraphyBuilder(key, buildFn, orientFace = true) {
+	const entry = buildFn();
+	activeEpigraphySpec = { key, buildFn, entry };
+	applyEpigraphyEntry(entry, orientFace);
+	document.querySelectorAll('[data-epi-key]').forEach((btn) => {
+		btn.setAttribute('aria-pressed', String(btn.dataset.epiKey === key));
+	});
+}
+
+function renderFeaturedEpigraphyChips() {
+	const wrap = $('epiFeaturedChips');
+	if (!wrap || !model || !mech) return;
+	const curState = model.state(sim.jd);
+	const items = getFeaturedEpigraphy(model, curState, mech.lastGlyphs);
+	wrap.replaceChildren();
+	for (const it of items) {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'arch-chip';
+		btn.dataset.epiKey = it.key;
+		btn.setAttribute('aria-pressed', String(activeEpigraphySpec?.key === it.key));
+		btn.textContent = it.chip;
+		btn.addEventListener('click', () => {
+			sound.resume();
+			sound.playGearTick(0.5);
+			selectEpigraphyBuilder(it.key, it.build, true);
+		});
+		wrap.appendChild(btn);
+	}
+}
+
+function tryInspectBronzePlate(rc) {
+	if (!mech?.plateMeshes?.length) return false;
+	const hitGear = rc.intersectObjects(mech.gearMeshes, false)[0];
+	const hitPlate = rc.intersectObjects(mech.plateMeshes, false)[0];
+	if (!hitPlate) return false;
+
+	const preferPlate = !hitGear
+		|| (sim.archaeoPanel && sim.archaeoTab === 'epigraphy')
+		|| (!mech.xray && !mech.evidenceMode && !mech.fragmentMode && mech.explode < 0.16 && hitPlate.distance <= hitGear.distance + 0.004);
+	if (!preferPlate) return false;
+
+	const localPt = mech.core.worldToLocal(hitPlate.point.clone());
+	const face = hitPlate.object.userData?.plateFace;
+	const curState = model.state(sim.jd);
+	let buildFn = null;
+	if (face === 'back') {
+		const lx = localPt.x, ly = localPt.y;
+		const preview = decodeBackPlateHit(lx, ly, model, curState, mech.lastGlyphs);
+		if (preview) buildFn = () => decodeBackPlateHit(lx, ly, model, model.state(sim.jd), mech.lastGlyphs);
+	} else if (face === 'front') {
+		const lx = localPt.x, ly = localPt.y;
+		const preview = decodeFrontPlateHit(lx, ly, mech.egyptRing.rotation.z, curState);
+		if (preview) buildFn = () => decodeFrontPlateHit(lx, ly, mech.egyptRing.rotation.z, model.state(sim.jd));
+	}
+	if (!buildFn) return false;
+
+	sound.playGearTick(0.55);
+	selectEpigraphyBuilder('custom3d', buildFn, false);
+	if (sim.archaeoPanel && sim.archaeoTab !== 'epigraphy') {
+		selectArchaeoTab('epigraphy', false);
+	}
+	return true;
 }
 
 function updateStatusText() {
@@ -374,6 +625,8 @@ function applyDomTranslations() {
 	setTxt('brandSubtitle', 'brandSubtitle');
 	setTxt('btnScienceTop', 'btnScienceTop');
 	setTitle('btnScienceTop', 'btnScienceTopTitle');
+	setTxt('btnArchaeoTop', 'btnArchaeoTop');
+	setTitle('btnArchaeoTop', 'btnArchaeoTopTitle');
 	setTxt('link2DSim', 'link2DSim');
 	const lsg = $('langSwitchGroup');
 	if (lsg) lsg.setAttribute('aria-label', t('langGroupLabel'));
@@ -425,6 +678,31 @@ function applyDomTranslations() {
 	setTitle('btnReverse', 'reverseTitle');
 	setTxt('explodeLabel', 'explodeLabel');
 	setTitle('btnEvidence', 'btnEvidenceTitle');
+	setTitle('btnFragDock', 'btnArchaeoTopTitle');
+
+	// Panel Museístico Logro 2 (Fragmentos + Epigrafía)
+	setTxt('archaeoKicker', 'archaeoKicker');
+	setTxt('archaeoTitle', 'archaeoTitle');
+	setTitle('archaeoCloseBtn', 'archaeoCloseTitle');
+	const atl = $('archaeoTablist');
+	if (atl) atl.setAttribute('aria-label', t('archaeoTabsAria'));
+	setTxt('tabBtnFragments', 'tabFragments');
+	setTxt('tabBtnEpigraphy', 'tabEpigraphy');
+	setTxt('fragChipAll', 'fragChipAll');
+	setTxt('fragChipA', 'fragChipA');
+	setTxt('fragChipB', 'fragChipB');
+	setTxt('fragChipC', 'fragChipC');
+	setTxt('fragChipD', 'fragChipD');
+	setTxt('fragChipEFG', 'fragChipEFG');
+	setTxt('epiHint', 'epiHint');
+	setTxt('btnEpiFaceFront', 'epiFaceFront');
+	setTxt('btnEpiFaceBack', 'epiFaceBack');
+	renderFragmentDossier();
+	renderFeaturedEpigraphyChips();
+	if (activeEpigraphySpec?.buildFn) {
+		activeEpigraphySpec.entry = activeEpigraphySpec.buildFn();
+		applyEpigraphyEntry(activeEpigraphySpec.entry, false);
+	}
 	setTxt('trainSelectLabel', 'trainSelectAria');
 	setTxt('trainOptAll', 'trainOptAll');
 	setTxt('trainOptSolar', 'trainOptSolar');
@@ -488,6 +766,15 @@ function syncDomButtons() {
 	if (bstop) {
 		bstop.setAttribute('aria-expanded', String(sim.sciencePanel));
 	}
+	const batop = $('btnArchaeoTop');
+	if (batop) {
+		batop.setAttribute('aria-expanded', String(sim.archaeoPanel));
+	}
+	const bfd = $('btnFragDock');
+	if (bfd) {
+		bfd.setAttribute('aria-pressed', String(mech.fragmentMode));
+		bfd.textContent = mech.fragmentMode ? t('btnFragDockActiveFmt')(mech.activeFragment) : t('btnFragDockIdle');
+	}
 	const bf = $('btnFinish');
 	if (bf) bf.textContent = mech.finish === 'forged' ? t('btnFinishForged') : t('btnFinishWreck');
 	const bn = $('btnNotify');
@@ -518,6 +805,8 @@ function simView() {
 		explodeVal: mech.explodeTarget,
 		xray: mech.xray,
 		evidence: mech.evidenceMode,
+		fragmentMode: mech.fragmentMode,
+		activeFragment: mech.activeFragment,
 		finish: mech.finish,
 		activeTrain: mech.activeTrain,
 		scale: Number(currentScale().toFixed(1)),
@@ -692,6 +981,10 @@ function onXRSelect(st, isDrag) {
 		if (hitDoor && hitDoor.distance < 3.5) {
 			actions.case();
 			haptic(st, 0.45, 35);
+			return;
+		}
+		if (tryInspectBronzePlate(rc)) {
+			haptic(st, 0.35, 25);
 			return;
 		}
 		const g = rc.intersectObjects(mech.gearMeshes, false)[0];
@@ -992,8 +1285,10 @@ function mouseRay(e) {
 }
 
 function inspectGear(userData) {
-	if (!userData || panel.info.gear === userData) return;
+	if (!userData || (panel.info.gear === userData && !panel.info.epigraphy)) return;
 	lastInspectedGear = userData;
+	activeEpigraphySpec = null;
+	panel.info.epigraphy = null;
 	panel.info.gear = userData;
 	panel.dirty = true;
 	const gr = $('gearReadout');
@@ -1158,8 +1453,11 @@ window.addEventListener('pointerup', (e) => {
 			if (pointerGesture.isDoor) {
 				actions.case();
 			} else {
-				const hitGear = mouseRay(e).intersectObjects(mech.gearMeshes, false)[0];
-				if (hitGear) inspectGear(hitGear.object.userData);
+				const rc = mouseRay(e);
+				if (!tryInspectBronzePlate(rc)) {
+					const hitGear = rc.intersectObjects(mech.gearMeshes, false)[0];
+					if (hitGear) inspectGear(hitGear.object.userData);
+				}
 			}
 		}
 	}
@@ -1171,6 +1469,7 @@ window.addEventListener('keydown', (e) => {
 	const map = {
 		' ': 'play',
 		m: 'masterclass',
+		f: 'archaeoPanel',
 		i: 'sciencePanel',
 		c: 'evidence',
 		g: 'lang',
@@ -1197,7 +1496,10 @@ window.addEventListener('keydown', (e) => {
 		e.preventDefault();
 		hologram.prevStep();
 	} else if (e.key === 'Escape') {
-		if (sim.sciencePanel) {
+		if (sim.archaeoPanel) {
+			e.preventDefault();
+			actions.archaeoPanel();
+		} else if (sim.sciencePanel) {
 			e.preventDefault();
 			actions.sciencePanel();
 		} else if (hologram?.active) {
@@ -1349,6 +1651,19 @@ function frame(now) {
 	if (xrSession) updateXRInputs(dt);
 	else controls.update();
 
+	// Rotación suave solicitada por el Explorador de Fragmentos o el Lector Epigráfico
+	if (sim.mechRotGoal !== null && mech && !hologram?.active) {
+		let diff = sim.mechRotGoal - mech.root.rotation.y;
+		while (diff > Math.PI) diff -= TAU;
+		while (diff < -Math.PI) diff += TAU;
+		if (Math.abs(diff) > 0.003) {
+			mech.root.rotation.y += diff * Math.min(1, dt * 4.2);
+		} else {
+			mech.root.rotation.y = sim.mechRotGoal;
+			sim.mechRotGoal = null;
+		}
+	}
+
 	sim.jd = THREE.MathUtils.clamp(sim.jd, 1355808, 2816788);
 	sim.effSpeed += (Math.abs(sim.jd - lastJd) / Math.max(dt, 1e-3) - sim.effSpeed) * Math.min(1, dt * 4);
 	lastJd = sim.jd;
@@ -1405,9 +1720,30 @@ function applyUrlParams() {
 	if (q.get('rayosx') === '1' || q.get('xray') === '1') mech.xray = true;
 	if (q.get('ciencia') === '1' || q.get('science') === '1') actions.sciencePanel();
 	if (q.get('evidencia') === '1' || q.get('evidence') === '1') actions.evidence();
+	const fragParam = q.get('fragmento') || q.get('fragment');
+	if (fragParam) {
+		const normF = fragParam.toUpperCase() === 'ALL' ? 'all' : fragParam.toUpperCase();
+		if (FRAGMENT_ORDER.includes(normF)) {
+			if (!sim.archaeoPanel) actions.archaeoPanel();
+			selectArchaeoTab('fragments', false);
+			actions.selectFragment(normF);
+		}
+	}
+	const epiParam = q.get('epigrafia') || q.get('epigraphy');
+	if (epiParam) {
+		if (!sim.archaeoPanel) actions.archaeoPanel();
+		selectArchaeoTab('epigraphy', false);
+		const items = getFeaturedEpigraphy(model, model.state(sim.jd), mech.lastGlyphs);
+		const match = items.find((it) => it.key.toLowerCase() === epiParam.toLowerCase()) || items[0];
+		if (match) selectEpigraphyBuilder(match.key, match.build, true);
+	}
 	if (q.get('avisos') === '0' || q.get('alerts') === '0') { sim.notifications = false; herald.setEnabled(false); }
-	// Arrancar automáticamente la charla del Holograma de Arquímedes al entrar en la página (salvo ?guia=0 / ?guide=0)
-	if (q.get('guia') !== '0' && q.get('guide') !== '0' && q.get('evidencia') !== '1' && q.get('evidence') !== '1') {
+	// Arrancar automáticamente la charla del Holograma de Arquímedes al entrar en la página (salvo ?guia=0 / ?guide=0 o modos analíticos)
+	if (
+		q.get('guia') !== '0' && q.get('guide') !== '0'
+		&& q.get('evidencia') !== '1' && q.get('evidence') !== '1'
+		&& !fragParam && !epiParam
+	) {
 		setTimeout(() => hologram?.start(0), 180);
 	}
 	syncDomButtons();
@@ -1497,7 +1833,12 @@ async function init() {
 		setTrain: (tid) => actions.setTrain(tid),
 		setExplode: (v) => setExplodeValue(v),
 		setXray: (on) => { mech.xray = !!on; syncDomButtons(); },
-		setEvidence: (on) => { mech.setEvidenceMode(!!on); syncDomButtons(); },
+		setEvidence: (on) => {
+			if (!on && mech.fragmentMode) mech.setFragmentMode(false, 'all');
+			mech.setEvidenceMode(!!on);
+			renderFragmentDossier();
+			syncDomButtons();
+		},
 		setFinish: (mode) => { mech.setFinish(mode); syncDomButtons(); },
 		setCaseState: (targetState) => {
 			if (mech.caseState === targetState) return;
@@ -1601,6 +1942,94 @@ async function init() {
 	trainSelect.addEventListener('change', () => {
 		sound.resume();
 		actions.setTrain(trainSelect.value);
+	});
+
+	// Pestañas accesibles del Panel Museístico Logro 2 (Fragmentos + Epigrafía)
+	document.querySelectorAll('[data-arch-tab]').forEach((tabBtn) => {
+		tabBtn.addEventListener('click', () => {
+			sound.resume();
+			selectArchaeoTab(tabBtn.dataset.archTab, false);
+		});
+		tabBtn.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+				e.preventDefault();
+				const next = (e.key === 'Home') ? 'fragments'
+					: (e.key === 'End') ? 'epigraphy'
+					: (sim.archaeoTab === 'fragments' ? 'epigraphy' : 'fragments');
+				selectArchaeoTab(next, true);
+			}
+		});
+	});
+	$('tabPaneFragments')?.addEventListener('beforematch', () => selectArchaeoTab('fragments', false));
+	$('tabPaneEpigraphy')?.addEventListener('beforematch', () => selectArchaeoTab('epigraphy', false));
+
+	document.querySelectorAll('[data-frag]').forEach((chip) => {
+		chip.addEventListener('click', () => {
+			sound.resume();
+			const fid = chip.dataset.frag;
+			if (mech.fragmentMode && mech.activeFragment === fid) {
+				actions.selectFragment('off');
+			} else {
+				actions.selectFragment(fid);
+			}
+		});
+	});
+	$('btnFragToggle3D')?.addEventListener('click', () => {
+		sound.resume();
+		if (mech.fragmentMode) actions.selectFragment('off');
+		else actions.selectFragment('all');
+	});
+	$('btnEpiFaceFront')?.addEventListener('click', () => {
+		sound.resume();
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		if (mech.caseState === 'closed') { mech.caseState = 'extracted'; sound.playCaseSound('slide'); }
+		if (mech.explodeTarget > 0.14) setExplodeValue(0);
+		sim.mechRotGoal = 0;
+		syncDomButtons();
+	});
+	$('btnEpiFaceBack')?.addEventListener('click', () => {
+		sound.resume();
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		if (mech.caseState === 'closed') { mech.caseState = 'extracted'; sound.playCaseSound('slide'); }
+		if (mech.explodeTarget > 0.14) setExplodeValue(0);
+		sim.mechRotGoal = Math.PI;
+		syncDomButtons();
+	});
+	$('btnEpiWarp')?.addEventListener('click', () => {
+		sound.resume();
+		const ep = activeEpigraphySpec?.entry;
+		if (!ep || !Number.isFinite(ep.warpJd)) return;
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		if (ep.train) actions.setTrain(ep.train);
+		if (ep.warpEclipseKind) {
+			sim.warp = {
+				fromJd: sim.jd,
+				toJd: ep.warpJd - 0.02,
+				elapsed: 0,
+				dur: 1.25,
+				found: { jd: ep.warpJd, kind: ep.warpEclipseKind, subtype: ep.translit.split(')')[0].split('(')[1] || 'central' }
+			};
+			sim.speedIdx = 1;
+			sim.playing = true;
+			sim.mechRotGoal = 0;
+		} else {
+			jumpTo(ep.warpJd, false);
+			sim.playing = false;
+			if (ep.star) {
+				herald.push({
+					pri: 2,
+					kind: 'parapegma',
+					jd: ep.warpJd,
+					title: ep.greek,
+					gr: ep.badge,
+					detail: ep.translation,
+					star: ep.star,
+					train: 'solar',
+					color: '#9ee4ff'
+				});
+			}
+		}
+		syncDomButtons();
 	});
 
 	step('stepOpenSky');

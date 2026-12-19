@@ -55,7 +55,7 @@ export class SpatialConsole {
 		this.hover = null;
 		this.pressed = null;
 		this.pressedAt = 0;
-		this.info = { gear: null };
+		this.info = { gear: null, epigraphy: null };
 		this.dirty = true;
 		this.lastDraw = 0;
 	}
@@ -98,7 +98,7 @@ export class SpatialConsole {
 			{ id: 'reverse', label: sim.dir > 0 ? t('c3dReverse') : t('c3dForward') }
 		]);
 
-		// Fila de modo maestro (Holograma de Arquímedes), evidencia científica, mecánica y acabado
+		// Fila de modo maestro (Holograma de Arquímedes), fragmentos NAM, evidencia científica y rayos X
 		row(988, 86, [
 			{
 				id: 'masterclass',
@@ -107,6 +107,12 @@ export class SpatialConsole {
 				accent: '#68e8ff'
 			},
 			{ id: 'case', label: sim.caseLabel },
+			{
+				id: 'cycleFragment',
+				label: sim.fragmentMode ? t('c3dFragFmt')(sim.activeFragment) : t('c3dFragOff'),
+				active: sim.fragmentMode,
+				accent: '#f6c458'
+			},
 			{
 				id: 'evidence',
 				label: sim.evidence ? t('c3dEvidenceOn') : t('c3dEvidenceOff'),
@@ -203,33 +209,47 @@ export class SpatialConsole {
 			ctx.fillText(v, 325, y, W - 365);
 		});
 
-		// Ficha de inspección del engranaje apuntado + procedencia arqueológica
+		// Ficha de inspección del engranaje apuntado o de la inscripción epigráfica leída en 3D
 		ctx.fillStyle = 'rgba(255,255,255,0.05)';
 		ctx.beginPath();
 		ctx.roundRect(40, 576, W - 80, 134, 18);
 		ctx.fill();
+		const ep = this.info.epigraphy;
 		const gi = this.info.gear;
-		ctx.fillStyle = '#7ef0b8';
-		ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
-		ctx.fillText(gi ? `⚙ ${gi.info}` : t('c3dInspectPrompt'), 60, 613, W - 120);
-		ctx.fillStyle = 'rgba(225, 236, 232, 0.88)';
-		ctx.font = '500 22px "Plus Jakarta Sans", system-ui, sans-serif';
-		ctx.fillText(
-			gi ? gi.role : t('c3dInspectHint'),
-			60,
-			651,
-			W - 120
-		);
-		ctx.fillStyle = gi?.evidenceHex || (sim.evidence ? '#4be8a5' : 'rgba(242, 217, 141, 0.82)');
-		ctx.font = '600 21px "Plus Jakarta Sans", system-ui, sans-serif';
-		ctx.fillText(
-			gi && gi.evidenceBadge
-				? `${gi.evidenceBadge} — ${gi.sourceNote || ''}`
-				: t('c3dInspectLegend'),
-			60,
-			690,
-			W - 120
-		);
+		if (ep) {
+			ctx.fillStyle = '#f6d884';
+			ctx.font = '700 26px "Noto Serif", Georgia, serif';
+			ctx.fillText(`📜 ${ep.greek}`, 60, 613, W - 120);
+			ctx.fillStyle = '#eef4ff';
+			ctx.font = '500 22px "Plus Jakarta Sans", system-ui, sans-serif';
+			ctx.fillText(ep.translation, 60, 651, W - 120);
+			ctx.fillStyle = '#7ef0b8';
+			ctx.font = '600 21px "Plus Jakarta Sans", system-ui, sans-serif';
+			ctx.fillText(`${ep.badge} · ${ep.translit}`, 60, 690, W - 120);
+		} else {
+			ctx.fillStyle = '#7ef0b8';
+			ctx.font = '700 26px "Plus Jakarta Sans", system-ui, sans-serif';
+			ctx.fillText(gi ? `⚙ ${gi.info}` : t('c3dInspectPrompt'), 60, 613, W - 120);
+			ctx.fillStyle = 'rgba(225, 236, 232, 0.88)';
+			ctx.font = '500 22px "Plus Jakarta Sans", system-ui, sans-serif';
+			ctx.fillText(
+				gi ? gi.role : t('c3dInspectHint'),
+				60,
+				651,
+				W - 120
+			);
+			ctx.fillStyle = gi?.fragmentHex || gi?.evidenceHex || (sim.evidence ? '#4be8a5' : 'rgba(242, 217, 141, 0.82)');
+			ctx.font = '600 21px "Plus Jakarta Sans", system-ui, sans-serif';
+			const fragPrefix = gi?.fragmentBadge ? `${gi.fragmentBadge} · ` : '';
+			ctx.fillText(
+				gi && gi.evidenceBadge
+					? `${fragPrefix}${gi.evidenceBadge} — ${gi.sourceNote || ''}`
+					: t('c3dInspectLegend'),
+				60,
+				690,
+				W - 120
+			);
+		}
 
 		// Barra deslizante 3D de Despiece (Exploded View)
 		const sr = this.sliderRect;

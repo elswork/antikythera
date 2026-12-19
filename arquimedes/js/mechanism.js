@@ -18,7 +18,8 @@ import {
 	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, METONIC_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
 } from './cosmos.js';
-import { isEn, t } from './i18n.js';
+import { FRAGMENTS, getFragmentForGear } from './epigraphy.js';
+import { isEn, pick, t } from './i18n.js';
 
 /* ------------------------------------------------------------------ */
 /*  Coordenadas exactas de árboles (mm, origen en eje principal B)     */
@@ -510,6 +511,11 @@ export class Mechanism {
 		this.xray = false;
 		this.evidenceMode = false;
 		this.evidenceRegistry = [];
+		this.fragmentMode = false;
+		this.activeFragment = 'all';
+		this.fragmentRegistry = [];
+		this.fragmentOverlays = {};
+		this.plateMeshes = [];
 		this.finish = 'forged'; // 'forged' | 'shipwreck'
 		this.activeTrain = 'all';
 		this.caseState = 'closed'; // 'closed' | 'open' | 'extracted'
@@ -582,6 +588,45 @@ export class Mechanism {
 			olympiad: this.mat.olympiad
 		};
 
+		// Materiales semánticos para el Mapa Arqueológico 3D (NAM Atenas Inv. X 15087 · Frag. A–G)
+		const mkFragMat = (hex, emissive) => new THREE.MeshStandardMaterial({
+			color: hex,
+			emissive,
+			emissiveIntensity: 0.38,
+			metalness: 0.72,
+			roughness: 0.27,
+			bumpMap: bump,
+			bumpScale: 0.06,
+			transparent: true
+		});
+		this.fragmentMats = {
+			A: mkFragMat(FRAGMENTS.A.color, 0x5c3e06),
+			B: mkFragMat(FRAGMENTS.B.color, 0x0a5238),
+			C: mkFragMat(FRAGMENTS.C.color, 0x0d4566),
+			D: mkFragMat(FRAGMENTS.D.color, 0x6e1a0e),
+			EFG: mkFragMat(FRAGMENTS.EFG.color, 0x451975),
+			reconstructed: new THREE.MeshStandardMaterial({
+				color: 0x466988,
+				emissive: 0x0a253d,
+				emissiveIntensity: 0.22,
+				metalness: 0.35,
+				roughness: 0.25,
+				transparent: true,
+				opacity: 0.22,
+				depthWrite: false
+			}),
+			ghostOther: new THREE.MeshStandardMaterial({
+				color: 0x594e3f,
+				emissive: 0x16120c,
+				emissiveIntensity: 0.14,
+				metalness: 0.40,
+				roughness: 0.35,
+				transparent: true,
+				opacity: 0.15,
+				depthWrite: false
+			})
+		};
+
 		this.buildBox();
 		this.buildPlates();
 		this.buildGears();
@@ -589,6 +634,8 @@ export class Mechanism {
 		this.buildFrontPointers();
 		this.buildBackPointers();
 		this.buildCrank();
+		this.buildFragmentPlateOverlays();
+		this.buildEpigraphyMarker();
 	}
 
 	/* ---------- Caja relicario con raíles de latón y herrajes ---------- */
@@ -711,6 +758,7 @@ export class Mechanism {
 		const e = this.mat.plateEdge;
 		const front = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 2.2), [e, e, e, e, this.mat.frontFace, e]);
 		front.position.z = PLATE.front;
+		front.userData.plateFace = 'front';
 		this.addLayered(front, PLATE.front);
 
 		const midPlate = new THREE.Mesh(new THREE.BoxGeometry(PW - 6, PH - 6, 2.0), this.mat.plateInner);
@@ -719,6 +767,7 @@ export class Mechanism {
 
 		const backDial = new THREE.Mesh(new THREE.BoxGeometry(PW, PH, 2.2), [e, e, e, e, e, this.mat.backFace]);
 		backDial.position.z = PLATE.backDial;
+		backDial.userData.plateFace = 'back';
 		this.addLayered(backDial, PLATE.backDial);
 		this.plates = [front, midPlate, backDial];
 
@@ -730,7 +779,7 @@ export class Mechanism {
 			pillar.position.set(x, y, (PLATE.front + PLATE.backDial) / 2);
 			this.core.add(pillar);
 			this.pillars.push(pillar);
-			this.tagEvidence(pillar, 'deduced');
+			this.tagEvidence(pillar, 'deduced', 'reconstructed');
 		}
 
 		// Puentes internos de soporte (conservados en los fragmentos A y B)
@@ -739,16 +788,19 @@ export class Mechanism {
 			br.position.set(bx, by, bz);
 			this.addLayered(br, bz);
 			this.bridges.push(br);
-			this.tagEvidence(br, 'preserved');
+			this.tagEvidence(br, 'preserved', by > 40 ? 'B' : 'A');
 		}
 
 		// Anillo móvil del Calendario Egipcio
 		const ringGeo = new THREE.RingGeometry(58, 66.5, 180, 1);
 		this.egyptMat = new THREE.MeshStandardMaterial({ map: toTexture(egyptianRingCanvas(false)), metalness: 0.65, roughness: 0.42, transparent: true });
 		this.egyptRing = new THREE.Mesh(ringGeo, this.egyptMat);
+		this.egyptRing.userData.plateFace = 'front';
 		this.remapRingUV(ringGeo, 66.5);
 		this.egyptRing.position.z = PLATE.front + 1.25;
 		this.addLayered(this.egyptRing, PLATE.front + 1.25);
+
+		this.plateMeshes = [front, this.egyptRing, backDial];
 	}
 
 	remapRingUV(geo, R) {
@@ -792,33 +844,81 @@ export class Mechanism {
 		if (this.lastGlyphs) this.setSarosGlyphs(this.lastGlyphs);
 	}
 
-	tagEvidence(mesh, tier) {
+	tagEvidence(mesh, tier, fragId = null) {
 		if (!mesh || !this.evidenceMats[tier]) return mesh;
 		mesh.userData.evidenceTier = tier;
+		mesh.userData.fragmentId = fragId || (tier === 'preserved' ? 'A' : 'reconstructed');
 		mesh.userData.normalMat = mesh.material;
 		this.evidenceRegistry.push(mesh);
+		this.fragmentRegistry.push(mesh);
 		return mesh;
+	}
+
+	applySemanticMaterials() {
+		this.highlight(null);
+		for (const mesh of this.evidenceRegistry) {
+			if (this.fragmentMode) {
+				const fid = mesh.userData.fragmentId || 'reconstructed';
+				if (this.activeFragment === 'all') {
+					mesh.material = this.fragmentMats[fid] || this.fragmentMats.reconstructed;
+				} else if (fid === this.activeFragment) {
+					mesh.material = this.fragmentMats[fid];
+				} else {
+					mesh.material = this.fragmentMats.ghostOther;
+				}
+			} else if (this.evidenceMode) {
+				mesh.material = this.evidenceMats[mesh.userData.evidenceTier];
+			} else {
+				mesh.material = mesh.userData.normalMat;
+			}
+		}
+		this.syncFragmentOverlays();
 	}
 
 	setEvidenceMode(on) {
 		const next = !!on;
-		if (next && this.activeTrain !== 'all') {
-			this.setActiveTrain('all');
+		if (next) {
+			this.fragmentMode = false;
+			if (this.activeTrain !== 'all') this.setActiveTrain('all');
 		}
 		this.evidenceMode = next;
-		this.highlight(null);
-		for (const mesh of this.evidenceRegistry) {
-			mesh.material = this.evidenceMode
-				? this.evidenceMats[mesh.userData.evidenceTier]
-				: mesh.userData.normalMat;
+		this.applySemanticMaterials();
+	}
+
+	setFragmentMode(on, fragId = 'all') {
+		const next = !!on;
+		if (next) {
+			this.evidenceMode = false;
+			if (this.activeTrain !== 'all') this.setActiveTrain('all');
+		}
+		this.fragmentMode = next;
+		this.activeFragment = fragId || 'all';
+		this.applySemanticMaterials();
+	}
+
+	syncFragmentOverlays() {
+		for (const [fid, grp] of Object.entries(this.fragmentOverlays)) {
+			if (!this.fragmentMode) {
+				grp.visible = false;
+				continue;
+			}
+			const focused = this.activeFragment === 'all' || this.activeFragment === fid;
+			grp.visible = true;
+			grp.traverse((ch) => {
+				if (ch.material && ch.userData.baseOpacity !== undefined) {
+					ch.material.opacity = ch.userData.baseOpacity * (focused ? 1.0 : 0.16);
+				}
+			});
 		}
 	}
 
 	setActiveTrain(trainId) {
 		this.activeTrain = TRAINS[trainId] ? trainId : 'all';
 		const filterOn = this.activeTrain !== 'all';
-		if (filterOn && this.evidenceMode) {
-			this.setEvidenceMode(false);
+		if (filterOn && (this.evidenceMode || this.fragmentMode)) {
+			this.evidenceMode = false;
+			this.fragmentMode = false;
+			this.applySemanticMaterials();
 		}
 		for (const [tid, m] of Object.entries(this.trainMats)) {
 			const match = !filterOn || tid === this.activeTrain;
@@ -875,6 +975,8 @@ export class Mechanism {
 			const thick = id === 'b1' || id === 'e3' ? 2.2 : 1.65;
 			const tier = g.evidence || 'preserved';
 			const tierMeta = EVIDENCE_TIERS[tier];
+			const fragId = getFragmentForGear(id);
+			const fragObj = FRAGMENTS[fragId] || FRAGMENTS.reconstructed;
 			const mesh = new THREE.Mesh(gearGeometry(g.n, r, thick), this.trainMats[g.train] || this.mat.solar);
 			mesh.rotation.z = phase[id] || 0;
 			mesh.userData = {
@@ -885,12 +987,19 @@ export class Mechanism {
 				rate: RATES[g.arbor],
 				evidence: tier,
 				evidenceHex: tierMeta.hex,
+				fragmentId: fragId,
+				fragmentHex: fragObj.hex,
+				get fragmentBadge() {
+					return fragId === 'reconstructed'
+						? pick('Restituido', 'Restored')
+						: `🏛️ ${fragObj.inv}`;
+				},
 				get info() { return g.info; },
 				get role() { return g.role; },
 				get evidenceBadge() { return tierMeta.badge; },
 				get sourceNote() { return g.sourceNote; }
 			};
-			this.tagEvidence(mesh, tier);
+			this.tagEvidence(mesh, tier, fragId);
 			mesh.position.z = Z[id];
 			this.arbors[g.arbor].add(mesh);
 			this.layered.push(mesh);
@@ -906,24 +1015,25 @@ export class Mechanism {
 			rod.rotation.x = Math.PI / 2;
 			rod.userData = { rodRange: [z0, z1] };
 			const arborTier = ['P', 'Q'].includes(arborName) ? 'hypothetical' : arborName === 'O' ? 'deduced' : 'preserved';
-			this.tagEvidence(rod, arborTier);
+			const arborFrag = ['P', 'Q'].includes(arborName) ? 'reconstructed' : arborName === 'O' ? 'B' : 'A';
+			this.tagEvidence(rod, arborTier, arborFrag);
 			g.add(rod);
 			this.layered.push(rod);
 		}
 
-		// Pasador dorado de k1 y bloque ranurado de k2 (anomalía lunar de Hiparco)
+		// Pasador dorado de k1 y bloque ranurado de k2 (anomalía lunar de Hiparco, Frag. A)
 		const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 4.4, 10), this.mat.gold);
 		pin.rotation.x = Math.PI / 2;
 		pin.position.set(9.6, 0, Z.k1 - 1.3);
 		pin.userData.baseZ = Z.k1 - 1.3;
-		this.tagEvidence(pin, 'preserved');
+		this.tagEvidence(pin, 'preserved', 'A');
 		this.arbors.K1.add(pin);
 		this.layered.push(pin);
 
 		const slot = new THREE.Mesh(new THREE.BoxGeometry(9.6, 2.0, 0.7), this.mat.obsidian);
 		slot.position.set(8.5, 0, Z.k2 + 0.9);
 		slot.userData.baseZ = Z.k2 + 0.9;
-		this.tagEvidence(slot, 'preserved');
+		this.tagEvidence(slot, 'preserved', 'A');
 		this.arbors.K2.add(slot);
 		this.layered.push(slot);
 	}
@@ -943,6 +1053,9 @@ export class Mechanism {
 			baseZ: 7.5,
 			evidence: 'preserved',
 			evidenceHex: EVIDENCE_TIERS.preserved.hex,
+			fragmentId: 'D',
+			fragmentHex: FRAGMENTS.D.hex,
+			get fragmentBadge() { return `🏛️ ${FRAGMENTS.D.inv}`; },
 			get info() {
 				return isEn()
 					? 'Fixed 63-Tooth Gear (Fragment D · UCL 2021)'
@@ -960,7 +1073,7 @@ export class Mechanism {
 					: 'Frag. D · Rueda física real (~63 dientes) conservada; vinculada a la inscripción de 462 años de Venus por UCL (2021) frente a propuestas alternativas (Wright; Freeth & Jones 2012).';
 			}
 		};
-		this.tagEvidence(fixedSun, 'preserved');
+		this.tagEvidence(fixedSun, 'preserved', 'D');
 		this.addLayered(fixedSun, 7.5, this.cosmosGroup);
 		this.gearMeshes.push(fixedSun);
 
@@ -1214,13 +1327,28 @@ export class Mechanism {
 		this.front.add(this.ptr.node);
 
 		// Aguja de la Luna + esfera diferencial mitad plata / mitad obsidiana (conservada en Frag. C)
-		this.ptr.moon = mkPointer(53, 2.4, 7.2, this.mat.silver, 'preserved');
+		const mkPointerC = (len, width, z, mat) => {
+			const g = new THREE.Group();
+			const shape = new THREE.Shape();
+			shape.moveTo(-width / 2, -4.5);
+			shape.lineTo(width / 2, -4.5);
+			shape.lineTo(width * 0.18, len);
+			shape.lineTo(-width * 0.18, len);
+			shape.closePath();
+			const m = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.65, bevelEnabled: false }), mat);
+			m.position.z = z;
+			this.tagEvidence(m, 'preserved', 'C');
+			g.add(m);
+			this.front.add(g);
+			return g;
+		};
+		this.ptr.moon = mkPointerC(53, 2.4, 7.2, this.mat.silver);
 		this.moonBall = new THREE.Group();
 		this.moonBall.position.set(0, 13.5, 10.2);
 		const silverHalf = new THREE.Mesh(new THREE.SphereGeometry(4.6, 28, 18, 0, Math.PI), this.mat.silver);
 		const darkHalf = new THREE.Mesh(new THREE.SphereGeometry(4.6, 28, 18, Math.PI, Math.PI), this.mat.obsidian);
-		this.tagEvidence(silverHalf, 'preserved');
-		this.tagEvidence(darkHalf, 'preserved');
+		this.tagEvidence(silverHalf, 'preserved', 'C');
+		this.tagEvidence(darkHalf, 'preserved', 'C');
 		this.moonBall.add(silverHalf, darkHalf);
 		const moonTip = new THREE.Object3D();
 		moonTip.position.set(0, 50, 8.0);
@@ -1230,7 +1358,7 @@ export class Mechanism {
 		const hub = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.2, 12.5, 24), this.mat.bronzeDark);
 		hub.rotation.x = Math.PI / 2;
 		hub.position.z = 5.2;
-		this.tagEvidence(hub, 'preserved');
+		this.tagEvidence(hub, 'preserved', 'C');
 		this.front.add(hub);
 	}
 
@@ -1324,6 +1452,142 @@ export class Mechanism {
 		cap.userData.interact = 'crank';
 		this.tagEvidence(cap, 'hypothetical');
 		this.crankSpin.add(this.knob, cap);
+	}
+
+	/* ---------- Contornos Arqueológicos 3D de Placas Supervivientes (Frag. B, C, E·F·G) ---------- */
+	buildFragmentPlateOverlays() {
+		const mkSectorOverlay = (rIn, rOut, thetaStart, thetaLen, hex, opacity = 0.34) => {
+			const grp = new THREE.Group();
+			const fillMat = new THREE.MeshBasicMaterial({
+				color: hex,
+				side: THREE.DoubleSide,
+				transparent: true,
+				opacity,
+				depthWrite: false
+			});
+			const sector = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 48, 1, thetaStart, thetaLen), fillMat);
+			sector.userData.baseOpacity = opacity;
+			const edgeGeo = new THREE.EdgesGeometry(sector.geometry);
+			const edgeMat = new THREE.LineBasicMaterial({ color: hex, transparent: true, opacity: 0.92 });
+			const outline = new THREE.LineSegments(edgeGeo, edgeMat);
+			outline.userData.baseOpacity = 0.92;
+			grp.add(sector, outline);
+			return grp;
+		};
+
+		// 1. Fragmento B (Placa superior trasera: sector derecho de la espiral Metónica + subdial Juegos Panhelénicos)
+		const fragB = new THREE.Group();
+		fragB.visible = false;
+		const bSpiral = mkSectorOverlay(34, 70, 0.15, 2.35, FRAGMENTS.B.color, 0.30);
+		bSpiral.position.set(P.N[0], P.N[1], 0);
+		const bGames = mkSectorOverlay(0.5, 11.2, 0, TAU, FRAGMENTS.B.color, 0.38);
+		bGames.position.set(P.O[0], P.O[1], -0.1);
+		fragB.add(bSpiral, bGames);
+		this.addLayered(fragB, PLATE.backDial - 1.45);
+		this.fragmentOverlays.B = fragB;
+
+		// 2. Fragmento C (Portada frontal: sector Virgo–Libra–Escorpio del Zodiaco + Anillo de Calendario con taladros Glasgow 2024)
+		const fragC = new THREE.Group();
+		fragC.visible = false;
+		const cArc = mkSectorOverlay(47.2, 67.2, -1.55, 1.82, FRAGMENTS.C.color, 0.32);
+		fragC.add(cArc);
+		// 81 taladros de alineación conservados bajo el anillo del Fragmento C (Woan & Bayley, Glasgow 2024)
+		const holePts = [];
+		for (let k = 0; k < 42; k++) {
+			const a = -1.50 + (k / 41) * 1.72;
+			holePts.push(new THREE.Vector3(Math.cos(a) * 62.2, Math.sin(a) * 62.2, 0.25));
+		}
+		const holeDots = new THREE.Points(
+			new THREE.BufferGeometry().setFromPoints(holePts),
+			new THREE.PointsMaterial({ color: 0xbff0ff, size: 0.0045, transparent: true, opacity: 0.95 })
+		);
+		holeDots.userData.baseOpacity = 0.95;
+		fragC.add(holeDots);
+		this.addLayered(fragC, PLATE.front + 1.55);
+		this.fragmentOverlays.C = fragC;
+
+		// 3. Fragmentos E, F y G (Sectores de la espiral del Saros trasera + placa epigráfica frontal 462/442)
+		const fragEFG = new THREE.Group();
+		fragEFG.visible = false;
+		const efSaros = mkSectorOverlay(37, 69, -1.35, 1.95, FRAGMENTS.EFG.color, 0.32);
+		efSaros.position.set(P.G[0], P.G[1], PLATE.backDial - 1.45);
+		efSaros.userData.baseZ = PLATE.backDial - 1.45;
+		this.layered.push(efSaros);
+
+		const gCoverMat = new THREE.MeshBasicMaterial({
+			color: FRAGMENTS.EFG.color,
+			side: THREE.DoubleSide,
+			transparent: true,
+			opacity: 0.28,
+			depthWrite: false
+		});
+		const gCover = new THREE.Mesh(new THREE.PlaneGeometry(118, 34), gCoverMat);
+		gCover.userData.baseOpacity = 0.28;
+		gCover.position.set(-14, 114, PLATE.front + 1.55);
+		gCover.userData.baseZ = PLATE.front + 1.55;
+		const gCoverEdge = new THREE.LineSegments(
+			new THREE.EdgesGeometry(gCover.geometry),
+			new THREE.LineBasicMaterial({ color: FRAGMENTS.EFG.color, transparent: true, opacity: 0.9 })
+		);
+		gCoverEdge.userData.baseOpacity = 0.9;
+		gCover.add(gCoverEdge);
+		this.layered.push(gCover);
+
+		fragEFG.add(efSaros, gCover);
+		this.core.add(fragEFG);
+		this.fragmentOverlays.EFG = fragEFG;
+	}
+
+	/* ---------- Retícula 3D del Lector Epigráfico sobre las placas ---------- */
+	buildEpigraphyMarker() {
+		this.epigraphyMarker = new THREE.Group();
+		this.epigraphyMarker.visible = false;
+		const outer = new THREE.Mesh(
+			new THREE.RingGeometry(4.2, 5.6, 32),
+			new THREE.MeshBasicMaterial({
+				color: 0xffdf7a,
+				side: THREE.DoubleSide,
+				transparent: true,
+				opacity: 0.95,
+				depthTest: false,
+				depthWrite: false
+			})
+		);
+		const inner = new THREE.Mesh(
+			new THREE.RingGeometry(1.5, 2.3, 24),
+			new THREE.MeshBasicMaterial({
+				color: 0x62eeff,
+				side: THREE.DoubleSide,
+				transparent: true,
+				opacity: 0.92,
+				depthTest: false,
+				depthWrite: false
+			})
+		);
+		outer.renderOrder = inner.renderOrder = 12;
+		this.epigraphyMarker.add(outer, inner);
+		this.epigraphyOuter = outer;
+		this.epigraphyInner = inner;
+		this.epigraphyMarker.userData.baseZ = PLATE.backDial - 1.5;
+		this.layered.push(this.epigraphyMarker);
+		this.core.add(this.epigraphyMarker);
+	}
+
+	setEpigraphyMarker(localPos) {
+		if (!localPos) {
+			this.epigraphyMarker.visible = false;
+			return;
+		}
+		this.epigraphyMarker.visible = true;
+		this.epigraphyMarker.position.x = localPos.x;
+		this.epigraphyMarker.position.y = localPos.y;
+		this.epigraphyMarker.userData.baseZ = localPos.z;
+		const f = 1 + this.explode * 3.5;
+		this.epigraphyMarker.position.z = localPos.z * f;
+	}
+
+	clearEpigraphyMarker() {
+		if (this.epigraphyMarker) this.epigraphyMarker.visible = false;
 	}
 
 	/** Posición mundial de la gema de un puntero frontal (para trazar rayos de luz hacia los astros). */
@@ -1443,6 +1707,8 @@ export class Mechanism {
 
 		const plateAlpha = this.xray
 			? 0.13
+			: this.fragmentMode
+			? (this.activeFragment === 'A' || this.activeFragment === 'D' ? 0.16 : 0.42)
 			: this.evidenceMode
 			? 0.26
 			: Math.max(0.18, 1 - this.explode * 0.78);
@@ -1450,10 +1716,16 @@ export class Mechanism {
 			m.opacity = plateAlpha;
 			m.depthWrite = plateAlpha > 0.94;
 		}
-		const boxAlpha = this.evidenceMode ? 0.22 : 1.0;
+		const boxAlpha = (this.evidenceMode || this.fragmentMode) ? 0.20 : 1.0;
 		for (const m of [this.mat.wood, this.mat.brassRail, this.doorMatFront, this.doorMatBack]) {
 			m.opacity = boxAlpha;
 			m.depthWrite = boxAlpha > 0.95;
+		}
+		if (this.epigraphyMarker?.visible) {
+			const pulse = 0.92 + 0.16 * Math.sin(performance.now() * 0.006);
+			this.epigraphyMarker.scale.setScalar(pulse);
+			this.epigraphyOuter.rotation.z += dt * 1.1;
+			this.epigraphyInner.rotation.z -= dt * 1.8;
 		}
 	}
 

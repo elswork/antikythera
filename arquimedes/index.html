@@ -203,6 +203,235 @@
 			color: #effdf7;
 			box-shadow: 0 0 14px rgba(56, 217, 150, 0.32);
 		}
+		.brand-pill.archaeo {
+			border-color: rgba(246, 196, 88, 0.58);
+			background: rgba(246, 196, 88, 0.14);
+			color: #ffefc2;
+		}
+		.brand-pill.archaeo:hover {
+			background: rgba(246, 196, 88, 0.26);
+			border-color: #ffd97d;
+		}
+		.brand-pill.archaeo[aria-expanded="true"] {
+			background: rgba(246, 196, 88, 0.32);
+			border-color: #ffe39b;
+			color: #fffdf5;
+			box-shadow: 0 0 15px rgba(246, 196, 88, 0.35);
+		}
+
+		/* Panel Museístico Logro 2: Fragmentos NAM Atenas + Lector Epigráfico (Modern Web Guidance Tabs) */
+		.archaeo-panel {
+			position: fixed;
+			z-index: 16;
+			top: 86px;
+			right: 16px;
+			width: min(520px, calc(100vw - 32px));
+			max-height: calc(100vh - 190px);
+			overflow-y: auto;
+			padding: 15px 17px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			background: rgba(8, 12, 26, 0.94);
+			border-color: rgba(244, 216, 138, 0.55);
+			box-shadow: 0 18px 46px rgba(0, 0, 0, 0.74), 0 0 28px rgba(244, 216, 138, 0.14);
+		}
+		.archaeo-panel[hidden], body.xr-active .archaeo-panel { display: none !important; }
+		.archaeo-tablist {
+			display: flex;
+			overflow-x: auto;
+			gap: 6px;
+			border-block-end: 1px solid rgba(244, 216, 138, 0.22);
+		}
+		.archaeo-tab {
+			position: relative;
+			flex: none;
+			font: 600 0.80rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-block-size: 36px;
+			padding: 7px 12px 9px;
+			border: 0;
+			background: transparent;
+			color: rgba(238, 242, 250, 0.74);
+			cursor: pointer;
+			transition: color 0.15s;
+		}
+		.archaeo-tab:hover { color: #fff8e6; }
+		.archaeo-tab[aria-selected="true"] {
+			color: var(--gold);
+		}
+		.archaeo-tab[aria-selected="true"]::after {
+			content: "";
+			position: absolute;
+			inset: auto 0 0;
+			border-block-end: 3px solid var(--gold);
+		}
+		.archaeo-panels-grid {
+			display: grid;
+		}
+		.archaeo-panels-grid > [role="tabpanel"] {
+			grid-area: 1 / 1;
+		}
+		.tab-pane-inner {
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			padding-block-start: 4px;
+		}
+		.chip-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+		.arch-chip {
+			--chip-c: #f4d88a;
+			font: 600 0.75rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-block-size: 29px;
+			padding: 5px 10px;
+			border-radius: 999px;
+			border: 1px solid color-mix(in srgb, var(--chip-c) 48%, transparent);
+			background: rgba(255, 255, 255, 0.05);
+			color: #eef4ff;
+			cursor: pointer;
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			transition: background 0.15s, border-color 0.15s, transform 0.15s;
+		}
+		.arch-chip:hover {
+			background: color-mix(in srgb, var(--chip-c) 22%, transparent);
+			border-color: var(--chip-c);
+			transform: translateY(-1px);
+		}
+		.arch-chip[aria-pressed="true"] {
+			background: color-mix(in srgb, var(--chip-c) 32%, rgba(12, 18, 36, 0.9));
+			border-color: var(--chip-c);
+			color: #fffdf6;
+			box-shadow: 0 0 12px color-mix(in srgb, var(--chip-c) 36%, transparent);
+		}
+		.chip-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--chip-c);
+			box-shadow: 0 0 6px var(--chip-c);
+		}
+		.dossier-card {
+			padding: 11px 13px;
+			border-radius: 12px;
+			background: rgba(14, 23, 46, 0.68);
+			border: 1px solid rgba(244, 216, 138, 0.25);
+			border-left: 3px solid var(--frag-accent, #f4d88a);
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+		.dossier-inv {
+			font-size: 0.71rem;
+			font-weight: 700;
+			letter-spacing: 0.06em;
+			text-transform: uppercase;
+			color: var(--frag-accent, #f4d88a);
+		}
+		.dossier-title {
+			margin: 0;
+			font: 700 0.94rem 'Noto Serif', Georgia, serif;
+			color: #fff6dc;
+		}
+		.dossier-stats {
+			font-size: 0.75rem;
+			font-weight: 600;
+			color: #7ef0b8;
+		}
+		.dossier-body {
+			margin: 0;
+			font-size: 0.80rem;
+			line-height: 1.47;
+			color: rgba(238, 242, 250, 0.93);
+		}
+		.dossier-cite {
+			font-size: 0.72rem;
+			font-style: italic;
+			color: rgba(212, 222, 240, 0.72);
+		}
+		.stele-card {
+			padding: 12px 14px;
+			border-radius: 12px;
+			background: linear-gradient(180deg, rgba(24, 20, 14, 0.82), rgba(11, 16, 32, 0.88));
+			border: 1px solid rgba(244, 216, 138, 0.38);
+			display: flex;
+			flex-direction: column;
+			gap: 7px;
+		}
+		.stele-badge {
+			font-size: 0.71rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: #7ef0b8;
+		}
+		.stele-greek {
+			margin: 0;
+			font: 700 1.08rem 'Noto Serif', Georgia, serif;
+			letter-spacing: 0.05em;
+			color: #ffe294;
+			text-shadow: 0 0 14px rgba(244, 216, 138, 0.28);
+			word-break: break-word;
+		}
+		.stele-translit {
+			font-size: 0.77rem;
+			font-style: italic;
+			color: #9ee4ff;
+		}
+		.stele-translation {
+			margin: 0;
+			font-size: 0.81rem;
+			line-height: 1.46;
+			color: #f4f7ff;
+		}
+		.stele-detail {
+			margin: 0;
+			font-size: 0.76rem;
+			line-height: 1.42;
+			color: rgba(220, 228, 245, 0.82);
+			padding-top: 5px;
+			border-top: 1px solid rgba(255, 255, 255, 0.09);
+		}
+		.epi-hint {
+			margin: 0;
+			font-size: 0.76rem;
+			line-height: 1.4;
+			color: rgba(235, 242, 255, 0.82);
+		}
+		.epi-actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 7px;
+			align-items: center;
+		}
+		.epi-btn {
+			font: 700 0.77rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-block-size: 32px;
+			padding: 6px 11px;
+			border-radius: 9px;
+			border: 1px solid rgba(244, 216, 138, 0.48);
+			background: rgba(244, 216, 138, 0.14);
+			color: #fff6dc;
+			cursor: pointer;
+			transition: background 0.15s, border-color 0.15s;
+		}
+		.epi-btn:hover { background: rgba(244, 216, 138, 0.28); border-color: var(--gold); }
+		.epi-btn.primary {
+			flex: 1;
+			border-color: rgba(104, 232, 255, 0.65);
+			background: linear-gradient(135deg, rgba(64, 218, 255, 0.25), rgba(244, 216, 138, 0.22));
+			color: #f0fdff;
+		}
+		.dock button.frag-btn[aria-pressed="true"] {
+			border-color: #f6c458;
+			background: rgba(246, 196, 88, 0.26);
+			color: #fff9e8;
+			box-shadow: 0 0 14px rgba(246, 196, 88, 0.30);
+		}
 
 		/* Selector de idioma accesible (ES | EN) */
 		.lang-switch {
@@ -646,7 +875,7 @@
 			.readout { text-align: left; }
 			.hint { display: none; }
 			#toasts { top: 128px; right: 12px; width: min(290px, calc(100vw - 24px)); }
-			.science-panel { top: 124px; left: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 220px); }
+			.science-panel, .archaeo-panel { top: 124px; left: 12px; right: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 220px); }
 		}
 	</style>
 </head>
@@ -696,12 +925,79 @@
 		</div>
 	</aside>
 
+	<!-- Panel Museístico Logro 2: Mapa 3D de Fragmentos (NAM Atenas X 15087) + Lector Epigráfico Interactivo -->
+	<aside class="card archaeo-panel" id="archaeoPanel" hidden aria-labelledby="archaeoTitle">
+		<div class="science-head">
+			<div>
+				<span class="science-kicker" id="archaeoKicker" style="color:#f6c458">Museo Arqueológico Nacional de Atenas · Inv. X 15087</span>
+				<h2 id="archaeoTitle">Mapa 3D de Fragmentos (A–G) y Lector Epigráfico</h2>
+			</div>
+			<button type="button" class="science-close" id="archaeoCloseBtn" data-action="archaeoPanel" title="Cerrar panel arqueológico (Esc)">✕</button>
+		</div>
+
+		<div class="archaeo-tablist" id="archaeoTablist" role="tablist" focusgroup="tablist nomemory" aria-label="Vistas de arqueología y epigrafía">
+			<button type="button" class="archaeo-tab" role="tab" id="tabBtnFragments" data-arch-tab="fragments" aria-selected="true" focusgroupstart>🏺 Fragmentos 3D (A–G)</button>
+			<button type="button" class="archaeo-tab" role="tab" id="tabBtnEpigraphy" data-arch-tab="epigraphy" aria-selected="false" tabindex="-1">📜 Lector Epigráfico</button>
+		</div>
+
+		<div class="archaeo-panels-grid">
+			<div role="tabpanel" id="tabPaneFragments" aria-labelledby="tabBtnFragments">
+				<div class="tab-pane-inner">
+					<div class="chip-row" id="fragmentChips" role="group" aria-label="Fragmentos del Museo de Atenas">
+						<button type="button" class="arch-chip" data-frag="all" style="--chip-c:#f4d88a" aria-pressed="false"><span class="chip-dot"></span><span id="fragChipAll">Mapa A–G</span></button>
+						<button type="button" class="arch-chip" data-frag="A" style="--chip-c:#f6c458" aria-pressed="false"><span class="chip-dot"></span><span id="fragChipA">Frag. A (27)</span></button>
+						<button type="button" class="arch-chip" data-frag="B" style="--chip-c:#4be8a5" aria-pressed="false"><span class="chip-dot"></span><span id="fragChipB">Frag. B (Metón)</span></button>
+						<button type="button" class="arch-chip" data-frag="C" style="--chip-c:#6ed2ff" aria-pressed="false"><span class="chip-dot"></span><span id="fragChipC">Frag. C (Zodiaco)</span></button>
+						<button type="button" class="arch-chip" data-frag="D" style="--chip-c:#ff7d69" aria-pressed="false"><span class="chip-dot"></span><span id="fragChipD">Frag. D (63)</span></button>
+						<button type="button" class="arch-chip" data-frag="EFG" style="--chip-c:#ce9eff" aria-pressed="false"><span class="chip-dot"></span><span id="fragChipEFG">Frag. E·F·G</span></button>
+					</div>
+
+					<div class="dossier-card" id="fragDossierCard">
+						<span class="dossier-inv" id="fragDossierInv">NAM Atenas · Inv. X 15087</span>
+						<h3 class="dossier-title" id="fragDossierTitle">Mapa Arqueológico Completo</h3>
+						<span class="dossier-stats" id="fragDossierStats">⚙ 30 ruedas físicas conservadas · 📐 82 fragmentos</span>
+						<p class="dossier-body" id="fragDossierBody"></p>
+						<span class="dossier-cite" id="fragDossierCite"></span>
+					</div>
+
+					<div class="epi-actions">
+						<button type="button" class="science-toggle-btn" id="btnFragToggle3D">🏺 Activar Mapa de Fragmentos 3D</button>
+					</div>
+				</div>
+			</div>
+
+			<div role="tabpanel" id="tabPaneEpigraphy" aria-labelledby="tabBtnEpigraphy" hidden="until-found">
+				<div class="tab-pane-inner">
+					<p class="epi-hint" id="epiHint">💡 Haz clic directamente sobre cualquier celda de la Espiral Metónica, glifo Σ/Η·ωρ del Saros, subdial de Juegos o línea del Parapegma en el bronce 3D, o elige una inscripción:</p>
+
+					<div class="chip-row" id="epiFeaturedChips"></div>
+
+					<div class="stele-card" id="epiSteleCard">
+						<span class="stele-badge" id="epiBadge">Fragmento B · Espiral Metónica</span>
+						<p class="stele-greek" id="epiGreek" lang="el">ΜΑΧΑΝΕΥΣ · ΕΤΟΣ Α</p>
+						<span class="stele-translit" id="epiTranslit">Machaneus · Year 1</span>
+						<p class="stele-translation" id="epiTranslation"></p>
+						<p class="stele-detail" id="epiDetail"></p>
+					</div>
+
+					<div class="epi-actions">
+						<button type="button" class="epi-btn primary" id="btnEpiWarp" hidden>⏱ Viajar a este instante</button>
+						<button type="button" class="epi-btn" id="btnEpiFaceFront">👁 Portada Frontal</button>
+						<button type="button" class="epi-btn" id="btnEpiFaceBack">👁 Espirales Traseras</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</aside>
+
 	<div class="hud">
 		<header class="card top">
 			<div class="brand">
 				<h1 id="brandTitle"><span lang="el">🏛️ ΘΟΛΟΣ ΑΡΧΙΜΗΔΟΥΣ</span> · Anticitera XR</h1>
 				<div class="brand-links">
 					<span id="brandSubtitle">Peristilo del Egeo</span>
+					<span>·</span>
+					<button type="button" class="brand-pill archaeo" id="btnArchaeoTop" data-action="archaeoPanel" aria-expanded="false" aria-controls="archaeoPanel" title="Explorar el Mapa 3D de Fragmentos del Museo de Atenas (A–G) y el Lector Epigráfico Interactivo de glifos del Saros y meses corintio-siracusanos (Atajo: F)">🏛️ Fragmentos (A–G) y Epigrafía ⓘ</button>
 					<span>·</span>
 					<button type="button" class="brand-pill" id="btnScienceTop" data-action="sciencePanel" aria-expanded="false" aria-controls="sciencePanel" title="Fuentes arqueológicas (AMRP 2006–2016, Iversen 2017, UCL 2021, Glasgow 2024) y límites de la reconstrucción (Atajo: I)">📜 Ciencia y Límites · AMRP / UCL ⓘ</button>
 					<span>·</span>
@@ -773,6 +1069,7 @@
 					<label for="explodeSlider" id="explodeLabel">⚙ Despiece</label>
 					<input type="range" id="explodeSlider" class="arch-slider" min="0" max="100" step="1" value="0" aria-valuetext="0%">
 				</div>
+				<button type="button" class="frag-btn" data-action="cycleFragment" id="btnFragDock" aria-pressed="false" title="Mapa 3D de Fragmentos del Museo de Atenas y Lector Epigráfico (Atajo: F)">🏛️ Frag. A–G</button>
 				<button type="button" class="evidence-btn" data-action="evidence" id="btnEvidence" aria-pressed="false" title="Colorear piezas físicas conservadas frente a deducciones epigráficas e hipótesis mecánicas (Atajo: C)">🏺 Evidencia</button>
 				<button type="button" data-action="xray" id="btnXray" aria-pressed="false">🔬 Rayos X</button>
 				<button type="button" data-action="finish" id="btnFinish">✨ Oro Forjado</button>
@@ -807,6 +1104,6 @@
 		</main>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261219a"></script>
+	<script type="module" src="./js/main.js?v=20261219b"></script>
 </body>
 </html>
