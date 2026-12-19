@@ -38,10 +38,12 @@ export class SoundEngine {
 		this.voicePanner = null;
 		this.voiceData = null;
 		this.pendingVoiceEl = null;
+		this.unlockedByGesture = false;
 	}
 
 	ensure() {
 		if (this.ctx) return this.ctx;
+		if (!this.unlockedByGesture) return null;
 		const AC = window.AudioContext || window.webkitAudioContext;
 		if (!AC) return null;
 		const ctx = (this.ctx = new AC());
@@ -150,7 +152,9 @@ export class SoundEngine {
 		return ctx;
 	}
 
-	resume() {
+	resume(fromUserGesture = false) {
+		if (fromUserGesture) this.unlockedByGesture = true;
+		if (!this.unlockedByGesture) return;
 		const ctx = this.ensure();
 		if (ctx && ctx.state === 'suspended') {
 			ctx.resume().then(() => {
@@ -319,6 +323,10 @@ export class SoundEngine {
 	/** Conecta un elemento HTMLAudioElement al bus espacial HRTF + analizador espectral del holograma. */
 	connectVoiceElement(audioEl) {
 		if (!audioEl || audioEl.__archConnected) return;
+		if (!this.unlockedByGesture) {
+			this.pendingVoiceEl = audioEl;
+			return;
+		}
 		const ctx = this.ensure();
 		if (!ctx) return;
 		if (ctx.state !== 'running') {

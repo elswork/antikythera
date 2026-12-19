@@ -9,20 +9,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	AntikytheraModel, EventEngine, JD_START, J2000, RATES, YEAR, TAU,
 	formatDate, calToJD
-} from './cosmos.js';
-import { Mechanism, EXTRACT_Z } from './mechanism.js';
-import { Tholos, SITE } from './tholos.js';
-import { CelestialHerald } from './herald.js';
-import { SpatialConsole } from './console3d.js';
-import { SoundEngine } from './audio.js';
-import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js';
+} from './cosmos.js?v=20261219c';
+import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219c';
+import { Tholos, SITE } from './tholos.js?v=20261219c';
+import { CelestialHerald } from './herald.js?v=20261219c';
+import { SpatialConsole } from './console3d.js?v=20261219c';
+import { SoundEngine } from './audio.js?v=20261219c';
+import { ArchimedesHologram, MASTERCLASS_STEPS } from './hologram.js?v=20261219c';
 import {
 	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
 	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
 	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
 	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
-} from './epigraphy.js';
-import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js';
+} from './epigraphy.js?v=20261219c';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219c';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -31,8 +31,9 @@ try {
 } catch { /* sin almacenamiento */ }
 
 const unlockAudio = (e) => {
+	sound.unlockedByGesture = true;
 	if (e?.target?.closest?.('#btnMusic')) return;
-	sound.resume();
+	sound.resume(true);
 	const closingTour = e?.target?.closest?.('[data-tour-cmd="close"], [data-action="masterclass"]');
 	if (!closingTour && hologram?.waitingAudioUnlock) {
 		hologram.unlockBlockedAudio();
@@ -480,7 +481,12 @@ function renderFragmentDossier() {
 	const title = $('fragDossierTitle');
 	if (title) title.textContent = info.title;
 	const stats = $('fragDossierStats');
-	if (stats) stats.textContent = t('fragStatsFmt')(info.gearsCount ?? 30, info.dims);
+	if (stats) {
+		const fmt = t('fragStatsFmt');
+		stats.textContent = typeof fmt === 'function'
+			? fmt(info.gearsCount ?? 30, info.dims)
+			: `⚙ ${info.gearsCount ?? 30} · 📐 ${info.dims || ''}`;
+	}
 	const body = $('fragDossierBody');
 	if (body) body.textContent = info.summary;
 	const cite = $('fragDossierCite');
@@ -773,7 +779,10 @@ function syncDomButtons() {
 	const bfd = $('btnFragDock');
 	if (bfd) {
 		bfd.setAttribute('aria-pressed', String(mech.fragmentMode));
-		bfd.textContent = mech.fragmentMode ? t('btnFragDockActiveFmt')(mech.activeFragment) : t('btnFragDockIdle');
+		const fmt = t('btnFragDockActiveFmt');
+		bfd.textContent = mech.fragmentMode
+			? (typeof fmt === 'function' ? fmt(mech.activeFragment) : `🏛️ Frag.: ${mech.activeFragment}`)
+			: t('btnFragDockIdle');
 	}
 	const bf = $('btnFinish');
 	if (bf) bf.textContent = mech.finish === 'forged' ? t('btnFinishForged') : t('btnFinishWreck');

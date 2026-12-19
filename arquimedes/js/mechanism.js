@@ -17,9 +17,9 @@ import * as THREE from 'three';
 import {
 	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, METONIC_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
-} from './cosmos.js';
-import { FRAGMENTS, getFragmentForGear } from './epigraphy.js';
-import { isEn, pick, t } from './i18n.js';
+} from './cosmos.js?v=20261219c';
+import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261219c';
+import { isEn, pick, t } from './i18n.js?v=20261219c';
 
 /* ------------------------------------------------------------------ */
 /*  Coordenadas exactas de árboles (mm, origen en eje principal B)     */
