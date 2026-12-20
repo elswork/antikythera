@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { getLang, isEn, pick, t } from './i18n.js?v=20261219f';
+import { getLang, isEn, pick, t } from './i18n.js?v=20261220a';
 
 const TAU = Math.PI * 2;
 const SERIF = '"Noto Serif", "Playfair Display", Georgia, serif';
@@ -993,10 +993,227 @@ export const ACT3_STEPS = [
 	})
 ];
 
+/* ------------------------------------------------------------------ */
+/*  Acto IV: 2.100 Años de Computación Transparente y Legado Abierto   */
+/* ------------------------------------------------------------------ */
+export const ACT4_STEPS = [
+	biStep({
+		id: 'act4-01',
+		roman: 'I',
+		gr: 'ΣΦΑΙΡΑ ΑΡΧΙΜΗΔΟΥΣ · ΚΙΚΕΡΩΝ (212 A.C.)',
+		es: {
+			title: '212 a.C.: Las Esferas de Siracusa y el Testimonio de Cicerón',
+			shortTitle: 'Acto IV · I: Las Esferas de Cicerón (212 a.C.)',
+			audio: './audio/act4-01.mp3',
+			fallbackDuration: 43.94,
+			segments: [
+				{ at: 0.0, text: 'Cuando Siracusa cayó en el año doscientos doce antes de nuestra era, el general romano Marcelo se llevó a Roma como único botín personal dos esferas celestes mecánicas salidas de mis manos.' },
+				{ at: 0.44, text: 'Un siglo más tarde, Marco Tulio Cicerón relató maravillado cómo aquel bronce reproducía con un solo giro los caminos desiguales del Sol, la Luna y los cinco planetas: por primera vez, una ley matemática se volvía tangible.' }
+			]
+		},
+		en: {
+			title: '212 BC: The Spheres of Syracuse & Cicero’s Witness',
+			shortTitle: 'Act IV · I: Cicero’s Spheres (212 BC)',
+			audio: './audio/en/act4-01.mp3',
+			fallbackDuration: 34.63,
+			segments: [
+				{ at: 0.0, text: 'When Syracuse fell in 212 BC, the Roman general Marcellus claimed as his sole personal spoils two mechanical celestial spheres crafted by my own hands.' },
+				{ at: 0.44, text: 'Over a century later, Marcus Tullius Cicero marvelled at how a single revolution in bronze reproduced the unequal motions of the Sun, the Moon, and the five planets: for the first time in history, mathematical law had become tangible.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 1.95,
+				rotY: 0.28,
+				caseState: 'extracted',
+				finish: 'forged',
+				ctScan: false,
+				fragment: 'off',
+				pinOffsetMm: 1.1,
+				retroPlanet: 'off',
+				labOpen: false,
+				train: 'solar',
+				xray: false,
+				explode: 0.14,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [0.36, 2.26, 2.28], target: [0.06, 1.36, 0.18] },
+				target: biTarget('crank', '🏛️ Un solo giro mueve el Sol, la Luna y 5 planetas (Cicerón)', '🏛️ One revolution drives Sun, Moon & 5 planets (Cicero)')
+			},
+			{
+				at: 0.44,
+				atEs: 0.44,
+				atEn: 0.44,
+				rotY: 0.56,
+				train: 'cosmos',
+				explode: 0.34,
+				cam: { pos: [-0.46, 2.24, 2.16], target: [0.02, 1.36, 0.24] },
+				target: biTarget('gear', '🪐 De Re Publica I.14 · Ley matemática hecha bronce', '🪐 De Re Publica I.14 · Mathematical law cast in bronze', 'cosmos_sun63')
+			}
+		]
+	}),
+	biStep({
+		id: 'act4-02',
+		roman: 'II',
+		gr: 'ΒΥΖΑΝΤΙΟΝ · ΑΛ-ΜΠΙΡΟΥΝΙ · ΑΣΤΡΑΡΙΟΝ',
+		es: {
+			title: 'El Hilo Dorado: De Bizancio y Al-Biruni al Astrarium de Dondi',
+			shortTitle: 'Acto IV · II: Bizancio, Al-Biruni y Dondi',
+			audio: './audio/act4-02.mp3',
+			fallbackDuration: 43.58,
+			segments: [
+				{ at: 0.0, text: 'Al hundirse la nave de Anticitera hacia el año sesenta antes de nuestra era, pareció perderse para siempre la cumbre de aquella mecánica diferencial. Sin embargo, un hilo subterráneo mantuvo viva la llama.' },
+				{ at: 0.48, text: 'Desde el calendario bizantino de engranajes del siglo sexto y el astrolabio mecánico descrito por Al-Biruni hacia el año mil, hasta el Astrarium europeo de Giovanni Dondi en el siglo catorce, el sueño de computar el cielo renació en cada civilización.' }
+			]
+		},
+		en: {
+			title: 'The Golden Thread: Byzantium, Al-Biruni & Dondi’s Astrarium',
+			shortTitle: 'Act IV · II: Byzantium, Al-Biruni & Dondi',
+			audio: './audio/en/act4-02.mp3',
+			fallbackDuration: 33.84,
+			segments: [
+				{ at: 0.0, text: 'When the Antikythera vessel sank around 60 BC, the pinnacle of Hellenistic differential gearing seemed lost to the abyss. Yet a hidden thread kept the tradition alive.' },
+				{ at: 0.42, text: 'From the sixth-century Byzantine geared sundial-calendar and Abu Rayhan al-Biruni’s geared astrolabe around the year one thousand, to Giovanni Dondi’s fourteenth-century Astrarium, the quest to compute the heavens endured across civilizations.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: 0.82,
+				caseState: 'extracted',
+				finish: 'shipwreck',
+				train: 'lunar',
+				xray: false,
+				explode: 0.36,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [-0.56, 2.22, 2.08], target: [0.0, 1.35, 0.22] },
+				target: biTarget('gear', '🌊 60 a.C. → s. VI d.C. · Tradición de ruedas dentadas', '🌊 60 BC → 6th c. AD · Surviving geared-calendar lineage', 'd2')
+			},
+			{
+				at: 0.46,
+				atEs: 0.48,
+				atEn: 0.42,
+				finish: 'forged',
+				rotY: 0.38,
+				train: 'metonic',
+				explode: 0.22,
+				cam: { pos: [0.26, 2.16, 2.04], target: [0.02, 1.36, 0.28] },
+				target: biTarget('moonBall', '✨ Al-Biruni (~1000 d.C.) y Giovanni Dondi (1364)', '✨ Al-Biruni (~AD 1000) & Giovanni Dondi (1364)')
+			}
+		]
+	}),
+	biStep({
+		id: 'act4-03',
+		roman: 'III',
+		gr: 'ΑΛΓΟΡΙΘΜΟΣ ΔΙΑΦΑΝΗΣ · ΕΠΙΣΤΗΜΗ ΑΝΟΙΚΤΗ',
+		es: {
+			title: 'Computación Transparente: Cuando Cada Diente es Auditable',
+			shortTitle: 'Acto IV · III: Computación Transparente',
+			audio: './audio/act4-03.mp3',
+			fallbackDuration: 45.98,
+			segments: [
+				{ at: 0.0, text: 'Contempla ahora el mecanismo abierto de par en par. A diferencia de los oráculos opacos, aquí no existe caja negra: cada proporción, desde doscientos cincuenta y cuatro entre diecinueve hasta doscientos veintitrés, está tallada a la vista en dientes que cualquiera puede contar y auditar.' },
+				{ at: 0.69, text: 'Esa transparencia radical, que distingue con honestidad qué bronce sobrevivió al mar y qué parte es hipótesis científica, constituye la lección más actual de Grecia para la era de los algoritmos.' }
+			]
+		},
+		en: {
+			title: 'Transparent Computation: Every Tooth Open to Audit',
+			shortTitle: 'Act IV · III: Transparent Computation',
+			audio: './audio/en/act4-03.mp3',
+			fallbackDuration: 39.24,
+			segments: [
+				{ at: 0.0, text: 'Behold the mechanism unfolded in full transparency. Unlike an opaque oracle, there is no black box here: every ratio, from 254 over 19 to 223, is cut openly into bronze teeth that any observer may count, test, and verify.' },
+				{ at: 0.63, text: 'This radical auditability—honestly distinguishing surviving archaeological bronze from testable scientific hypothesis—is antiquity’s most vital lesson for our own age of algorithms.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.02,
+				rotY: 0.78,
+				caseState: 'extracted',
+				train: 'all',
+				xray: true,
+				explode: 0.86,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [-0.68, 2.38, 2.46], target: [0.04, 1.36, 0.22] },
+				target: biTarget('gear', '🔬 Sin caja negra · Proporciones 254/19 y 223 a la vista', '🔬 Zero black box · Ratios 254/19 & 223 open to inspection', 'e3')
+			},
+			{
+				at: 0.66,
+				atEs: 0.69,
+				atEn: 0.63,
+				xray: false,
+				evidence: true,
+				rotY: 0.62,
+				explode: 0.52,
+				cam: { pos: [-0.52, 2.28, 2.24], target: [0.02, 1.36, 0.22] },
+				target: biTarget('gear', '🟢 Evidencia física vs. 🔵 Hipótesis científica auditable', '🟢 Physical evidence vs. 🔵 Testable scientific hypothesis', 'b1')
+			}
+		]
+	}),
+	biStep({
+		id: 'act4-04',
+		roman: 'IV',
+		gr: 'ΛΑΜΠΑΣ ΣΥΡΑΚΟΥΣΩΝ ΚΑΙ ΑΝΤΙΚΥΘΗΡΩΝ',
+		es: {
+			title: 'La Antorcha Abierta: Cita y Comparte tu Instante del Cosmos',
+			shortTitle: 'Acto IV · IV: La Antorcha Abierta',
+			audio: './audio/act4-04.mp3',
+			fallbackDuration: 41.40,
+			segments: [
+				{ at: 0.0, text: 'Veintiún siglos nos contemplan bajo esta cúpula del Egeo, donde pasado y futuro dialogan de igual a igual. Cada época que interroga al firmamento con rigor y apertura engrandece la libertad humana.' },
+				{ at: 0.56, text: 'Ahora puedes capturar y compartir mediante un enlace permanente cualquier fecha, eclipse, fragmento o experimento que hayas descubierto aquí. La antorcha de Siracusa y Anticitera queda en tus manos.' }
+			]
+		},
+		en: {
+			title: 'The Open Torch: Cite & Share Your Moment of the Cosmos',
+			shortTitle: 'Act IV · IV: The Open Torch',
+			audio: './audio/en/act4-04.mp3',
+			fallbackDuration: 35.42,
+			segments: [
+				{ at: 0.0, text: 'Twenty-one centuries meet beneath this Aegean dome, uniting ancient geometry with open digital inquiry. Every generation that questions the cosmos with rigour and candour enlarges human understanding.' },
+				{ at: 0.53, text: 'You may now capture and share a permanent citation link to any celestial date, eclipse, fragment, or experiment you explore here. The torch of Syracuse and Antikythera is yours to carry forward.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: 0.42,
+				caseState: 'extracted',
+				evidence: false,
+				finish: 'forged',
+				train: 'all',
+				xray: false,
+				explode: 0.28,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [0.46, 2.34, 2.46], target: [0.08, 1.40, 0.10] },
+				target: biTarget('egypt', '🏛️ 2.100 años de ciencia abierta · Siracusa y Anticitera', '🏛️ 2,100 years of open inquiry · Syracuse & Antikythera')
+			},
+			{
+				at: 0.54,
+				atEs: 0.56,
+				atEn: 0.53,
+				rotY: 0.30,
+				explode: 0.12,
+				cam: { pos: [0.54, 2.42, 2.50], target: [0.18, 1.38, 0.08] },
+				target: biTarget('crank', '🔗 Pulsa «Citar / Compartir» (U) o toma la manivela', '🔗 Click “Cite / Share” (U) or take the crank in hand')
+			}
+		]
+	})
+];
+
 export const MASTERCLASS_ACTS = {
 	act1: { id: 'act1', roman: 'I', totalRoman: 'VIII', steps: MASTERCLASS_STEPS },
 	act2: { id: 'act2', roman: 'II', totalRoman: 'VI', steps: ACT2_STEPS },
-	act3: { id: 'act3', roman: 'III', totalRoman: 'IV', steps: ACT3_STEPS }
+	act3: { id: 'act3', roman: 'III', totalRoman: 'IV', steps: ACT3_STEPS },
+	act4: { id: 'act4', roman: 'IV', totalRoman: 'IV', steps: ACT4_STEPS }
 };
 
 /* ------------------------------------------------------------------ */
@@ -1258,7 +1475,7 @@ export class ArchimedesHologram {
 	}
 
 	toggleAct() {
-		const order = ['act1', 'act2', 'act3'];
+		const order = ['act1', 'act2', 'act3', 'act4'];
 		const next = order[(order.indexOf(this.actId) + 1) % order.length];
 		this.setAct(next, true);
 	}
@@ -1802,7 +2019,12 @@ export class ArchimedesHologram {
 		this.cartButtons = [
 			{
 				id: 'switchAct',
-				label: this.actId === 'act1' ? t('holoCartSwitchAct2') : this.actId === 'act2' ? t('holoCartSwitchAct3') : t('holoCartSwitchAct1'),
+				label: {
+					act1: t('holoCartSwitchAct2'),
+					act2: t('holoCartSwitchAct3'),
+					act3: t('holoCartSwitchAct4'),
+					act4: t('holoCartSwitchAct1')
+				}[this.actId] || t('holoCartSwitchAct2'),
 				x: W - 194,
 				y: 24,
 				w: 160,

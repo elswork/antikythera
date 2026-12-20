@@ -8,21 +8,28 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	AntikytheraModel, EventEngine, JD_START, J2000, RATES, YEAR, TAU,
-	PLANETS, JD_SAROS_EPOCH, SAROS_DAYS, formatDate, calToJD
-} from './cosmos.js?v=20261219f';
-import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219f';
-import { Tholos, SITE } from './tholos.js?v=20261219f';
-import { CelestialHerald } from './herald.js?v=20261219f';
-import { SpatialConsole } from './console3d.js?v=20261219f';
-import { SoundEngine } from './audio.js?v=20261219f';
-import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, ACT3_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261219f';
+	TRAINS, PLANETS, JD_SAROS_EPOCH, SAROS_DAYS, formatDate, calToJD, jdToCal
+} from './cosmos.js?v=20261220a';
+import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261220a';
+import { Tholos, SITE } from './tholos.js?v=20261220a';
+import { CelestialHerald } from './herald.js?v=20261220a';
+import { SpatialConsole } from './console3d.js?v=20261220a';
+import { SoundEngine } from './audio.js?v=20261220a';
+import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, ACT3_STEPS, ACT4_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261220a';
 import {
 	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
 	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
 	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
 	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
-} from './epigraphy.js?v=20261219f';
-import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219f';
+} from './epigraphy.js?v=20261220a';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261220a';
+import {
+	formatIsoHistoricalDate,
+	encodeScenePermalink,
+	copyScenePermalink,
+	registerExhibition
+} from '../engine/tholos-xr-sdk.js?v=20261220a';
+import { ANTIKYTHERA_MANIFEST } from '../engine/antikythera.manifest.js?v=20261220a';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -307,6 +314,45 @@ const actions = {
 	},
 	labPanel: () => {
 		setLabPanelOpen(!sim.labPanel);
+	},
+	shareScene: async () => {
+		const url = encodeScenePermalink(location.href, {
+			lang: getLang(),
+			isoDate: formatIsoHistoricalDate(jdToCal(sim.jd)),
+			tourActive: !!hologram?.active,
+			actId: hologram?.actId || 'act1',
+			stepIdx: hologram?.stepIdx || 0,
+			caseState: mech?.caseState,
+			explode: mech?.explodeTarget,
+			xray: !!mech?.xray,
+			evidence: !!mech?.evidenceMode,
+			fragmentMode: !!mech?.fragmentMode,
+			activeFragment: mech?.activeFragment,
+			train: mech?.activeTrain,
+			pinOffsetMm: model.pinOffsetMm,
+			retroPlanet: sim.activeRetro?.planetId || 'off',
+			labOpen: !!sim.labPanel
+		});
+		await copyScenePermalink(url);
+		sound.playGearTick(0.75);
+		const btn = $('btnShareTop');
+		if (btn) {
+			btn.textContent = t('btnShareTopCopied');
+			clearTimeout(btn._copyTimer);
+			btn._copyTimer = setTimeout(() => {
+				btn.textContent = t('btnShareTop');
+			}, 2200);
+		}
+		herald?.push({
+			pri: 3,
+			kind: 'cycle',
+			jd: sim.jd,
+			title: t('shareToastTitle'),
+			gr: t('shareToastGr'),
+			detail: t('shareToastDetail'),
+			color: '#72ecff'
+		});
+		return url;
 	},
 	selectFragment: (fragId) => {
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
@@ -856,6 +902,8 @@ function applyDomTranslations() {
 	setTxt('brandSubtitle', 'brandSubtitle');
 	setTxt('btnScienceTop', 'btnScienceTop');
 	setTitle('btnScienceTop', 'btnScienceTopTitle');
+	setTxt('btnShareTop', 'btnShareTop');
+	setTitle('btnShareTop', 'btnShareTopTitle');
 	setTxt('btnArchaeoTop', 'btnArchaeoTop');
 	setTitle('btnArchaeoTop', 'btnArchaeoTopTitle');
 	setTxt('btnLabTop', 'btnLabTop');
@@ -893,6 +941,8 @@ function applyDomTranslations() {
 	setTitle('btnAct2', 'act2TitleAttr');
 	setTxt('btnAct3', 'act3Tab');
 	setTitle('btnAct3', 'act3TitleAttr');
+	setTxt('btnAct4', 'act4Tab');
+	setTitle('btnAct4', 'act4TitleAttr');
 	const ta = $('tourAvatar');
 	if (ta) ta.alt = t('tourAvatarAlt');
 	setTxt('btnUnlockVoice', 'btnUnlockVoice');
@@ -1756,6 +1806,7 @@ window.addEventListener('keydown', (e) => {
 		f: 'archaeoPanel',
 		i: 'sciencePanel',
 		c: 'evidence',
+		u: 'shareScene',
 		g: 'lang',
 		ArrowRight: 'faster',
 		ArrowLeft: 'slower',
@@ -2026,6 +2077,13 @@ function applyUrlParams() {
 		if (match) selectEpigraphyBuilder(match.key, match.build, true);
 	}
 	if (q.get('avisos') === '0' || q.get('alerts') === '0') { sim.notifications = false; herald.setEnabled(false); }
+	const trainParam = q.get('tren') || q.get('train');
+	if (trainParam && TRAINS[trainParam]) actions.setTrain(trainParam);
+	if (q.has('pin')) setPinOffsetValue(Number(q.get('pin')));
+	const retroParam = (q.get('retro') || '').toLowerCase();
+	if (retroParam && PLANETS.some((p) => p.id === retroParam)) {
+		activateRetrogradeExperiment(retroParam, true);
+	}
 	const labParam = q.get('lab') || q.get('laboratorio');
 	if (labParam === '1') setLabPanelOpen(true);
 	const actoParam = (q.get('acto') || q.get('act') || '').trim().toLowerCase();
@@ -2033,6 +2091,8 @@ function applyUrlParams() {
 		hologram.actId = 'act2';
 	} else if (hologram && (actoParam === '3' || actoParam === 'iii' || actoParam === 'act3')) {
 		hologram.actId = 'act3';
+	} else if (hologram && (actoParam === '4' || actoParam === 'iv' || actoParam === 'act4')) {
+		hologram.actId = 'act4';
 	}
 	const pasoRaw = Number(q.get('paso') || q.get('step') || 1);
 	const initialStep = Number.isFinite(pasoRaw) && pasoRaw >= 1 ? Math.floor(pasoRaw - 1) : 0;
@@ -2205,6 +2265,15 @@ async function init() {
 	buildXRInputs();
 	applyUrlParams();
 	applyDomTranslations();
+
+	registerExhibition(ANTIKYTHERA_MANIFEST, {
+		getSim: () => sim,
+		model,
+		getMech: () => mech,
+		getTholos: () => tholos,
+		getHologram: () => hologram,
+		shareScene: () => actions.shareScene()
+	});
 
 	onLangChange(() => {
 		applyDomTranslations();
