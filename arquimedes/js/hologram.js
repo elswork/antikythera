@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { getLang, isEn, pick, t } from './i18n.js?v=20261219e';
+import { getLang, isEn, pick, t } from './i18n.js?v=20261219f';
 
 const TAU = Math.PI * 2;
 const SERIF = '"Noto Serif", "Playfair Display", Georgia, serif';
@@ -77,6 +77,8 @@ export const MASTERCLASS_STEPS = [
 				finish: 'shipwreck',
 				ctScan: false,
 				fragment: 'off',
+				pinOffsetMm: 1.1,
+				retroPlanet: 'off',
 				train: 'all',
 				xray: false,
 				explode: 0,
@@ -494,6 +496,8 @@ export const ACT2_STEPS = [
 				xray: false,
 				ctScan: false,
 				fragment: 'off',
+				pinOffsetMm: 1.1,
+				retroPlanet: 'off',
 				explode: 0,
 				speedIdx: 3,
 				playing: true,
@@ -768,9 +772,231 @@ export const ACT2_STEPS = [
 	})
 ];
 
+/* ------------------------------------------------------------------ */
+/*  Acto III: Laboratorio Interactivo de Mecánica Celeste              */
+/* ------------------------------------------------------------------ */
+export const ACT3_STEPS = [
+	biStep({
+		id: 'act3-01',
+		roman: 'I',
+		gr: 'ΣΩΖΕΙΝ ΤΑ ΦΑΙΝΟΜΕΝΑ · ΠΛΑΤΩΝ',
+		es: {
+			title: 'El Desafío de Platón: Salvar las Apariencias con Bronce',
+			shortTitle: 'Acto III · I: El Desafío de Platón',
+			audio: './audio/act3-01.mp3',
+			fallbackDuration: 42.36,
+			segments: [
+				{ at: 0.0, text: 'Bienvenido al Laboratorio de Mecánica Celeste. Platón lanzó a los geómetras griegos un desafío formidable: explicar el errático vagabundeo de la Luna y los planetas combinando únicamente movimientos circulares uniformes.' },
+				{ at: 0.53, text: 'Aquí comprobarás con tus propias manos cómo nuestros talleres transformaron esa geometría pura en dientes de bronce: variando excentricidades, trazando lazos retrógrados y verificando eclipses a través de veintiún siglos.' }
+			]
+		},
+		en: {
+			title: 'Plato’s Challenge: Saving the Appearances in Bronze',
+			shortTitle: 'Act III · I: Plato’s Challenge',
+			audio: './audio/en/act3-01.mp3',
+			fallbackDuration: 36.60,
+			segments: [
+				{ at: 0.0, text: 'Welcome to the Celestial Mechanics Laboratory. Plato set Greek geometers a formidable challenge: to account for the wandering speed of the Moon and planets by combining uniform circular motions alone.' },
+				{ at: 0.47, text: 'Here you will test with your own hands how Hellenistic workshops turned pure geometry into bronze teeth: varying lunar eccentricity, tracing planetary retrograde loops, and testing eclipse predictions across twenty-one centuries.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: 0.54,
+				caseState: 'extracted',
+				finish: 'forged',
+				ctScan: false,
+				fragment: 'off',
+				pinOffsetMm: 1.1,
+				retroPlanet: 'off',
+				train: 'all',
+				xray: false,
+				explode: 0.24,
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [-0.42, 2.30, 2.28], target: [0.04, 1.36, 0.22] },
+				target: biTarget('gear', '⚗️ Geometría Circular Uniforme en Bronce (b1)', '⚗️ Uniform Circular Geometry in Bronze (b1)', 'b1')
+			},
+			{
+				at: 0.50,
+				atEs: 0.53,
+				atEn: 0.47,
+				rotY: 0.78,
+				explode: 0.40,
+				train: 'cosmos',
+				cam: { pos: [-0.52, 2.24, 2.12], target: [0.02, 1.36, 0.24] },
+				target: biTarget('gear', '🪐 Epiciclos y Excéntricas Helenísticas', '🪐 Hellenistic Epicycles & Eccentrics', 'cosmos_sun63')
+			}
+		]
+	}),
+	biStep({
+		id: 'act3-02',
+		roman: 'II',
+		gr: 'ΙΠΠΑΡΧΟΣ · ΕΚΚΕΝΤΡΟΝ 1,1 MM',
+		es: {
+			title: 'Experimento I: El Pasador de 1,1 mm de Hiparco (k1 / k2)',
+			shortTitle: 'Acto III · II: Anomalía de Hiparco (1,1 mm)',
+			audio: './audio/act3-02.mp3',
+			fallbackDuration: 46.70,
+			segments: [
+				{ at: 0.0, text: 'Primer experimento: la anomalía lunar de Hiparco. En el eje inferior del bastidor, la rueda k1 empuja a su gemela k2 mediante un diminuto pasador desplazado apenas un milímetro con uno respecto al centro.' },
+				{ at: 0.46, text: 'Observa qué ocurre al duplicar o anular esa excentricidad en el laboratorio: con un milímetro con uno, la aguja lunar se adelanta y atrasa casi seis grados frente a una Luna uniforme, reproduciendo con asombrosa exactitud su carrera entre el perigeo y el apogeo.' }
+			]
+		},
+		en: {
+			title: 'Experiment I: Hipparchus’ 1.1 mm Pin-and-Slot (k1 / k2)',
+			shortTitle: 'Act III · II: Hipparchus’ 1.1 mm Offset',
+			audio: './audio/en/act3-02.mp3',
+			fallbackDuration: 35.11,
+			segments: [
+				{ at: 0.0, text: 'First experiment: Hipparchus’ lunar anomaly. Deep on the lower arbor, gear k1 drives its twin k2 through a miniature pin offset by just 1.1 millimetres from the axis.' },
+				{ at: 0.47, text: 'Watch what happens as we vary that eccentricity: at 1.1 millimetres, the lunar pointer surges ahead and falls behind a uniform Moon by nearly six degrees, faithfully reproducing its true acceleration from perigee to apogee.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.08,
+				rotY: 0.94,
+				caseState: 'extracted',
+				train: 'lunar',
+				xray: false,
+				explode: 0.52,
+				pinOffsetMm: 1.1,
+				retroPlanet: 'off',
+				speedIdx: 5,
+				playing: true,
+				cam: { pos: [-0.60, 2.12, 1.94], target: [0.0, 1.34, 0.22] },
+				target: biTarget('gear', '⚙ Pasador Excéntrico k1/k2 · 1,1 mm original', '⚙ Eccentric Pin-and-Slot k1/k2 · 1.1 mm original', 'k1')
+			},
+			{
+				at: 0.46,
+				atEs: 0.46,
+				atEn: 0.47,
+				pinOffsetMm: 2.2,
+				rotY: 0.98,
+				explode: 0.56,
+				cam: { pos: [-0.56, 2.10, 1.88], target: [0.0, 1.34, 0.22] },
+				target: biTarget('gear', '⚡ Demostración: Excentricidad ×2 (2,2 mm → ±11,6°)', '⚡ Live Demo: 2× Eccentricity (2.2 mm → ±11.6°)', 'k2')
+			},
+			{
+				at: 0.78,
+				pinOffsetMm: 1.1,
+				rotY: 0.22,
+				explode: 0.12,
+				cam: { pos: [-0.18, 2.08, 2.04], target: [0.0, 1.38, 0.30] },
+				target: biTarget('moonBall', '🌗 Restaurado 1,1 mm · ±5,7° anomalía de Hiparco', '🌗 Restored 1.1 mm · ±5.7° Hipparchus anomaly')
+			}
+		]
+	}),
+	biStep({
+		id: 'act3-03',
+		roman: 'III',
+		gr: 'ΑΡΗΣ · ΣΤΗΡΙΓΜΟΣ ΚΑΙ ΠΡΟΠΟΔΙΣΜΟΣ',
+		es: {
+			title: 'Experimento II: El Lazo Retrógrado de Marte (133 / 284)',
+			shortTitle: 'Acto III · III: Lazo Retrógrado de Marte',
+			audio: './audio/act3-03.mp3',
+			fallbackDuration: 44.42,
+			segments: [
+				{ at: 0.0, text: 'Segundo experimento: las estaciones y retrogradaciones planetarias. Durante meses Marte avanza hacia oriente entre las constelaciones, pero al acercarse a la oposición parece detenerse, retroceder y trazar un lazo luminoso en el cielo.' },
+				{ at: 0.51, text: 'Mira el tren frontal reconstruido con ciento treinta y tres ciclos sinódicos en doscientos ochenta y cuatro años: cuando el epiciclo resta velocidad al deferente, la aguja de bronce invierte su giro exactamente igual que el planeta rojo bajo la cúpula.' }
+			]
+		},
+		en: {
+			title: 'Experiment II: Mars’ Epicyclic Retrograde Loop (133 / 284)',
+			shortTitle: 'Act III · III: Mars’ Retrograde Loop',
+			audio: './audio/en/act3-03.mp3',
+			fallbackDuration: 35.95,
+			segments: [
+				{ at: 0.0, text: 'Second experiment: planetary stations and retrograde motion. For months Mars marches eastward through the constellations, yet near opposition it appears to halt, reverse course, and trace a fiery loop across the sky.' },
+				{ at: 0.49, text: 'Observe the front planetary train geared for 133 synodic cycles in 284 years: when the epicycle’s backward sweep overtakes the deferent, the bronze pointer reverses direction in unison with the Red Planet overhead.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: 0.34,
+				caseState: 'extracted',
+				train: 'cosmos',
+				xray: false,
+				explode: 0.22,
+				pinOffsetMm: 1.1,
+				retroPlanet: 'mars',
+				cam: { pos: [0.34, 2.20, 2.38], target: [0.02, 1.54, -0.06] },
+				target: biTarget('pointer', '🔴 Lazo Retrógrado de Marte (Estación I → II)', '🔴 Mars Retrograde S-Loop (Station I → II)', 'mars')
+			},
+			{
+				at: 0.50,
+				atEs: 0.51,
+				atEn: 0.49,
+				rotY: 0.54,
+				explode: 0.40,
+				cam: { pos: [-0.42, 2.22, 2.12], target: [0.0, 1.36, 0.26] },
+				target: biTarget('gear', '⚙ Epiciclo de Marte (133/284) invirtiendo el giro', '⚙ Mars Epicycle (133/284) reversing the pointer', 'epi_mars')
+			}
+		]
+	}),
+	biStep({
+		id: 'act3-04',
+		roman: 'IV',
+		gr: 'ΣΑΡΟΣ · ΙΒ ΑΥΓΟΥΣΤΟΥ 2026',
+		es: {
+			title: 'Experimento III: Del 205 a.C. al Eclipse del 12 de Agosto de 2026',
+			shortTitle: 'Acto III · IV: Eclipse del 12 Ago 2026',
+			audio: './audio/act3-04.mp3',
+			fallbackDuration: 42.19,
+			segments: [
+				{ at: 0.0, text: 'Tercer experimento: la prueba de los siglos. Desde la época helenística del mecanismo, en el año doscientos cinco antes de nuestra era, hasta el doce de agosto de dos mil veintiséis transcurren exactamente ciento veintitrés ciclos babilónicos del Saros.' },
+				{ at: 0.53, text: 'Alza la mirada: el mismo engranaje de doscientas veintitrés lunas enciende hoy la corona del gran eclipse total sobre España y el Mediterráneo. Abre ahora el Laboratorio Celeste y experimenta libremente con las leyes del cosmos.' }
+			]
+		},
+		en: {
+			title: 'Experiment III: From 205 BC to the 12 August 2026 Eclipse',
+			shortTitle: 'Act III · IV: 12 Aug 2026 Solar Eclipse',
+			audio: './audio/en/act3-04.mp3',
+			fallbackDuration: 39.07,
+			segments: [
+				{ at: 0.0, text: 'Third experiment: the test of twenty-one centuries. From the mechanism’s Hellenistic epoch in 205 BC to the 12th of August 2026, almost 123 Babylonian Saros cycles unfold.' },
+				{ at: 0.50, text: 'Lift your gaze: the very same 223-lunation gear train ignites the corona of the great total solar eclipse across Spain and the Mediterranean. The Celestial Laboratory is now open before you: test the laws of the cosmos yourself.' }
+			]
+		},
+		cues: [
+			{
+				at: 0.0,
+				scale: 2.05,
+				rotY: Math.PI,
+				caseState: 'extracted',
+				train: 'saros',
+				xray: false,
+				explode: 0.0,
+				retroPlanet: 'off',
+				speedIdx: 4,
+				playing: true,
+				cam: { pos: [-0.24, 2.02, 1.66], target: [0.0, 1.22, -0.32] },
+				target: biTarget('saros', '🌑 123 Ciclos del Saros (205 a.C. → 2026 d.C.)', '🌑 123 Saros Cycles (205 BC → AD 2026)')
+			},
+			{
+				at: 0.53,
+				atEs: 0.53,
+				atEn: 0.50,
+				rotY: 0,
+				eclipse2026: true,
+				labOpen: true,
+				cam: { pos: [0.42, 2.15, 2.45], lookAtSkySun: true },
+				target: biTarget('skySun', '☀ Eclipse Total 12 Ago 2026 · España y Mediterráneo', '☀ Total Solar Eclipse 12 Aug 2026 · Spain & Mediterranean')
+			}
+		]
+	})
+];
+
 export const MASTERCLASS_ACTS = {
 	act1: { id: 'act1', roman: 'I', totalRoman: 'VIII', steps: MASTERCLASS_STEPS },
-	act2: { id: 'act2', roman: 'II', totalRoman: 'VI', steps: ACT2_STEPS }
+	act2: { id: 'act2', roman: 'II', totalRoman: 'VI', steps: ACT2_STEPS },
+	act3: { id: 'act3', roman: 'III', totalRoman: 'IV', steps: ACT3_STEPS }
 };
 
 /* ------------------------------------------------------------------ */
@@ -1032,7 +1258,9 @@ export class ArchimedesHologram {
 	}
 
 	toggleAct() {
-		this.setAct(this.actId === 'act1' ? 'act2' : 'act1', true);
+		const order = ['act1', 'act2', 'act3'];
+		const next = order[(order.indexOf(this.actId) + 1) % order.length];
+		this.setAct(next, true);
 	}
 	notifyUserCameraControl() {
 		if (this.active) this.userManualCamera = true;
@@ -1574,7 +1802,7 @@ export class ArchimedesHologram {
 		this.cartButtons = [
 			{
 				id: 'switchAct',
-				label: this.actId === 'act1' ? t('holoCartSwitchAct2') : t('holoCartSwitchAct1'),
+				label: this.actId === 'act1' ? t('holoCartSwitchAct2') : this.actId === 'act2' ? t('holoCartSwitchAct3') : t('holoCartSwitchAct1'),
 				x: W - 194,
 				y: 24,
 				w: 160,
@@ -1954,6 +2182,10 @@ export class ArchimedesHologram {
 				if (cue.speedIdx !== undefined) this.hooks.setSpeedIdx?.(cue.speedIdx);
 				if (cue.playing !== undefined) this.hooks.setPlaying?.(cue.playing);
 				if (cue.sightlines !== undefined) this.hooks.setSightlines?.(cue.sightlines);
+				if (cue.pinOffsetMm !== undefined) this.hooks.setPinOffsetMm?.(cue.pinOffsetMm);
+				if (cue.retroPlanet !== undefined) this.hooks.setRetroPlanet?.(cue.retroPlanet);
+				if (cue.eclipse2026) this.hooks.warpEclipse2026?.();
+				if (cue.labOpen !== undefined) this.hooks.setLabOpen?.(cue.labOpen);
 				if (cue.warpSolar) this.hooks.warpEclipse?.('solar');
 				if (cue.target) this.activeTargetSpec = cue.target;
 				if (cue.cam) {

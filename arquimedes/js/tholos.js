@@ -13,8 +13,8 @@
  */
 
 import * as THREE from 'three';
-import { DEG, TAU, ZODIAC, PLANETS, obliquity, precession, gmst } from './cosmos.js?v=20261219e';
-import { CONS_EN, isEn, t } from './i18n.js?v=20261219e';
+import { DEG, TAU, ZODIAC, PLANETS, obliquity, precession, gmst } from './cosmos.js?v=20261219f';
+import { CONS_EN, isEn, t } from './i18n.js?v=20261219f';
 
 export const SITE = { name: 'Rodas · Egeo', lat: 36.43, lon: 28.22 };
 const EPS0 = 23.4392911 * DEG;
@@ -834,6 +834,8 @@ export class Tholos {
 			this.bodyLabels[id] = s;
 		}
 
+		this.buildRetroTrail();
+
 		this._h = new THREE.Matrix4();
 		this._t = new THREE.Matrix4();
 		this._v = new THREE.Vector3();
@@ -1052,5 +1054,88 @@ export class Tholos {
 		const dir = this.starDirs[id];
 		if (dir) return out.copy(dir).applyMatrix4(this.starFrame.matrixWorld);
 		return null;
+	}
+
+	/* ---------------- Traza 3D del Lazo Retrógrado Planetario (Logro 4) ---------------- */
+	buildRetroTrail() {
+		this.retroTrailGroup = new THREE.Group();
+		this.retroTrailGroup.visible = false;
+		this.eclFrame.add(this.retroTrailGroup);
+
+		this.retroFullLine = new THREE.Line(
+			new THREE.BufferGeometry(),
+			new THREE.LineBasicMaterial({
+				color: 0xffb469,
+				transparent: true,
+				opacity: 0.44,
+				blending: THREE.AdditiveBlending,
+				depthWrite: false
+			})
+		);
+		this.retroLoopLine = new THREE.Line(
+			new THREE.BufferGeometry(),
+			new THREE.LineBasicMaterial({
+				color: 0xff5e42,
+				transparent: true,
+				opacity: 0.96,
+				blending: THREE.AdditiveBlending,
+				depthWrite: false
+			})
+		);
+		const stTex = glowTexture('rgba(255,250,220,1)', 'rgba(255,110,60,0.65)');
+		const mkStation = () => {
+			const sp = new THREE.Sprite(
+				new THREE.SpriteMaterial({
+					map: stTex,
+					blending: THREE.AdditiveBlending,
+					depthWrite: false,
+					transparent: true
+				})
+			);
+			sp.scale.setScalar(0.055);
+			sp.visible = false;
+			return sp;
+		};
+		this.retroStation1 = mkStation();
+		this.retroStation2 = mkStation();
+		this.retroTrailGroup.add(this.retroFullLine, this.retroLoopLine, this.retroStation1, this.retroStation2);
+	}
+
+	setRetroTrail(points, hexColor = 0xff6e4a) {
+		if (!this.retroTrailGroup) return;
+		if (!Array.isArray(points) || points.length < 4) {
+			this.retroTrailGroup.visible = false;
+			return;
+		}
+		const fullPts = [];
+		const retroPts = [];
+		let st1 = null, st2 = null;
+		for (let i = 0; i < points.length; i++) {
+			const pt = points[i];
+			const v = eclVec(pt.lon, pt.lat, 0.962, new THREE.Vector3());
+			fullPts.push(v);
+			if (pt.spd < 0) {
+				retroPts.push(v.clone());
+				if (!st1) st1 = v.clone();
+				st2 = v.clone();
+			}
+		}
+		this.retroFullLine.geometry.dispose();
+		this.retroFullLine.geometry = new THREE.BufferGeometry().setFromPoints(fullPts);
+		this.retroFullLine.material.color.setHex(hexColor);
+
+		this.retroLoopLine.geometry.dispose();
+		this.retroLoopLine.geometry = new THREE.BufferGeometry().setFromPoints(retroPts.length >= 2 ? retroPts : fullPts.slice(0, 2));
+		this.retroLoopLine.material.color.setHex(hexColor);
+		this.retroLoopLine.visible = retroPts.length >= 2;
+
+		if (st1 && st2) {
+			this.retroStation1.position.copy(st1);
+			this.retroStation2.position.copy(st2);
+			this.retroStation1.visible = this.retroStation2.visible = true;
+		} else {
+			this.retroStation1.visible = this.retroStation2.visible = false;
+		}
+		this.retroTrailGroup.visible = true;
 	}
 }

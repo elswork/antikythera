@@ -786,6 +786,133 @@
 			color: #ebfff7;
 			box-shadow: 0 0 14px rgba(45, 212, 152, 0.28);
 		}
+		.brand-pill.lab {
+			border-color: rgba(110, 228, 255, 0.55);
+			background: rgba(82, 220, 255, 0.14);
+			color: #d7f8ff;
+		}
+		.brand-pill.lab:hover, .brand-pill.lab[aria-expanded="true"] {
+			border-color: #7ef0ff;
+			background: rgba(82, 220, 255, 0.28);
+			box-shadow: 0 0 14px rgba(82, 220, 255, 0.28);
+		}
+		.dock button.lab-btn[aria-pressed="true"] {
+			border-color: #72ecff;
+			background: rgba(82, 220, 255, 0.24);
+			color: #ecfcff;
+			box-shadow: 0 0 14px rgba(82, 220, 255, 0.26);
+		}
+
+		/* Panel flotante Logro 4: Laboratorio Interactivo de Mecánica Celeste */
+		.lab-panel {
+			position: fixed;
+			z-index: 16;
+			top: 86px;
+			left: 16px;
+			width: min(550px, calc(100vw - 32px));
+			max-height: calc(100vh - 190px);
+			overflow-y: auto;
+			padding: 15px 17px;
+			display: flex;
+			flex-direction: column;
+			gap: 10px;
+			background: rgba(7, 13, 28, 0.94);
+			border-color: rgba(114, 236, 255, 0.52);
+			box-shadow: 0 18px 46px rgba(0, 0, 0, 0.74), 0 0 28px rgba(82, 220, 255, 0.16);
+		}
+		.lab-panel[hidden], body.xr-active .lab-panel { display: none !important; }
+		.lab-card {
+			display: flex;
+			flex-direction: column;
+			gap: 7px;
+			padding: 10px 12px;
+			border-radius: 11px;
+			background: rgba(255, 255, 255, 0.04);
+			border: 1px solid rgba(114, 236, 255, 0.20);
+		}
+		.lab-card h3 {
+			margin: 0;
+			font: 700 0.86rem 'Noto Serif', Georgia, serif;
+			color: var(--gold);
+		}
+		.lab-desc {
+			margin: 0;
+			font-size: 0.77rem;
+			line-height: 1.42;
+			color: rgba(235, 243, 255, 0.88);
+		}
+		.lab-slider-row {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+		.lab-slider-row input[type="range"].arch-slider {
+			flex: 1;
+			inline-size: auto;
+		}
+		.lab-mm-badge {
+			font: 700 0.82rem 'Plus Jakarta Sans', monospace;
+			min-inline-size: 64px;
+			text-align: right;
+			color: #7ef0ff;
+		}
+		.lab-btn-row {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+		.lab-chip {
+			font: 600 0.74rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			min-block-size: 28px;
+			padding: 4px 9px;
+			border-radius: 8px;
+			border: 1px solid rgba(244, 216, 138, 0.30);
+			background: rgba(255, 255, 255, 0.06);
+			color: #f6f4ec;
+			cursor: pointer;
+			transition: background 0.15s, border-color 0.15s;
+		}
+		.lab-chip:hover {
+			border-color: #7ef0ff;
+			background: rgba(104, 232, 255, 0.18);
+		}
+		.lab-chip[aria-pressed="true"] {
+			border-color: var(--gold);
+			background: rgba(244, 216, 138, 0.24);
+			color: #fff9e6;
+		}
+		.lab-readout {
+			font: 600 0.75rem 'Plus Jakarta Sans', system-ui, sans-serif;
+			padding: 6px 9px;
+			border-radius: 8px;
+			background: rgba(9, 22, 42, 0.76);
+			border-left: 3px solid #72ecff;
+			color: #dff8ff;
+			line-height: 1.38;
+		}
+		.lab-planets-bar {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+			gap: 5px;
+		}
+		.lab-planet-pill {
+			display: flex;
+			flex-direction: column;
+			padding: 5px 7px;
+			border-radius: 8px;
+			background: rgba(12, 20, 38, 0.75);
+			border: 1px solid rgba(255, 255, 255, 0.10);
+			font-size: 0.71rem;
+			line-height: 1.3;
+		}
+		.lab-planet-pill.retro {
+			border-color: rgba(255, 110, 74, 0.80);
+			background: rgba(92, 24, 18, 0.46);
+			box-shadow: 0 0 10px rgba(255, 96, 64, 0.22);
+		}
+		.lab-planet-pill strong { color: #fff6dc; font-size: 0.74rem; }
+		.lab-planet-pill span { color: rgba(226, 238, 255, 0.84); }
+		.lab-planet-pill.retro span { color: #ffb29e; font-weight: 700; }
 
 		.bottom { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 100%; }
 		.dock {
@@ -914,7 +1041,7 @@
 			.readout { text-align: left; }
 			.hint { display: none; }
 			#toasts { top: 128px; right: 12px; width: min(290px, calc(100vw - 24px)); }
-			.science-panel, .archaeo-panel { top: 124px; left: 12px; right: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 220px); }
+			.science-panel, .archaeo-panel, .lab-panel { top: 124px; left: 12px; right: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 220px); }
 		}
 	</style>
 </head>
@@ -1029,6 +1156,59 @@
 		</div>
 	</aside>
 
+	<!-- Panel Logro 4: Laboratorio Interactivo de Mecánica Celeste -->
+	<aside class="card lab-panel" id="labPanel" hidden aria-labelledby="labTitle">
+		<div class="science-head">
+			<div>
+				<span class="science-kicker" id="labKicker" style="color:#72ecff">Física Helenística en Vivo · Hiparco · Apolonio · Ciclo del Saros</span>
+				<h2 id="labTitle">Laboratorio Interactivo de Mecánica Celeste</h2>
+			</div>
+			<button type="button" class="science-close" id="labCloseBtn" data-action="labPanel" title="Cerrar Laboratorio Celeste (Esc)">✕</button>
+		</div>
+
+		<div class="lab-card">
+			<h3 id="labExp1Title">1. Anomalía Lunar de Hiparco · Pasador y Ranura (k1 / k2)</h3>
+			<p class="lab-desc" id="labExp1Desc">Modifica en tiempo real el desplazamiento físico entre los ejes de k1 y k2 sobre la plataforma apsidal e3 (radio del pasador: 9,6 mm; valor original medido en CT: 1,1 mm):</p>
+			<div class="lab-slider-row">
+				<input type="range" id="labPinSlider" class="arch-slider" min="0" max="220" step="5" value="110" style="--attr-min:0;--attr-max:220;--control-value:110" aria-label="Desplazamiento excéntrico k1/k2 en milímetros">
+				<span class="lab-mm-badge" id="labPinBadge">1,10 mm</span>
+			</div>
+			<div class="lab-btn-row">
+				<button type="button" class="lab-chip" id="labPinPreset0" data-pin-mm="0" aria-pressed="false">0,0 mm · Uniforme</button>
+				<button type="button" class="lab-chip" id="labPinPreset11" data-pin-mm="1.1" aria-pressed="true">1,1 mm · Original Anticitera</button>
+				<button type="button" class="lab-chip" id="labPinPreset22" data-pin-mm="2.2" aria-pressed="false">2,2 mm · Exagerado ×2</button>
+				<button type="button" class="lab-chip" id="labJumpPerigee" data-lab-apsis="perigee">⚡ Ir a Perigeo (máx. vel.)</button>
+				<button type="button" class="lab-chip" id="labJumpApogee" data-lab-apsis="apogee">🐢 Ir a Apogeo (mín. vel.)</button>
+			</div>
+			<div class="lab-readout" id="labMoonReadout">—</div>
+		</div>
+
+		<div class="lab-card">
+			<h3 id="labExp2Title">2. Epiciclos y Lazos Retrógrados Planetarios (UCL 2021)</h3>
+			<p class="lab-desc" id="labExp2Desc">Viaja al umbral de la Estación I y traza en la cúpula del Tholos el bucle S donde el giro del epiciclo invierte el sentido de la aguja de bronce:</p>
+			<div class="lab-btn-row">
+				<button type="button" class="lab-chip" id="labRetroMars" data-retro-planet="mars" aria-pressed="false">🔴 Lazo de Marte (133/284)</button>
+				<button type="button" class="lab-chip" id="labRetroJupiter" data-retro-planet="jupiter" aria-pressed="false">🟠 Júpiter (391/427)</button>
+				<button type="button" class="lab-chip" id="labRetroSaturn" data-retro-planet="saturn" aria-pressed="false">🟤 Saturno (427/442)</button>
+				<button type="button" class="lab-chip" id="labRetroVenus" data-retro-planet="venus" aria-pressed="false">🟡 Venus (289/462)</button>
+				<button type="button" class="lab-chip" id="labRetroClear" data-retro-planet="off">✕ Limpiar traza</button>
+			</div>
+			<div class="lab-planets-bar" id="labPlanetsBar"></div>
+			<div class="lab-readout" id="labRetroReadout">—</div>
+		</div>
+
+		<div class="lab-card">
+			<h3 id="labExp3Title">3. Verificación de 2.100 Años · Del 205 a.C. al Eclipse Ibérico de 2026</h3>
+			<p class="lab-desc" id="labExp3Desc">Comprueba cuántos ciclos babilónicos del Saros (223 lunas = 6.585,32 días) separan la época helenística del mecanismo de los grandes eclipses mediterráneos modernos:</p>
+			<div class="lab-btn-row">
+				<button type="button" class="lab-chip" id="labEc205BC" data-ec-preset="205bc">🏛️ Época Saros (205 a.C.)</button>
+				<button type="button" class="lab-chip" id="labEc2026" data-ec-preset="2026">☀ 12 Ago 2026 (España / Med.)</button>
+				<button type="button" class="lab-chip" id="labEc2027" data-ec-preset="2027">☀ 2 Ago 2027 (Gibraltar)</button>
+			</div>
+			<div class="lab-readout" id="labSarosReadout">—</div>
+		</div>
+	</aside>
+
 	<div class="hud">
 		<header class="card top">
 			<div class="brand">
@@ -1037,6 +1217,8 @@
 					<span id="brandSubtitle">Peristilo del Egeo</span>
 					<span>·</span>
 					<button type="button" class="brand-pill archaeo" id="btnArchaeoTop" data-action="archaeoPanel" aria-expanded="false" aria-controls="archaeoPanel" title="Explorar el Mapa 3D de Fragmentos del Museo de Atenas (A–G) y el Lector Epigráfico Interactivo de glifos del Saros y meses corintio-siracusanos (Atajo: F)">🏛️ Fragmentos (A–G) y Epigrafía ⓘ</button>
+					<span>·</span>
+					<button type="button" class="brand-pill lab" id="btnLabTop" data-action="labPanel" aria-expanded="false" aria-controls="labPanel" title="Abrir el Laboratorio Interactivo de Mecánica Celeste: excentricidad lunar de 1,1 mm de Hiparco, lazo retrógrado de Marte y eclipse del 12 ago 2026 (Atajo: B)">⚗️ Laboratorio Celeste ⓘ</button>
 					<span>·</span>
 					<button type="button" class="brand-pill" id="btnScienceTop" data-action="sciencePanel" aria-expanded="false" aria-controls="sciencePanel" title="Fuentes arqueológicas (AMRP 2006–2016, Iversen 2017, UCL 2021, Glasgow 2024) y límites de la reconstrucción (Atajo: I)">📜 Ciencia y Límites · AMRP / UCL ⓘ</button>
 					<span>·</span>
@@ -1062,8 +1244,9 @@
 		<main class="bottom">
 			<section class="card tour-panel" id="tourPanel" hidden aria-label="Clase magistral del Holograma de Arquímedes">
 				<div class="tour-acts" id="tourActsGroup" role="group" aria-label="Actos de la clase magistral">
-					<button type="button" class="tour-act-btn" id="btnAct1" data-tour-act="act1" aria-pressed="true" title="Acto I (8 capítulos): Cómo el mecanismo calcula el Sol, la Luna, los 5 planetas, los Juegos y los eclipses">⚙ Acto I · El Cosmos (8 cap.)</button>
-					<button type="button" class="tour-act-btn" id="btnAct2" data-tour-act="act2" aria-pressed="false" title="Acto II (6 capítulos): Del naufragio de 1900 (50 m) y Valerios Stais a la microtomografía CT de 2005 y Glasgow 2024">🏺 Acto II · Odisea 1900–2024 (6 cap.)</button>
+					<button type="button" class="tour-act-btn" id="btnAct1" data-tour-act="act1" aria-pressed="true" title="Acto I (8 capítulos): Cómo el mecanismo calcula el Sol, la Luna, los 5 planetas, los Juegos y los eclipses">⚙ Acto I · El Cosmos</button>
+					<button type="button" class="tour-act-btn" id="btnAct2" data-tour-act="act2" aria-pressed="false" title="Acto II (6 capítulos): Del naufragio de 1900 (50 m) y Valerios Stais a la microtomografía CT de 2005 y Glasgow 2024">🏺 Acto II · Odisea (1900–2024)</button>
+					<button type="button" class="tour-act-btn" id="btnAct3" data-tour-act="act3" aria-pressed="false" title="Acto III (4 capítulos): Experimentos guiados de anomalía lunar (1,1 mm), retrogradación de Marte y eclipse de 2026">⚗️ Acto III · Lab. Celeste</button>
 				</div>
 				<div class="tour-head">
 					<img class="tour-avatar" id="tourAvatar" src="./assets/arquimedes-holo.webp" alt="Holograma de Arquímedes de Siracusa">
@@ -1113,6 +1296,7 @@
 					<input type="range" id="explodeSlider" class="arch-slider" min="0" max="100" step="1" value="0" aria-valuetext="0%">
 				</div>
 				<button type="button" class="frag-btn" data-action="cycleFragment" id="btnFragDock" aria-pressed="false" title="Mapa 3D de Fragmentos del Museo de Atenas y Lector Epigráfico (Atajo: F)">🏛️ Frag. A–G</button>
+				<button type="button" class="lab-btn" data-action="labPanel" id="btnLabDock" aria-pressed="false" title="Laboratorio Interactivo de Mecánica Celeste (Atajo: B)">⚗️ Lab. Celeste</button>
 				<button type="button" class="evidence-btn" data-action="evidence" id="btnEvidence" aria-pressed="false" title="Colorear piezas físicas conservadas frente a deducciones epigráficas e hipótesis mecánicas (Atajo: C)">🏺 Evidencia</button>
 				<button type="button" data-action="xray" id="btnXray" aria-pressed="false">🔬 Rayos X</button>
 				<button type="button" data-action="finish" id="btnFinish">✨ Oro Forjado</button>
@@ -1147,6 +1331,6 @@
 		</main>
 	</div>
 
-	<script type="module" src="./js/main.js?v=20261219e"></script>
+	<script type="module" src="./js/main.js?v=20261219f"></script>
 </body>
 </html>

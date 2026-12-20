@@ -13,8 +13,8 @@
 import * as THREE from 'three';
 import {
 	formatDate, ZODIAC, EGYPTIAN_MONTHS, egyptianMonthName, getGamesForYear, TRAINS, egyptianDate, jdToCal
-} from './cosmos.js?v=20261219e';
-import { t, toggleLang } from './i18n.js?v=20261219e';
+} from './cosmos.js?v=20261219f';
+import { t, toggleLang } from './i18n.js?v=20261219f';
 
 const W = 1120, H = 1480;
 

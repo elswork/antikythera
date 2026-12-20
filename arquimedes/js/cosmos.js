@@ -13,7 +13,7 @@
  *   - Voulgaris et al. (2022), Carman & Evans (2014) y Woan & Bayley (Univ. Glasgow, Horological Journal 2024).
  */
 
-import { getLang, isEn, pick } from './i18n.js?v=20261219e';
+import { getLang, isEn, pick } from './i18n.js?v=20261219f';
 
 export const DEG = Math.PI / 180;
 export const TAU = Math.PI * 2;
@@ -805,6 +805,8 @@ export const JD_START = calToJD(-177, 12, 23) + 0.5;     // 23 dic 178 a.C. (Vou
 const JD_OLYMPIAD = calToJD(-775, 7, 1);                 // 776 a.C.
 const JD_CALLIPPUS = calToJD(-329, 6, 28);               // 330 a.C.
 const JD_SAROS = calToJD(-204, 4, 28);                   // 205 a.C. (Carman & Evans 2014; Freeth 2014)
+export const JD_SAROS_EPOCH = JD_SAROS;
+export const SAROS_DAYS = 223 * SYNODIC;
 
 export const EPOCH_PRESETS = [
 	{
@@ -856,8 +858,8 @@ export const PIN_SLOT_E = 1.1 / 9.6;
 const SUN_EQ = 2.38;
 const NODE_PERIOD = 18.61;
 
-export function pinSlot(a) {
-	return Math.atan2(Math.sin(a), Math.cos(a) - PIN_SLOT_E);
+export function pinSlot(a, e = PIN_SLOT_E) {
+	return Math.atan2(Math.sin(a), Math.cos(a) - e);
 }
 
 /** Clasificación de sicigia en eclipse según proximidad del Sol al nodo draconítico. */
@@ -874,7 +876,14 @@ export function eclipseKind(s, target) {
 /* ------------------------------------------------------------------ */
 export class AntikytheraModel {
 	constructor(jd = JD_START) {
+		this.pinOffsetMm = 1.1;
 		this.calibrate(jd);
+	}
+
+	setPinOffsetMm(mm) {
+		const v = Number(mm);
+		this.pinOffsetMm = Number.isFinite(v) ? Math.max(0, Math.min(2.4, v)) : 1.1;
+		return this.pinOffsetMm;
 	}
 
 	calibrate(jd) {
@@ -905,11 +914,18 @@ export class AntikytheraModel {
 		s.sunMean = wrap360(this.sunMean0 + 360 * t);
 		s.sun = wrap360(s.sunMean - SUN_EQ * sinD(s.sunMean - this.sunApogee));
 
-		// 2. Luna: tren 254/19 + giro apsidal e3 + pin-and-slot k1/k2
+		// 2. Luna: tren 254/19 + giro apsidal e3 + pin-and-slot k1/k2 (excentricidad parametrizable en Laboratorio)
 		s.moonMean = wrap360(this.moonMean0 + 360 * RATES.E * t);
 		s.perigee = wrap360(this.moonPerigee0 + 360 * RATES.EP * t);
+		const pinOff = this.pinOffsetMm ?? 1.1;
+		const pinE = pinOff / 9.6;
 		const M = wrap360(s.moonMean - s.perigee) * DEG;
-		s.moonAnomalyDeg = wrap180((pinSlot(M) - M) / DEG);
+		s.pinOffsetMm = pinOff;
+		s.moonMeanAnomalyDeg = wrap360(M / DEG);
+		s.moonAnomalyDeg = wrap180((pinSlot(M, pinE) - M) / DEG);
+		const dMDay = (360 * (RATES.E - RATES.EP)) / YEAR;
+		const dPsi = (1 - pinE * Math.cos(M)) / Math.max(1e-4, 1 - 2 * pinE * Math.cos(M) + pinE * pinE);
+		s.moonSpeedDegDay = (360 * RATES.EP) / YEAR + dMDay * dPsi;
 		s.moon = wrap360(s.moonMean + s.moonAnomalyDeg);
 		s.node = wrap360(this.node0 - 360 * t / NODE_PERIOD);
 		s.moonLat = 5.145 * sinD(s.moon - s.node);
@@ -1010,6 +1026,82 @@ export class AntikytheraModel {
 			probe += step;
 		}
 		return null;
+	}
+
+	/** Velocidad geocéntrica instantánea en longitud eclíptica (°/día; < 0 indica movimiento retrógrado). */
+	planetSpeedDegDay(planetId, jd) {
+		const a = this.state(jd - 0.5).planets[planetId];
+		const b = this.state(jd + 0.5).planets[planetId];
+		return (a !== undefined && b !== undefined) ? wrap180(b - a) : 0;
+	}
+
+	/** Localiza el próximo episodio de retrogradación planetaria (Estación I → Oposición/Pico → Estación II). */
+	findNextRetrograde(planetId = 'mars', fromJd = this.jd0) {
+		const step = planetId === 'mercury' ? 2 : 4;
+		let hitJd = null;
+		// Si ya estamos en plena retrogradación, retroceder un poco para capturar la Estación I completa
+		let startProbe = fromJd;
+		if (this.planetSpeedDegDay(planetId, startProbe) < -0.01) {
+			startProbe -= 60;
+		}
+		for (let d = 0; d <= 960; d += step) {
+			const j = startProbe + d;
+			if (this.planetSpeedDegDay(planetId, j) < -0.02) {
+				hitJd = j;
+				break;
+			}
+		}
+		if (hitJd === null) return null;
+
+		let s1 = hitJd;
+		while (s1 > hitJd - 110 && this.planetSpeedDegDay(planetId, s1) < 0) s1 -= 1;
+		let s2 = hitJd;
+		while (s2 < hitJd + 110 && this.planetSpeedDegDay(planetId, s2) < 0) s2 += 1;
+
+		let peakJd = (s1 + s2) * 0.5;
+		let minSpd = Infinity;
+		for (let j = s1; j <= s2; j += 1) {
+			const v = this.planetSpeedDegDay(planetId, j);
+			if (v < minSpd) { minSpd = v; peakJd = j; }
+		}
+		const arcDeg = Math.abs(wrap180(this.state(s2).planets[planetId] - this.state(s1).planets[planetId]));
+		return {
+			planetId,
+			station1Jd: s1,
+			peakJd,
+			station2Jd: s2,
+			durationDays: Math.max(1, Math.round(s2 - s1)),
+			arcDeg: Number(arcDeg.toFixed(1))
+		};
+	}
+
+	/** Calcula los puntos 3D (lon, lat, velocidad) del lazo retrógrado sobre la esfera eclíptica del Tholos. */
+	computeRetrogradeTrail(planetId = 'mars', centerJd = this.jd0, spanDays = 210) {
+		const orbInc = {
+			mercury: [7.0, 48.3],
+			venus: [3.39, 76.7],
+			mars: [1.85, 49.6],
+			jupiter: [1.31, 100.5],
+			saturn: [2.49, 113.7]
+		}[planetId] || [1.85, 49.6];
+		const pDef = PLANETS.find((p) => p.id === planetId) || PLANETS[2];
+		const samples = 112;
+		const points = [];
+		for (let i = 0; i <= samples; i++) {
+			const jd = centerJd - spanDays / 2 + (spanDays * i) / samples;
+			const st = this.state(jd);
+			const lon = st.planets[planetId];
+			const helio = st.epicycles[planetId].helioDeg;
+			const earthRad = (this.earth0 + 360 * st.t) * DEG;
+			const L = helio * DEG;
+			const distXY = Math.max(0.28, Math.hypot(pDef.a * Math.cos(L) - Math.cos(earthRad), pDef.a * Math.sin(L) - Math.sin(earthRad)));
+			// Latitud geocéntrica real con realce ×2.2 para distinguir nítidamente la S del bucle en la cúpula
+			const zAu = pDef.a * Math.sin(orbInc[0] * DEG) * Math.sin((helio - orbInc[1]) * DEG);
+			const lat = Math.max(-11, Math.min(11, (Math.atan2(zAu, distXY) / DEG) * 2.2));
+			const spd = this.planetSpeedDegDay(planetId, jd);
+			points.push({ jd, lon, lat, spd });
+		}
+		return points;
 	}
 }
 

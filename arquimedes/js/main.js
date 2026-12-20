@@ -8,21 +8,21 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	AntikytheraModel, EventEngine, JD_START, J2000, RATES, YEAR, TAU,
-	formatDate, calToJD
-} from './cosmos.js?v=20261219e';
-import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219e';
-import { Tholos, SITE } from './tholos.js?v=20261219e';
-import { CelestialHerald } from './herald.js?v=20261219e';
-import { SpatialConsole } from './console3d.js?v=20261219e';
-import { SoundEngine } from './audio.js?v=20261219e';
-import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261219e';
+	PLANETS, JD_SAROS_EPOCH, SAROS_DAYS, formatDate, calToJD
+} from './cosmos.js?v=20261219f';
+import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261219f';
+import { Tholos, SITE } from './tholos.js?v=20261219f';
+import { CelestialHerald } from './herald.js?v=20261219f';
+import { SpatialConsole } from './console3d.js?v=20261219f';
+import { SoundEngine } from './audio.js?v=20261219f';
+import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, ACT3_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261219f';
 import {
 	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
 	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
 	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
 	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
-} from './epigraphy.js?v=20261219e';
-import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219e';
+} from './epigraphy.js?v=20261219f';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261219f';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -80,6 +80,8 @@ const sim = {
 	sciencePanel: false,
 	archaeoPanel: false,
 	archaeoTab: 'fragments', // 'fragments' | 'epigraphy'
+	labPanel: false,
+	activeRetro: null,
 	mechRotGoal: null,
 	warp: null // { fromJd, toJd, t, dur }
 };
@@ -280,10 +282,17 @@ const actions = {
 	},
 	archaeoPanel: () => {
 		sim.archaeoPanel = !sim.archaeoPanel;
-		if (sim.archaeoPanel && sim.sciencePanel) {
-			sim.sciencePanel = false;
-			const sp = $('sciencePanel');
-			if (sp) sp.hidden = true;
+		if (sim.archaeoPanel) {
+			if (sim.sciencePanel) {
+				sim.sciencePanel = false;
+				const sp = $('sciencePanel');
+				if (sp) sp.hidden = true;
+			}
+			if (sim.labPanel) {
+				sim.labPanel = false;
+				const lp = $('labPanel');
+				if (lp) lp.hidden = true;
+			}
 		}
 		const ap = $('archaeoPanel');
 		if (ap) ap.hidden = !sim.archaeoPanel;
@@ -295,6 +304,9 @@ const actions = {
 			}
 		}
 		syncDomButtons();
+	},
+	labPanel: () => {
+		setLabPanelOpen(!sim.labPanel);
 	},
 	selectFragment: (fragId) => {
 		if (hologram?.active && !hologram.paused) hologram.togglePause();
@@ -352,10 +364,17 @@ const actions = {
 	},
 	sciencePanel: () => {
 		sim.sciencePanel = !sim.sciencePanel;
-		if (sim.sciencePanel && sim.archaeoPanel) {
-			sim.archaeoPanel = false;
-			const ap = $('archaeoPanel');
-			if (ap) ap.hidden = true;
+		if (sim.sciencePanel) {
+			if (sim.archaeoPanel) {
+				sim.archaeoPanel = false;
+				const ap = $('archaeoPanel');
+				if (ap) ap.hidden = true;
+			}
+			if (sim.labPanel) {
+				sim.labPanel = false;
+				const lp = $('labPanel');
+				if (lp) lp.hidden = true;
+			}
 		}
 		const sp = $('sciencePanel');
 		if (sp) sp.hidden = !sim.sciencePanel;
@@ -426,6 +445,201 @@ const actions = {
 let xrDetectState = 'checking'; // 'checking' | 'none' | 'ready' | 'fallback'
 let lastInspectedGear = null;
 let activeEpigraphySpec = null; // { key, buildFn, entry }
+
+/* ------------------------------------------------------------------ */
+/*  Logro 4: Laboratorio Interactivo de Mecánica Celeste               */
+/* ------------------------------------------------------------------ */
+function formatMmText(mm) {
+	const s = Number(mm).toFixed(2);
+	return isEn() ? `${s} mm` : `${s.replace('.', ',')} mm`;
+}
+
+function setLabPanelOpen(open) {
+	sim.labPanel = !!open;
+	if (sim.labPanel) {
+		if (sim.sciencePanel) {
+			sim.sciencePanel = false;
+			const sp = $('sciencePanel');
+			if (sp) sp.hidden = true;
+		}
+		if (sim.archaeoPanel) {
+			sim.archaeoPanel = false;
+			const ap = $('archaeoPanel');
+			if (ap) ap.hidden = true;
+		}
+	}
+	const lp = $('labPanel');
+	if (lp) lp.hidden = !sim.labPanel;
+	if (sim.labPanel) {
+		setPinOffsetValue(model.pinOffsetMm);
+		syncLabRetroButtons();
+		updateLabReadouts(model.state(sim.jd));
+	}
+	syncDomButtons();
+}
+
+function setPinOffsetValue(mm) {
+	const v = model.setPinOffsetMm(mm);
+	const sl = $('labPinSlider');
+	if (sl) {
+		const raw = Math.round(v * 100);
+		sl.value = String(raw);
+		sl.style.setProperty('--control-value', String(raw));
+	}
+	const badge = $('labPinBadge');
+	if (badge) badge.textContent = formatMmText(v);
+	document.querySelectorAll('[data-pin-mm]').forEach((btn) => {
+		const match = Math.abs(Number(btn.dataset.pinMm) - v) < 0.035;
+		btn.setAttribute('aria-pressed', String(match));
+	});
+	if (sim.labPanel) updateLabReadouts(model.state(sim.jd));
+}
+
+function jumpLunarApsis(kind) {
+	if (hologram?.active && !hologram.paused) hologram.togglePause();
+	hologram?.releasePoseLock?.();
+	const targetDeg = kind === 'apogee' ? 180 : 0;
+	const cur = model.state(sim.jd);
+	let diff = targetDeg - (cur.moonMeanAnomalyDeg || 0);
+	while (diff > 180) diff -= 360;
+	while (diff < -180) diff += 360;
+	// Velocidad anomalística lunar ≈ 13,065°/día
+	jumpTo(sim.jd + diff / 13.065, false);
+	actions.setTrain('lunar');
+	if (mech.caseState === 'closed') {
+		mech.caseState = 'extracted';
+		sound.playCaseSound('slide');
+	}
+	if (mech.explodeTarget < 0.42) setExplodeValue(0.48);
+	sim.mechRotGoal = 0.94;
+	sim.speedIdx = 4;
+	sim.playing = true;
+	updateLabReadouts(model.state(sim.jd));
+	syncDomButtons();
+}
+
+function syncLabRetroButtons() {
+	const curId = sim.activeRetro?.planetId || 'off';
+	document.querySelectorAll('[data-retro-planet]').forEach((btn) => {
+		if (btn.dataset.retroPlanet === 'off') return;
+		btn.setAttribute('aria-pressed', String(btn.dataset.retroPlanet === curId));
+	});
+}
+
+function activateRetrogradeExperiment(planetId, fromHologram = false) {
+	if (!planetId || planetId === 'off') {
+		sim.activeRetro = null;
+		tholos?.setRetroTrail(null);
+		syncLabRetroButtons();
+		if (sim.labPanel) updateLabReadouts(model.state(sim.jd));
+		return;
+	}
+	if (!fromHologram) {
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
+	}
+	const ep = model.findNextRetrograde(planetId, sim.jd);
+	if (ep) {
+		sim.activeRetro = ep;
+		const pDef = PLANETS.find((p) => p.id === planetId) || PLANETS[2];
+		const pts = model.computeRetrogradeTrail(planetId, ep.peakJd, 210);
+		tholos?.setRetroTrail(pts, pDef.color);
+		jumpTo(ep.station1Jd - 12, false);
+		actions.setTrain('cosmos');
+		if (!fromHologram) {
+			if (mech.caseState === 'closed') {
+				mech.caseState = 'extracted';
+				sound.playCaseSound('slide');
+			}
+			if (mech.explodeTarget < 0.20) setExplodeValue(0.26);
+		}
+		sim.speedIdx = 6; // 1 sem/s: el bucle retrógrado completo se recorre en ~10 segundos
+		sim.playing = true;
+	}
+	syncLabRetroButtons();
+	if (sim.labPanel) updateLabReadouts(model.state(sim.jd));
+	syncDomButtons();
+}
+
+function jumpEclipseMilestone(presetId, fromHologram = false) {
+	if (!fromHologram) {
+		if (hologram?.active && !hologram.paused) hologram.togglePause();
+		hologram?.releasePoseLock?.();
+	}
+	const seedJd = presetId === '205bc'
+		? JD_SAROS_EPOCH - 12
+		: presetId === '2027'
+		? calToJD(2027, 7, 29) + 0.5
+		: calToJD(2026, 8, 9) + 0.5;
+	jumpTo(seedJd, true);
+	const found = model.findNextEclipse(seedJd, 'solar', 1);
+	actions.setTrain('saros');
+	if (found) {
+		sim.warp = {
+			fromJd: sim.jd,
+			toJd: found.jd - 0.02,
+			elapsed: 0,
+			dur: 1.25,
+			found
+		};
+		sim.speedIdx = 1;
+		sim.playing = true;
+		if (!fromHologram) sim.mechRotGoal = 0;
+	}
+	if (sim.labPanel) updateLabReadouts(model.state(sim.jd));
+	syncDomButtons();
+}
+
+function updateLabReadouts(s) {
+	if (!s) return;
+	const mr = $('labMoonReadout');
+	if (mr) {
+		const mRad = (s.moonMeanAnomalyDeg || 0) * (Math.PI / 180);
+		const c = Math.cos(mRad);
+		const apsisTag = c > 0.55 ? t('labApsisPerigee') : c < -0.55 ? t('labApsisApogee') : t('labApsisMid');
+		const mmNum = isEn() ? (s.pinOffsetMm ?? 1.1).toFixed(2) : (s.pinOffsetMm ?? 1.1).toFixed(2).replace('.', ',');
+		mr.textContent = t('labMoonReadoutFmt')(mmNum, s.moonAnomalyDeg || 0, s.moonSpeedDegDay || 13.18, apsisTag);
+	}
+	const pb = $('labPlanetsBar');
+	if (pb) {
+		pb.replaceChildren(
+			...PLANETS.map((p) => {
+				const spd = model.planetSpeedDegDay(p.id, s.jd);
+				const isRet = spd < -0.012;
+				const isStat = Math.abs(spd) <= 0.012;
+				const d = document.createElement('div');
+				d.className = `lab-planet-pill${isRet ? ' retro' : ''}`;
+				const st = document.createElement('strong');
+				st.textContent = `${p.sym || ''} ${p.name}`.trim();
+				const sp = document.createElement('span');
+				const stateLbl = isRet ? t('labStateRetro') : isStat ? t('labStateStat') : t('labStateDirect');
+				sp.textContent = `${spd >= 0 ? '+' : ''}${spd.toFixed(2)}°/d · ${stateLbl}`;
+				d.append(st, sp);
+				return d;
+			})
+		);
+	}
+	const rr = $('labRetroReadout');
+	if (rr) {
+		if (sim.activeRetro) {
+			const pDef = PLANETS.find((p) => p.id === sim.activeRetro.planetId) || PLANETS[2];
+			rr.textContent = t('labRetroSummaryFmt')(pDef.name, sim.activeRetro.durationDays, sim.activeRetro.arcDeg);
+		} else {
+			rr.textContent = t('labRetroIdleHint');
+		}
+	}
+	const sr = $('labSarosReadout');
+	if (sr) {
+		const fullCycles = Math.floor((s.jd - JD_SAROS_EPOCH) / SAROS_DAYS);
+		const exelH = (s.exeligmosSector || 0) * 8;
+		const ecStr = s.solarEclipse > 0.08
+			? t('labEcActiveSolar')(Math.round(s.solarEclipse * 100))
+			: s.lunarEclipse > 0.08
+			? t('labEcActiveLunar')(Math.round(s.lunarEclipse * 100))
+			: t('labEcNone');
+		sr.textContent = t('labSarosReadoutFmt')(fullCycles, (s.sarosCell || 0) + 1, exelH, ecStr);
+	}
+}
 
 function formatGearReadoutText(userData) {
 	if (!userData) {
@@ -644,6 +858,8 @@ function applyDomTranslations() {
 	setTitle('btnScienceTop', 'btnScienceTopTitle');
 	setTxt('btnArchaeoTop', 'btnArchaeoTop');
 	setTitle('btnArchaeoTop', 'btnArchaeoTopTitle');
+	setTxt('btnLabTop', 'btnLabTop');
+	setTitle('btnLabTop', 'btnLabTopTitle');
 	setTxt('link2DSim', 'link2DSim');
 	const lsg = $('langSwitchGroup');
 	if (lsg) lsg.setAttribute('aria-label', t('langGroupLabel'));
@@ -675,6 +891,8 @@ function applyDomTranslations() {
 	setTitle('btnAct1', 'act1TitleAttr');
 	setTxt('btnAct2', 'act2Tab');
 	setTitle('btnAct2', 'act2TitleAttr');
+	setTxt('btnAct3', 'act3Tab');
+	setTitle('btnAct3', 'act3TitleAttr');
 	const ta = $('tourAvatar');
 	if (ta) ta.alt = t('tourAvatarAlt');
 	setTxt('btnUnlockVoice', 'btnUnlockVoice');
@@ -703,6 +921,35 @@ function applyDomTranslations() {
 	setTxt('explodeLabel', 'explodeLabel');
 	setTitle('btnEvidence', 'btnEvidenceTitle');
 	setTitle('btnFragDock', 'btnArchaeoTopTitle');
+	setTitle('btnLabDock', 'btnLabTopTitle');
+
+	// Panel Logro 4: Laboratorio Interactivo de Mecánica Celeste
+	setTxt('labKicker', 'labKicker');
+	setTxt('labTitle', 'labTitle');
+	setTitle('labCloseBtn', 'labCloseTitle');
+	setTxt('labExp1Title', 'labExp1Title');
+	setTxt('labExp1Desc', 'labExp1Desc');
+	const lps = $('labPinSlider');
+	if (lps) lps.setAttribute('aria-label', t('labPinSliderAria'));
+	setTxt('labPinPreset0', 'labPinPreset0');
+	setTxt('labPinPreset11', 'labPinPreset11');
+	setTxt('labPinPreset22', 'labPinPreset22');
+	setTxt('labJumpPerigee', 'labJumpPerigee');
+	setTxt('labJumpApogee', 'labJumpApogee');
+	setTxt('labExp2Title', 'labExp2Title');
+	setTxt('labExp2Desc', 'labExp2Desc');
+	setTxt('labRetroMars', 'labRetroMars');
+	setTxt('labRetroJupiter', 'labRetroJupiter');
+	setTxt('labRetroSaturn', 'labRetroSaturn');
+	setTxt('labRetroVenus', 'labRetroVenus');
+	setTxt('labRetroClear', 'labRetroClear');
+	setTxt('labExp3Title', 'labExp3Title');
+	setTxt('labExp3Desc', 'labExp3Desc');
+	setTxt('labEc205BC', 'labEc205BC');
+	setTxt('labEc2026', 'labEc2026');
+	setTxt('labEc2027', 'labEc2027');
+	setPinOffsetValue(model.pinOffsetMm);
+	if (sim.labPanel) updateLabReadouts(model.state(sim.jd));
 
 	// Panel Museístico Logro 2 (Fragmentos + Epigrafía)
 	setTxt('archaeoKicker', 'archaeoKicker');
@@ -793,6 +1040,15 @@ function syncDomButtons() {
 	const batop = $('btnArchaeoTop');
 	if (batop) {
 		batop.setAttribute('aria-expanded', String(sim.archaeoPanel));
+	}
+	const bltop = $('btnLabTop');
+	if (bltop) {
+		bltop.setAttribute('aria-expanded', String(sim.labPanel));
+	}
+	const bld = $('btnLabDock');
+	if (bld) {
+		bld.setAttribute('aria-pressed', String(sim.labPanel));
+		bld.textContent = sim.labPanel ? t('btnLabDockOn') : t('btnLabDockIdle');
 	}
 	const bfd = $('btnFragDock');
 	if (bfd) {
@@ -1496,6 +1752,7 @@ window.addEventListener('keydown', (e) => {
 	const map = {
 		' ': 'play',
 		m: 'masterclass',
+		b: 'labPanel',
 		f: 'archaeoPanel',
 		i: 'sciencePanel',
 		c: 'evidence',
@@ -1523,7 +1780,10 @@ window.addEventListener('keydown', (e) => {
 		e.preventDefault();
 		hologram.prevStep();
 	} else if (e.key === 'Escape') {
-		if (sim.archaeoPanel) {
+		if (sim.labPanel) {
+			e.preventDefault();
+			actions.labPanel();
+		} else if (sim.archaeoPanel) {
 			e.preventDefault();
 			actions.archaeoPanel();
 		} else if (sim.sciencePanel) {
@@ -1729,6 +1989,7 @@ function updateDomHud(s, now) {
 	$('hudDate').textContent = formatDate(s.jd);
 	const ecTag = s.solarEclipse > 0.15 ? t('hudSolarEclipse') : s.lunarEclipse > 0.15 ? t('hudLunarEclipse') : '';
 	$('hudSpeed').textContent = simView().speedLabel + (sim.playing ? '' : t('hudPausedSuffix')) + ecTag;
+	if (sim.labPanel) updateLabReadouts(s);
 }
 
 function applyUrlParams() {
@@ -1765,9 +2026,13 @@ function applyUrlParams() {
 		if (match) selectEpigraphyBuilder(match.key, match.build, true);
 	}
 	if (q.get('avisos') === '0' || q.get('alerts') === '0') { sim.notifications = false; herald.setEnabled(false); }
+	const labParam = q.get('lab') || q.get('laboratorio');
+	if (labParam === '1') setLabPanelOpen(true);
 	const actoParam = (q.get('acto') || q.get('act') || '').trim().toLowerCase();
 	if (hologram && (actoParam === '2' || actoParam === 'ii' || actoParam === 'act2')) {
 		hologram.actId = 'act2';
+	} else if (hologram && (actoParam === '3' || actoParam === 'iii' || actoParam === 'act3')) {
+		hologram.actId = 'act3';
 	}
 	const pasoRaw = Number(q.get('paso') || q.get('step') || 1);
 	const initialStep = Number.isFinite(pasoRaw) && pasoRaw >= 1 ? Math.floor(pasoRaw - 1) : 0;
@@ -1775,6 +2040,7 @@ function applyUrlParams() {
 	if (
 		q.get('guia') !== '0' && q.get('guide') !== '0'
 		&& q.get('evidencia') !== '1' && q.get('evidence') !== '1'
+		&& (labParam !== '1' || !!actoParam)
 		&& !fragParam && !epiParam
 	) {
 		setTimeout(() => hologram?.start(initialStep), 180);
@@ -1921,6 +2187,10 @@ async function init() {
 		setSpeedIdx: (idx) => { sim.speedIdx = THREE.MathUtils.clamp(idx, 0, SPEEDS.length - 1); panel.dirty = true; },
 		setPlaying: (on) => { sim.playing = !!on; syncDomButtons(); },
 		setSightlines: (on) => { sim.sightlines = !!on; tholos.sightlinesVisible = !!on; syncDomButtons(); },
+		setPinOffsetMm: (mm) => setPinOffsetValue(mm),
+		setRetroPlanet: (pid) => activateRetrogradeExperiment(pid, true),
+		warpEclipse2026: () => jumpEclipseMilestone('2026', true),
+		setLabOpen: (on) => setLabPanelOpen(!!on),
 		warpEclipse: (kind) => warpToEclipse(kind),
 		onStateChange: syncTourDom
 	});
@@ -2015,6 +2285,41 @@ async function init() {
 	trainSelect.addEventListener('change', () => {
 		sound.resume();
 		actions.setTrain(trainSelect.value);
+	});
+
+	// Controles interactivos del Laboratorio de Mecánica Celeste (Logro 4)
+	$('labPinSlider')?.addEventListener('input', (e) => {
+		sound.resume(true);
+		setPinOffsetValue(Number(e.target.value) / 100);
+	});
+	document.querySelectorAll('[data-pin-mm]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			sound.resume(true);
+			setPinOffsetValue(Number(btn.dataset.pinMm));
+		});
+	});
+	document.querySelectorAll('[data-lab-apsis]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			sound.resume(true);
+			jumpLunarApsis(btn.dataset.labApsis);
+		});
+	});
+	document.querySelectorAll('[data-retro-planet]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			sound.resume(true);
+			const pid = btn.dataset.retroPlanet;
+			if (pid !== 'off' && sim.activeRetro?.planetId === pid) {
+				activateRetrogradeExperiment('off', false);
+			} else {
+				activateRetrogradeExperiment(pid, false);
+			}
+		});
+	});
+	document.querySelectorAll('[data-ec-preset]').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			sound.resume(true);
+			jumpEclipseMilestone(btn.dataset.ecPreset, false);
+		});
 	});
 
 	// Pestañas accesibles del Panel Museístico Logro 2 (Fragmentos + Epigrafía)

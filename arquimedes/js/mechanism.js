@@ -17,9 +17,9 @@ import * as THREE from 'three';
 import {
 	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, METONIC_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
-} from './cosmos.js?v=20261219e';
-import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261219e';
-import { isEn, pick, t } from './i18n.js?v=20261219e';
+} from './cosmos.js?v=20261219f';
+import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261219f';
+import { isEn, pick, t } from './i18n.js?v=20261219f';
 
 /* ------------------------------------------------------------------ */
 /*  Coordenadas exactas de árboles (mm, origen en eje principal B)     */
@@ -1662,10 +1662,12 @@ export class Mechanism {
 			if (RATES[name] !== undefined) g.rotation.z = RATES[name] * TAU * t;
 		}
 
-		// Pin-and-slot lunar sobre la plataforma giratoria EP (e3)
+		// Pin-and-slot lunar sobre la plataforma giratoria EP (e3) con excentricidad viva (0,0–2,2 mm)
 		const ep = this.arbors.EP.rotation.z, e = this.arbors.E.rotation.z;
 		const rel1 = -(e - ep);
-		const rel2 = pinSlot(rel1 - SLOT_DIR) + SLOT_DIR;
+		const pinOff = s.pinOffsetMm ?? 1.1;
+		this.arbors.K2.position.x = pinOff;
+		const rel2 = pinSlot(rel1 - SLOT_DIR, pinOff / 9.6) + SLOT_DIR;
 		this.arbors.K1.rotation.z = rel1;
 		this.arbors.K2.rotation.z = rel2;
 		this.arbors.E6.rotation.z = ep - rel2;
