@@ -9,27 +9,27 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import {
 	AntikytheraModel, EventEngine, JD_START, J2000, RATES, YEAR, TAU,
 	TRAINS, PLANETS, JD_SAROS_EPOCH, SAROS_DAYS, formatDate, calToJD, jdToCal
-} from './cosmos.js?v=20261220a';
-import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261220a';
-import { Tholos, SITE } from './tholos.js?v=20261220a';
-import { CelestialHerald } from './herald.js?v=20261220a';
-import { SpatialConsole } from './console3d.js?v=20261220a';
-import { SoundEngine } from './audio.js?v=20261220a';
-import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, ACT3_STEPS, ACT4_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261220a';
+} from './cosmos.js?v=20261220b';
+import { Mechanism, EXTRACT_Z } from './mechanism.js?v=20261220b';
+import { Tholos, SITE } from './tholos.js?v=20261220b';
+import { CelestialHerald } from './herald.js?v=20261220b';
+import { SpatialConsole } from './console3d.js?v=20261220b';
+import { SoundEngine } from './audio.js?v=20261220b';
+import { ArchimedesHologram, MASTERCLASS_STEPS, ACT2_STEPS, ACT3_STEPS, ACT4_STEPS, MASTERCLASS_ACTS } from './hologram.js?v=20261220b';
 import {
 	FRAGMENTS, FRAGMENT_ORDER, getFragmentInfo,
 	decodeFrontPlateHit, decodeBackPlateHit, getFeaturedEpigraphy,
 	buildMetonicEntry, buildSarosEntry, buildGamesEntry, buildExeligmosEntry,
 	buildParapegmaEntry, buildPlanetPeriodEntry, buildCalendarRingEntry
-} from './epigraphy.js?v=20261220a';
-import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261220a';
+} from './epigraphy.js?v=20261220b';
+import { getLang, isEn, pick, setLang, toggleLang, onLangChange, t, SPEED_LABELS } from './i18n.js?v=20261220b';
 import {
 	formatIsoHistoricalDate,
 	encodeScenePermalink,
 	copyScenePermalink,
 	registerExhibition
-} from '../engine/tholos-xr-sdk.js?v=20261220a';
-import { ANTIKYTHERA_MANIFEST } from '../engine/antikythera.manifest.js?v=20261220a';
+} from '../engine/tholos-xr-sdk.js?v=20261220b';
+import { ANTIKYTHERA_MANIFEST } from '../engine/antikythera.manifest.js?v=20261220b';
 
 const $ = (id) => document.getElementById(id);
 const sound = new SoundEngine();
@@ -383,8 +383,8 @@ const actions = {
 				mech.caseState = 'extracted';
 				sound.playCaseSound('slide');
 			}
-			if (mech.explodeTarget < 0.24) setExplodeValue(0.30);
-			sim.mechRotGoal = 0.68;
+			if (mech.explodeTarget < 0.24) setExplodeValue(0.36);
+			sim.mechRotGoal = 0.38;
 		}
 		sound.playGearTick(0.6);
 		const info = getFragmentInfo(fragId);
@@ -557,7 +557,7 @@ function jumpLunarApsis(kind) {
 		sound.playCaseSound('slide');
 	}
 	if (mech.explodeTarget < 0.42) setExplodeValue(0.48);
-	sim.mechRotGoal = 0.94;
+	sim.mechRotGoal = 0.44;
 	sim.speedIdx = 4;
 	sim.playing = true;
 	updateLabReadouts(model.state(sim.jd));
@@ -2053,7 +2053,7 @@ function applyUrlParams() {
 		const isExt = caja === 'fuera' || caja === 'extracted';
 		mech.caseState = isExt ? 'extracted' : 'open';
 		mech.doorOpen = 1;
-		if (isExt) { mech.extract = 1; mech.core.position.z = EXTRACT_Z; }
+		if (isExt) { mech.extract = 1; mech.applyExtractPositions?.(1); }
 	}
 	if (q.has('despiece') || q.has('explode')) setExplodeValue(+(q.get('despiece') ?? q.get('explode')) || 0.85);
 	if (q.get('rayosx') === '1' || q.get('xray') === '1') mech.xray = true;

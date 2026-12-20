@@ -13,8 +13,8 @@
  */
 
 import * as THREE from 'three';
-import { DEG, TAU, ZODIAC, PLANETS, obliquity, precession, gmst } from './cosmos.js?v=20261220a';
-import { CONS_EN, isEn, t } from './i18n.js?v=20261220a';
+import { DEG, TAU, ZODIAC, PLANETS, obliquity, precession, gmst } from './cosmos.js?v=20261220b';
+import { CONS_EN, isEn, t } from './i18n.js?v=20261220b';
 
 export const SITE = { name: 'Rodas · Egeo', lat: 36.43, lon: 28.22 };
 const EPS0 = 23.4392911 * DEG;

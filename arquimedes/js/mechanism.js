@@ -17,9 +17,9 @@ import * as THREE from 'three';
 import {
 	GEARS, MESHES, RATES, TRAINS, EVIDENCE_TIERS, ZODIAC, EGYPTIAN_MONTHS, METONIC_MONTHS, PLANETS,
 	TAU, DEG, pinSlot, egyptianDate
-} from './cosmos.js?v=20261220a';
-import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261220a';
-import { isEn, pick, t } from './i18n.js?v=20261220a';
+} from './cosmos.js?v=20261220b';
+import { FRAGMENTS, getFragmentForGear } from './epigraphy.js?v=20261220b';
+import { isEn, pick, t } from './i18n.js?v=20261220b';
 
 /* ------------------------------------------------------------------ */
 /*  Coordenadas exactas de árboles (mm, origen en eje principal B)     */
@@ -1725,27 +1725,49 @@ export class Mechanism {
 		this.animateCase(dt);
 	}
 
+	/**
+	 * Mantiene el mecanismo extraído centrado sobre el pedestal (para que gire sobre su propio eje
+	 * sin desplazarse fuera de encuadre) mientras la caja relicario retrocede hacia atrás en el mundo,
+	 * evitando que la caja o sus puertas tapen jamás las espirales traseras al girar 180°.
+	 */
+	applyExtractPositions(kk = 1) {
+		const rotY = this.root.rotation.y;
+		const sinY = Math.sin(rotY), cosY = Math.cos(rotY);
+		const coreWz = 28 * this.extract;
+		this._target.set(-coreWz * sinY, 0, coreWz * cosY);
+		if (kk >= 0.999) this.core.position.copy(this._target);
+		else this.core.position.lerp(this._target, kk);
+		this.core.quaternion.slerp(this._ident, kk);
+
+		const boxWz = -(165 + this.explode * 150) * this.extract;
+		this.box.position.set(-boxWz * sinY, 0, boxWz * cosY);
+		this.box.rotation.y = -rotY * this.extract;
+	}
+
 	animateCase(dt) {
 		const k = 1 - Math.exp(-dt * 4.2);
 		const doorTarget = this.caseState === 'closed' ? 0 : 1;
 		this.doorOpen += (doorTarget - this.doorOpen) * k;
-		this.frontDoor.rotation.y = -this.doorOpen * 2.05;
-		this.backDoor.rotation.y = -this.doorOpen * 2.05;
+		// En 'open' las puertas abren 148° (fuera de la esfera); al extraer ('extracted') pliegan 262° contra los costados
+		const doorAngle = this.doorOpen * (2.58 + 2.00 * this.extract);
+		this.frontDoor.rotation.y = -doorAngle;
+		this.backDoor.rotation.y = -doorAngle;
 
 		if (!this.coreFree && !this.sliding) {
 			const extTarget = this.caseState === 'extracted' && this.doorOpen > 0.55 ? 1 : 0;
 			this.extract += (extTarget - this.extract) * k;
-			const kk = Math.min(1, k * 2.4);
-			this.core.position.lerp(this._target.set(0, 0, this.extract * EXTRACT_Z), kk);
-			this.core.quaternion.slerp(this._ident, kk);
+			this.applyExtractPositions(Math.min(1, k * 2.4));
+		} else if (!this.coreFree && this.sliding) {
+			this.applyExtractPositions(1);
 		}
 
-		// Mostrar los raíles telescópicos de latón cuando el mecanismo sale de su caja
-		const showRails = !this.coreFree && this.extract > 0.03;
+		// Mostrar los raíles telescópicos de latón cuando el chasis está alineado con la caja y retraerlos suavemente al rotar
+		const turnAlign = Math.max(0, (Math.cos(this.root.rotation.y) - 0.55) / 0.45);
+		const showRails = !this.coreFree && this.extract > 0.03 && turnAlign > 0.02;
 		for (const r of this.rails) {
 			r.visible = showRails;
-			r.scale.z = 0.35 + 0.65 * this.extract;
-			r.position.z = (this.extract * EXTRACT_Z) * 0.45;
+			r.scale.z = Math.max(0.01, (0.35 + 0.65 * this.extract) * turnAlign);
+			r.position.z = (this.extract * EXTRACT_Z) * 0.45 * turnAlign;
 		}
 
 		this.explode += (this.explodeTarget - this.explode) * k;
@@ -1764,18 +1786,44 @@ export class Mechanism {
 			p.position.z = ((PLATE.front + PLATE.backDial) / 2) * f;
 		}
 
-		const plateAlpha = this.xray
-			? 0.13
-			: this.fragmentMode
-			? (this.activeFragment === 'A' || this.activeFragment === 'D' ? 0.16 : 0.42)
-			: this.evidenceMode
-			? 0.26
-			: Math.max(0.18, 1 - this.explode * 0.78);
-		for (const m of [this.mat.frontFace, this.mat.backFace, this.mat.plateEdge, this.mat.plateInner, this.egyptMat]) {
-			m.opacity = plateAlpha;
-			m.depthWrite = plateAlpha > 0.94;
+		let frontAlpha = 1.0, backAlpha = 1.0, innerAlpha = 1.0;
+		if (this.xray) {
+			frontAlpha = backAlpha = innerAlpha = 0.12;
+		} else if (this.fragmentMode) {
+			if (this.activeFragment === 'A' || this.activeFragment === 'D') {
+				frontAlpha = backAlpha = innerAlpha = 0.14;
+			} else if (this.activeFragment === 'C') {
+				frontAlpha = 0.88; backAlpha = 0.24; innerAlpha = 0.16;
+			} else if (this.activeFragment === 'B' || this.activeFragment === 'EFG') {
+				frontAlpha = 0.22; backAlpha = 0.90; innerAlpha = 0.16;
+			} else {
+				frontAlpha = backAlpha = 0.34; innerAlpha = 0.16;
+			}
+		} else if (this.evidenceMode) {
+			frontAlpha = backAlpha = 0.22;
+			innerAlpha = 0.14;
+		} else {
+			// Transparencia inteligente de corte (cutaway): al despiezar o resaltar un tren interno, la tapa frontal no oculta las ruedas
+			const internalFocus = ['solar', 'cosmos', 'lunar'].includes(this.activeTrain) && this.explode > 0.06 ? 0.76 : 0;
+			const cutFront = Math.min(1, Math.max(this.explode * 2.25, internalFocus));
+			const cutBack = Math.min(1, this.explode * 2.15);
+			frontAlpha = Math.max(0.15, 1 - cutFront * 0.83);
+			backAlpha = Math.max(0.16, 1 - cutBack * 0.82);
+			innerAlpha = Math.max(0.10, 1 - Math.min(1, Math.max(this.explode * 3.0, internalFocus)) * 0.88);
 		}
-		const boxAlpha = (this.evidenceMode || this.fragmentMode) ? 0.20 : 1.0;
+		for (const m of [this.mat.frontFace, this.egyptMat]) {
+			m.opacity = frontAlpha;
+			m.depthWrite = frontAlpha > 0.94;
+		}
+		this.mat.backFace.opacity = backAlpha;
+		this.mat.backFace.depthWrite = backAlpha > 0.94;
+		this.mat.plateEdge.opacity = Math.max(frontAlpha, backAlpha);
+		this.mat.plateEdge.depthWrite = this.mat.plateEdge.opacity > 0.94;
+		this.mat.plateInner.opacity = innerAlpha;
+		this.mat.plateInner.depthWrite = innerAlpha > 0.94;
+
+		const turnDim = 1 - 0.55 * this.extract * (0.5 * (1 - Math.cos(this.root.rotation.y)));
+		const boxAlpha = ((this.evidenceMode || this.fragmentMode) ? 0.20 : 1.0) * turnDim;
 		for (const m of [this.mat.wood, this.mat.brassRail, this.doorMatFront, this.doorMatBack]) {
 			m.opacity = boxAlpha;
 			m.depthWrite = boxAlpha > 0.95;
@@ -1821,7 +1869,7 @@ export class Mechanism {
 		this.sliding = true;
 		const z = Math.max(0, Math.min(EXTRACT_Z, zMm));
 		this.extract = z / EXTRACT_Z;
-		this.core.position.set(0, 0, z);
+		this.applyExtractPositions(1);
 		return this.extract;
 	}
 

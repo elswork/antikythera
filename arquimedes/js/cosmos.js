@@ -13,7 +13,7 @@
  *   - Voulgaris et al. (2022), Carman & Evans (2014) y Woan & Bayley (Univ. Glasgow, Horological Journal 2024).
  */
 
-import { getLang, isEn, pick } from './i18n.js?v=20261220a';
+import { getLang, isEn, pick } from './i18n.js?v=20261220b';
 
 export const DEG = Math.PI / 180;
 export const TAU = Math.PI * 2;

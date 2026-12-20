@@ -17,7 +17,7 @@
  */
 
 import * as THREE from 'three';
-import { getLang, isEn, pick, t } from './i18n.js?v=20261220a';
+import { getLang, isEn, pick, t } from './i18n.js?v=20261220b';
 
 const TAU = Math.PI * 2;
 const SERIF = '"Noto Serif", "Playfair Display", Georgia, serif';
@@ -85,7 +85,7 @@ export const MASTERCLASS_STEPS = [
 				caseState: 'closed',
 				speedIdx: 4,
 				playing: true,
-				cam: { pos: [0.46, 2.28, 2.25], target: [0.22, 1.24, 0.05] },
+				cam: { pos: [0.28, 1.66, 1.66], target: [0.14, 0.90, 0.02] },
 				target: biTarget('door', '📦 Tamaño real original (33 × 20 cm)', '📦 Original 1:1 true scale (33 × 20 cm)')
 			},
 			{
@@ -93,9 +93,9 @@ export const MASTERCLASS_STEPS = [
 				atEs: 0.68,
 				atEn: 0.67,
 				scale: 1.0,
-				rotY: 0.26,
+				rotY: 0.12,
 				caseState: 'open',
-				cam: { pos: [0.24, 1.92, 1.52], target: [0.02, 1.19, 0.0] },
+				cam: { pos: [0.16, 1.62, 1.44], target: [0.06, 0.91, 0.02] },
 				target: biTarget('egypt', '🏛️ Apertura del relicario original 1:1', '🏛️ Opening the 1:1 bronze reliquary')
 			}
 		]
@@ -128,22 +128,22 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.785,
+				rotY: 0.36,
 				caseState: 'extracted',
 				train: 'all',
 				xray: false,
-				explode: 0.22,
+				explode: 0.30,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.42, 2.38, 2.38], target: [0.06, 1.36, 0.24] },
-				target: biTarget('gear', '⚙ Giro 45° · Portada y Árbol Coaxial (b2)', '⚙ 45° View · Front Dial & Coaxial Arbor (b2)', 'b2')
+				cam: { pos: [-0.22, 1.84, 2.06], target: [0.06, 1.04, 0.06] },
+				target: biTarget('gear', '⚙ Vista 3/4 · Portada y Árbol Coaxial (b2)', '⚙ 3/4 View · Front Dial & Coaxial Arbor (b2)', 'b2')
 			},
 			{
 				at: 0.54,
 				scale: 2.05,
-				rotY: 0.86,
-				explode: 0.36,
-				cam: { pos: [-0.58, 2.26, 2.08], target: [0.02, 1.36, 0.24] },
+				rotY: 0.44,
+				explode: 0.44,
+				cam: { pos: [-0.26, 1.80, 1.94], target: [0.04, 1.03, 0.06] },
 				target: biTarget('gear', '⚙ Portada y 35 Engranajes Triangulares', '⚙ Front Plate & 35 Triangular-Tooth Gears', 'c2')
 			}
 		]
@@ -176,27 +176,28 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: -0.68,
+				rotY: -0.44,
 				caseState: 'extracted',
 				train: 'solar',
 				xray: false,
-				explode: 0.14,
+				explode: 0.20,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [0.58, 2.24, 2.22], target: [0.08, 1.35, 0.24] },
+				cam: { pos: [0.34, 1.80, 2.04], target: [0.10, 1.05, 0.06] },
 				target: biTarget('crank', '⚙ Manivela y Corona a1 (48 dientes)', '⚙ Side Crank & Crown Wheel a1 (48 teeth)')
 			},
 			{
 				at: 0.34,
-				rotY: 0.785,
-				cam: { pos: [-0.36, 2.22, 2.18], target: [0.0, 1.36, 0.26] },
+				rotY: 0.36,
+				explode: 0.28,
+				cam: { pos: [-0.20, 1.80, 1.98], target: [0.04, 1.05, 0.06] },
 				target: biTarget('gear', '☀ Gran Rueda Solar b1 (223 dientes)', '☀ Four-Spoked Main Solar Gear b1 (223 teeth)', 'b1')
 			},
 			{
 				at: 0.68,
-				rotY: 0.35,
-				explode: 0.04,
-				cam: { pos: [-0.14, 2.14, 2.12], target: [0.0, 1.36, 0.30] },
+				rotY: 0.12,
+				explode: 0.0,
+				cam: { pos: [0.12, 1.76, 1.92], target: [0.04, 1.05, 0.08] },
 				target: biTarget('pointer', '📅 Anillo de Calendario y Zodiaco', '📅 Calendar Ring, Zodiac & Parapegma', 'sun')
 			}
 		]
@@ -229,22 +230,22 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.785,
+				rotY: 0.38,
 				caseState: 'extracted',
 				train: 'cosmos',
 				xray: false,
-				explode: 0.26,
+				explode: 0.34,
 				speedIdx: 7,
 				playing: true,
 				sightlines: true,
-				cam: { pos: [-0.46, 2.24, 2.16], target: [0.0, 1.36, 0.26] },
-				target: biTarget('gear', '🪐 Giro 45° · Epiciclos Planetarios (UCL 2021)', '🪐 45° View · Planetary Epicycles (UCL 2021)', 'epi_venus')
+				cam: { pos: [-0.22, 1.80, 1.96], target: [0.04, 1.05, 0.06] },
+				target: biTarget('gear', '🪐 Vista 3/4 · Epiciclos Planetarios (UCL 2021)', '🪐 3/4 View · Planetary Epicycles (UCL 2021)', 'epi_venus')
 			},
 			{
 				at: 0.50,
-				rotY: 0.42,
-				explode: 0.14,
-				cam: { pos: [0.34, 2.30, 2.48], target: [0.08, 1.42, 0.18] },
+				rotY: 0.16,
+				explode: 0.16,
+				cam: { pos: [0.22, 1.84, 2.14], target: [0.06, 1.10, 0.06] },
 				target: biTarget('pointer', '♂ Aguja Ranurada y Retrogradación de Marte', '♂ Slotted Follower & Mars Retrograde Loop', 'mars')
 			}
 		]
@@ -277,28 +278,28 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.92,
+				rotY: 0.42,
 				caseState: 'extracted',
 				train: 'lunar',
 				xray: false,
 				explode: 0.46,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.66, 2.22, 2.12], target: [0.0, 1.35, 0.22] },
+				cam: { pos: [-0.24, 1.74, 1.88], target: [0.02, 0.98, 0.05] },
 				target: biTarget('gear', '🌙 Rueda Sideral d2 (127 dientes · 254/19)', '🌙 Sidereal Prime Gear d2 (127 teeth · 254/19)', 'd2')
 			},
 			{
 				at: 0.45,
-				rotY: 0.98,
+				rotY: 0.46,
 				explode: 0.54,
-				cam: { pos: [-0.60, 2.10, 1.92], target: [0.0, 1.34, 0.22] },
+				cam: { pos: [-0.22, 1.68, 1.74], target: [0.02, 0.95, 0.04] },
 				target: biTarget('gear', '⚙ Pasador y Ranura k1 / k2 (Hiparco · 1,1 mm)', '⚙ Pin-and-Slot Pair k1 / k2 (Hipparchus · 1.1 mm)', 'k1')
 			},
 			{
 				at: 0.80,
-				rotY: 0.25,
-				explode: 0.08,
-				cam: { pos: [-0.18, 2.08, 2.04], target: [0.0, 1.38, 0.30] },
+				rotY: 0.14,
+				explode: 0.04,
+				cam: { pos: [0.10, 1.74, 1.84], target: [0.04, 1.05, 0.08] },
 				target: biTarget('moonBall', '🌗 Esfera Diferencial Plata / Obsidiana (Frag. C)', '🌗 Silver / Obsidian Lunar Phase Sphere (Frag. C)')
 			}
 		]
@@ -338,7 +339,7 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 7,
 				playing: true,
-				cam: { pos: [-0.26, 2.26, 1.66], target: [0.0, 1.48, -0.32] },
+				cam: { pos: [-0.10, 1.84, 1.82], target: [0.04, 1.14, 0.06] },
 				target: biTarget('metonic', '📅 Espiral Metónica · Calendario Corintio-Siracusano', '📅 Metonic Spiral · Corinthian-Syracusan Months')
 			},
 			{
@@ -346,7 +347,7 @@ export const MASTERCLASS_STEPS = [
 				atEs: 0.67,
 				atEn: 0.69,
 				train: 'olympiad',
-				cam: { pos: [0.24, 2.16, 1.50], target: [0.04, 1.46, -0.32] },
+				cam: { pos: [0.14, 1.80, 1.68], target: [0.05, 1.13, 0.06] },
 				target: biTarget('olympiad', '🏛️ Dial de los 6 Juegos Panhelénicos (Iversen 2017)', '🏛️ Six Panhellenic Games Dial (Iversen 2017)')
 			}
 		]
@@ -386,12 +387,12 @@ export const MASTERCLASS_STEPS = [
 				explode: 0.0,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [-0.24, 2.02, 1.66], target: [0.0, 1.22, -0.32] },
+				cam: { pos: [-0.10, 1.66, 1.80], target: [0.02, 0.94, 0.06] },
 				target: biTarget('saros', '🌑 Espiral del Saros (223 lunas · glifos Η, Σ, ωρ)', '🌑 Saros Spiral (223 moons · glyphs Η, Σ, ωρ)')
 			},
 			{
 				at: 0.42,
-				cam: { pos: [-0.24, 1.94, 1.48], target: [-0.04, 1.20, -0.32] },
+				cam: { pos: [-0.12, 1.62, 1.64], target: [0.0, 0.92, 0.06] },
 				target: biTarget('exeligmos', '⏳ Subdial Exeligmos (+0h / +8h / +16h)', '⏳ Exeligmos Subdial (+0h / +8h / +16h)')
 			},
 			{
@@ -433,24 +434,24 @@ export const MASTERCLASS_STEPS = [
 			{
 				at: 0.0,
 				scale: 1.95,
-				rotY: 0.82,
+				rotY: 0.46,
 				caseState: 'extracted',
 				train: 'all',
 				xray: true,
-				explode: 0.82,
+				explode: 0.80,
 				finish: 'forged',
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.72, 2.44, 2.52], target: [0.04, 1.36, 0.22] },
-				target: biTarget('gear', '🔬 Giro 47° · Micro-CT de Rayos X (AMRP)', '🔬 47° View · Micro-Focus X-Ray CT (AMRP)', 'e3')
+				cam: { pos: [-0.30, 1.88, 2.28], target: [0.06, 1.05, 0.04] },
+				target: biTarget('gear', '🔬 Vista 3/4 · Micro-CT de Rayos X (AMRP)', '🔬 3/4 View · Micro-Focus X-Ray CT (AMRP)', 'e3')
 			},
 			{
 				at: 0.64,
 				scale: 2.05,
-				rotY: 0.35,
+				rotY: -0.40,
 				xray: false,
-				explode: 0.14,
-				cam: { pos: [0.56, 2.48, 2.52], target: [0.22, 1.38, 0.06] },
+				explode: 0.16,
+				cam: { pos: [0.36, 1.84, 2.14], target: [0.12, 1.06, 0.06] },
 				target: biTarget('crank', '✋ Tu turno: Toma la manivela lateral', '✋ Your turn: Grab and turn the side crank')
 			}
 		]
@@ -501,7 +502,7 @@ export const ACT2_STEPS = [
 				explode: 0,
 				speedIdx: 3,
 				playing: true,
-				cam: { pos: [0.42, 2.18, 2.05], target: [0.12, 1.24, 0.02] },
+				cam: { pos: [0.28, 1.68, 1.68], target: [0.12, 0.92, 0.02] },
 				target: biTarget('door', '🏺 Pátina del Pecio de Anticitera (1900 · 45–55 m)', '🏺 Antikythera Wreck Patina (1900 · 45–55 m)')
 			},
 			{
@@ -509,9 +510,9 @@ export const ACT2_STEPS = [
 				atEs: 0.58,
 				atEn: 0.59,
 				scale: 1.35,
-				rotY: 0.24,
+				rotY: 0.12,
 				caseState: 'open',
-				cam: { pos: [0.22, 1.98, 1.62], target: [0.02, 1.22, 0.02] },
+				cam: { pos: [0.16, 1.66, 1.54], target: [0.05, 0.94, 0.02] },
 				target: biTarget('egypt', '🌊 Bronce calcificado tras 2.000 años bajo el Egeo', '🌊 Calcified bronze after 2,000 years under the Aegean')
 			}
 		]
@@ -544,25 +545,25 @@ export const ACT2_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.68,
+				rotY: 0.36,
 				caseState: 'extracted',
 				finish: 'shipwreck',
 				fragment: 'A',
 				xray: false,
 				ctScan: false,
-				explode: 0.22,
+				explode: 0.32,
 				speedIdx: 4,
 				playing: true,
-				cam: { pos: [-0.46, 2.28, 2.22], target: [0.04, 1.36, 0.22] },
+				cam: { pos: [-0.22, 1.82, 2.02], target: [0.05, 1.04, 0.06] },
 				target: biTarget('gear', '🏛️ NAM X 15087 · Fragmento A (Valerios Stais, 1902)', '🏛️ NAM X 15087 · Fragment A (Valerios Stais, 1902)', 'b1')
 			},
 			{
 				at: 0.55,
 				atEs: 0.55,
 				atEn: 0.54,
-				rotY: 0.88,
-				explode: 0.38,
-				cam: { pos: [-0.62, 2.20, 2.06], target: [0.0, 1.35, 0.22] },
+				rotY: 0.44,
+				explode: 0.44,
+				cam: { pos: [-0.24, 1.76, 1.88], target: [0.03, 0.99, 0.05] },
 				target: biTarget('gear', '☢ Radiografías de Price y Karakalos (27 ruedas · d2=127)', '☢ Price & Karakalos X-Rays (27 gears · d2=127)', 'd2')
 			}
 		]
@@ -595,26 +596,26 @@ export const ACT2_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.08,
-				rotY: 0.84,
+				rotY: 0.42,
 				caseState: 'extracted',
 				fragment: 'off',
 				train: 'all',
 				xray: true,
 				ctScan: true,
-				explode: 0.44,
+				explode: 0.46,
 				speedIdx: 4,
 				playing: true,
-				cam: { pos: [-0.66, 2.34, 2.32], target: [0.02, 1.36, 0.22] },
+				cam: { pos: [-0.26, 1.84, 2.10], target: [0.04, 1.04, 0.05] },
 				target: biTarget('gear', '🔬 Barrido Micro-CT 450 kV (AMRP · Atenas 2005)', '🔬 450 kV Micro-Focus CT Sweep (AMRP · Athens 2005)', 'e3')
 			},
 			{
 				at: 0.53,
 				atEs: 0.53,
 				atEn: 0.51,
-				rotY: 0.98,
+				rotY: 0.46,
 				train: 'lunar',
 				explode: 0.56,
-				cam: { pos: [-0.58, 2.12, 1.92], target: [0.0, 1.34, 0.22] },
+				cam: { pos: [-0.22, 1.68, 1.76], target: [0.02, 0.95, 0.04] },
 				target: biTarget('gear', '⚙ Descubrimiento CT: Pasador y Ranura k1/k2 (1,1 mm)', '⚙ CT Discovery: 1.1 mm Pin-and-Slot Pair k1/k2', 'k1')
 			}
 		]
@@ -652,10 +653,10 @@ export const ACT2_STEPS = [
 				ctScan: false,
 				xray: false,
 				fragment: 'EFG',
-				explode: 0.06,
+				explode: 0.04,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.24, 2.02, 1.64], target: [0.0, 1.22, -0.32] },
+				cam: { pos: [-0.10, 1.66, 1.80], target: [0.02, 0.94, 0.06] },
 				target: biTarget('saros', '🟣 Frag. E y F · Glifos Σ, Η, ωρ (Anastasiou et al. 2016)', '🟣 Frag. E & F · Glyphs Σ, Η, ωρ (Anastasiou et al. 2016)')
 			},
 			{
@@ -663,7 +664,7 @@ export const ACT2_STEPS = [
 				atEs: 0.48,
 				atEn: 0.53,
 				fragment: 'B',
-				cam: { pos: [0.22, 2.22, 1.58], target: [0.02, 1.48, -0.32] },
+				cam: { pos: [0.12, 1.84, 1.76], target: [0.04, 1.14, 0.06] },
 				target: biTarget('metonic', '🟢 Frag. B · ΜΑΧΑΝΕΥΣ y 6 Juegos (Iversen 2017)', '🟢 Frag. B · ΜΑΧΑΝΕΥΣ & 6 Games (Iversen 2017)')
 			}
 		]
@@ -696,15 +697,15 @@ export const ACT2_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.08,
-				rotY: 0.64,
+				rotY: 0.38,
 				caseState: 'extracted',
 				fragment: 'D',
 				xray: false,
 				ctScan: false,
-				explode: 0.56,
+				explode: 0.52,
 				speedIdx: 6,
 				playing: true,
-				cam: { pos: [-0.52, 2.24, 2.08], target: [0.0, 1.36, 0.28] },
+				cam: { pos: [-0.24, 1.80, 1.94], target: [0.03, 1.04, 0.06] },
 				target: biTarget('gear', '🔴 Fragmento D · Rueda física de 63 dientes', '🔴 Fragment D · Surviving 63-Tooth Bronze Gear', 'cosmos_sun63')
 			},
 			{
@@ -714,9 +715,9 @@ export const ACT2_STEPS = [
 				fragment: 'off',
 				finish: 'forged',
 				train: 'cosmos',
-				explode: 0.26,
-				rotY: 0.52,
-				cam: { pos: [-0.40, 2.24, 2.18], target: [0.0, 1.36, 0.26] },
+				explode: 0.34,
+				rotY: 0.34,
+				cam: { pos: [-0.20, 1.80, 1.98], target: [0.04, 1.05, 0.06] },
 				target: biTarget('gear', '🪐 Venus 289/462 y Saturno 427/442 (UCL 2021)', '🪐 Venus 289/462 & Saturn 427/442 (UCL 2021)', 'epi_venus')
 			}
 		]
@@ -749,13 +750,13 @@ export const ACT2_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.18,
+				rotY: 0.14,
 				caseState: 'extracted',
 				fragment: 'C',
-				explode: 0.16,
+				explode: 0.14,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [0.18, 2.12, 1.96], target: [0.02, 1.32, 0.30] },
+				cam: { pos: [0.14, 1.76, 1.88], target: [0.04, 1.04, 0.08] },
 				target: biTarget('egypt', '🔵 Frag. C · Taladros de alineación (354 vs 365 · Glasgow 2024)', '🔵 Frag. C · Alignment Holes (354 vs 365 · Glasgow 2024)')
 			},
 			{
@@ -763,9 +764,9 @@ export const ACT2_STEPS = [
 				atEs: 0.59,
 				atEn: 0.62,
 				fragment: 'all',
-				rotY: 0.58,
-				explode: 0.34,
-				cam: { pos: [0.52, 2.40, 2.44], target: [0.14, 1.36, 0.12] },
+				rotY: 0.36,
+				explode: 0.36,
+				cam: { pos: [0.24, 1.86, 2.14], target: [0.08, 1.06, 0.06] },
 				target: biTarget('moonBall', '🏛️ Mapa Completo A–G · Explora fragmentos e inscripciones', '🏛️ Full Map A–G · Inspect fragments & Greek epigraphy')
 			}
 		]
@@ -804,7 +805,7 @@ export const ACT3_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.54,
+				rotY: 0.34,
 				caseState: 'extracted',
 				finish: 'forged',
 				ctScan: false,
@@ -813,20 +814,20 @@ export const ACT3_STEPS = [
 				retroPlanet: 'off',
 				train: 'all',
 				xray: false,
-				explode: 0.24,
+				explode: 0.32,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.42, 2.30, 2.28], target: [0.04, 1.36, 0.22] },
+				cam: { pos: [-0.20, 1.82, 2.04], target: [0.05, 1.05, 0.06] },
 				target: biTarget('gear', '⚗️ Geometría Circular Uniforme en Bronce (b1)', '⚗️ Uniform Circular Geometry in Bronze (b1)', 'b1')
 			},
 			{
 				at: 0.50,
 				atEs: 0.53,
 				atEn: 0.47,
-				rotY: 0.78,
-				explode: 0.40,
+				rotY: 0.42,
+				explode: 0.42,
 				train: 'cosmos',
-				cam: { pos: [-0.52, 2.24, 2.12], target: [0.02, 1.36, 0.24] },
+				cam: { pos: [-0.24, 1.80, 1.96], target: [0.04, 1.04, 0.06] },
 				target: biTarget('gear', '🪐 Epiciclos y Excéntricas Helenísticas', '🪐 Hellenistic Epicycles & Eccentrics', 'cosmos_sun63')
 			}
 		]
@@ -859,16 +860,16 @@ export const ACT3_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.08,
-				rotY: 0.94,
+				rotY: 0.44,
 				caseState: 'extracted',
 				train: 'lunar',
 				xray: false,
-				explode: 0.52,
+				explode: 0.50,
 				pinOffsetMm: 1.1,
 				retroPlanet: 'off',
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.60, 2.12, 1.94], target: [0.0, 1.34, 0.22] },
+				cam: { pos: [-0.22, 1.70, 1.80], target: [0.02, 0.96, 0.04] },
 				target: biTarget('gear', '⚙ Pasador Excéntrico k1/k2 · 1,1 mm original', '⚙ Eccentric Pin-and-Slot k1/k2 · 1.1 mm original', 'k1')
 			},
 			{
@@ -876,17 +877,17 @@ export const ACT3_STEPS = [
 				atEs: 0.46,
 				atEn: 0.47,
 				pinOffsetMm: 2.2,
-				rotY: 0.98,
+				rotY: 0.46,
 				explode: 0.56,
-				cam: { pos: [-0.56, 2.10, 1.88], target: [0.0, 1.34, 0.22] },
+				cam: { pos: [-0.20, 1.68, 1.74], target: [0.02, 0.95, 0.04] },
 				target: biTarget('gear', '⚡ Demostración: Excentricidad ×2 (2,2 mm → ±11,6°)', '⚡ Live Demo: 2× Eccentricity (2.2 mm → ±11.6°)', 'k2')
 			},
 			{
 				at: 0.78,
 				pinOffsetMm: 1.1,
-				rotY: 0.22,
-				explode: 0.12,
-				cam: { pos: [-0.18, 2.08, 2.04], target: [0.0, 1.38, 0.30] },
+				rotY: 0.14,
+				explode: 0.06,
+				cam: { pos: [0.10, 1.74, 1.86], target: [0.04, 1.05, 0.08] },
 				target: biTarget('moonBall', '🌗 Restaurado 1,1 mm · ±5,7° anomalía de Hiparco', '🌗 Restored 1.1 mm · ±5.7° Hipparchus anomaly')
 			}
 		]
@@ -919,23 +920,23 @@ export const ACT3_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.34,
+				rotY: 0.18,
 				caseState: 'extracted',
 				train: 'cosmos',
 				xray: false,
-				explode: 0.22,
+				explode: 0.18,
 				pinOffsetMm: 1.1,
 				retroPlanet: 'mars',
-				cam: { pos: [0.34, 2.20, 2.38], target: [0.02, 1.54, -0.06] },
+				cam: { pos: [0.22, 1.84, 2.18], target: [0.04, 1.14, 0.0] },
 				target: biTarget('pointer', '🔴 Lazo Retrógrado de Marte (Estación I → II)', '🔴 Mars Retrograde S-Loop (Station I → II)', 'mars')
 			},
 			{
 				at: 0.50,
 				atEs: 0.51,
 				atEn: 0.49,
-				rotY: 0.54,
-				explode: 0.40,
-				cam: { pos: [-0.42, 2.22, 2.12], target: [0.0, 1.36, 0.26] },
+				rotY: 0.38,
+				explode: 0.38,
+				cam: { pos: [-0.22, 1.80, 1.96], target: [0.04, 1.05, 0.06] },
 				target: biTarget('gear', '⚙ Epiciclo de Marte (133/284) invirtiendo el giro', '⚙ Mars Epicycle (133/284) reversing the pointer', 'epi_mars')
 			}
 		]
@@ -976,7 +977,7 @@ export const ACT3_STEPS = [
 				retroPlanet: 'off',
 				speedIdx: 4,
 				playing: true,
-				cam: { pos: [-0.24, 2.02, 1.66], target: [0.0, 1.22, -0.32] },
+				cam: { pos: [-0.10, 1.66, 1.80], target: [0.02, 0.94, 0.06] },
 				target: biTarget('saros', '🌑 123 Ciclos del Saros (205 a.C. → 2026 d.C.)', '🌑 123 Saros Cycles (205 BC → AD 2026)')
 			},
 			{
@@ -1025,7 +1026,7 @@ export const ACT4_STEPS = [
 			{
 				at: 0.0,
 				scale: 1.95,
-				rotY: 0.28,
+				rotY: -0.40,
 				caseState: 'extracted',
 				finish: 'forged',
 				ctScan: false,
@@ -1035,20 +1036,20 @@ export const ACT4_STEPS = [
 				labOpen: false,
 				train: 'solar',
 				xray: false,
-				explode: 0.14,
+				explode: 0.18,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [0.36, 2.26, 2.28], target: [0.06, 1.36, 0.18] },
+				cam: { pos: [0.34, 1.80, 2.04], target: [0.10, 1.05, 0.06] },
 				target: biTarget('crank', '🏛️ Un solo giro mueve el Sol, la Luna y 5 planetas (Cicerón)', '🏛️ One revolution drives Sun, Moon & 5 planets (Cicero)')
 			},
 			{
 				at: 0.44,
 				atEs: 0.44,
 				atEn: 0.44,
-				rotY: 0.56,
+				rotY: 0.36,
 				train: 'cosmos',
-				explode: 0.34,
-				cam: { pos: [-0.46, 2.24, 2.16], target: [0.02, 1.36, 0.24] },
+				explode: 0.38,
+				cam: { pos: [-0.22, 1.80, 1.98], target: [0.04, 1.05, 0.06] },
 				target: biTarget('gear', '🪐 De Re Publica I.14 · Ley matemática hecha bronce', '🪐 De Re Publica I.14 · Mathematical law cast in bronze', 'cosmos_sun63')
 			}
 		]
@@ -1081,15 +1082,15 @@ export const ACT4_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.82,
+				rotY: 0.42,
 				caseState: 'extracted',
 				finish: 'shipwreck',
 				train: 'lunar',
 				xray: false,
-				explode: 0.36,
+				explode: 0.42,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.56, 2.22, 2.08], target: [0.0, 1.35, 0.22] },
+				cam: { pos: [-0.22, 1.76, 1.90], target: [0.03, 1.00, 0.05] },
 				target: biTarget('gear', '🌊 60 a.C. → s. VI d.C. · Tradición de ruedas dentadas', '🌊 60 BC → 6th c. AD · Surviving geared-calendar lineage', 'd2')
 			},
 			{
@@ -1097,10 +1098,10 @@ export const ACT4_STEPS = [
 				atEs: 0.48,
 				atEn: 0.42,
 				finish: 'forged',
-				rotY: 0.38,
+				rotY: 0.16,
 				train: 'metonic',
-				explode: 0.22,
-				cam: { pos: [0.26, 2.16, 2.04], target: [0.02, 1.36, 0.28] },
+				explode: 0.14,
+				cam: { pos: [0.16, 1.76, 1.90], target: [0.04, 1.05, 0.08] },
 				target: biTarget('moonBall', '✨ Al-Biruni (~1000 d.C.) y Giovanni Dondi (1364)', '✨ Al-Biruni (~AD 1000) & Giovanni Dondi (1364)')
 			}
 		]
@@ -1133,14 +1134,14 @@ export const ACT4_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.02,
-				rotY: 0.78,
+				rotY: 0.46,
 				caseState: 'extracted',
 				train: 'all',
 				xray: true,
-				explode: 0.86,
+				explode: 0.80,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [-0.68, 2.38, 2.46], target: [0.04, 1.36, 0.22] },
+				cam: { pos: [-0.28, 1.88, 2.26], target: [0.05, 1.05, 0.04] },
 				target: biTarget('gear', '🔬 Sin caja negra · Proporciones 254/19 y 223 a la vista', '🔬 Zero black box · Ratios 254/19 & 223 open to inspection', 'e3')
 			},
 			{
@@ -1149,9 +1150,9 @@ export const ACT4_STEPS = [
 				atEn: 0.63,
 				xray: false,
 				evidence: true,
-				rotY: 0.62,
-				explode: 0.52,
-				cam: { pos: [-0.52, 2.28, 2.24], target: [0.02, 1.36, 0.22] },
+				rotY: 0.38,
+				explode: 0.48,
+				cam: { pos: [-0.24, 1.82, 2.04], target: [0.04, 1.04, 0.05] },
 				target: biTarget('gear', '🟢 Evidencia física vs. 🔵 Hipótesis científica auditable', '🟢 Physical evidence vs. 🔵 Testable scientific hypothesis', 'b1')
 			}
 		]
@@ -1184,25 +1185,25 @@ export const ACT4_STEPS = [
 			{
 				at: 0.0,
 				scale: 2.05,
-				rotY: 0.42,
+				rotY: 0.24,
 				caseState: 'extracted',
 				evidence: false,
 				finish: 'forged',
 				train: 'all',
 				xray: false,
-				explode: 0.28,
+				explode: 0.24,
 				speedIdx: 5,
 				playing: true,
-				cam: { pos: [0.46, 2.34, 2.46], target: [0.08, 1.40, 0.10] },
+				cam: { pos: [0.24, 1.84, 2.14], target: [0.08, 1.08, 0.06] },
 				target: biTarget('egypt', '🏛️ 2.100 años de ciencia abierta · Siracusa y Anticitera', '🏛️ 2,100 years of open inquiry · Syracuse & Antikythera')
 			},
 			{
 				at: 0.54,
 				atEs: 0.56,
 				atEn: 0.53,
-				rotY: 0.30,
-				explode: 0.12,
-				cam: { pos: [0.54, 2.42, 2.50], target: [0.18, 1.38, 0.08] },
+				rotY: -0.36,
+				explode: 0.14,
+				cam: { pos: [0.36, 1.84, 2.12], target: [0.12, 1.06, 0.06] },
 				target: biTarget('crank', '🔗 Pulsa «Citar / Compartir» (U) o toma la manivela', '🔗 Click “Cite / Share” (U) or take the crank in hand')
 			}
 		]

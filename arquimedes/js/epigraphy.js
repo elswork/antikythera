@@ -18,8 +18,8 @@
 import {
 	DEG, TAU, SYNODIC, YEAR, ZODIAC, EGYPTIAN_MONTHS, egyptianMonthName,
 	METONIC_MONTHS, PLANETS, getGamesForYear, formatDate
-} from './cosmos.js?v=20261220a';
-import { isEn, pick } from './i18n.js?v=20261220a';
+} from './cosmos.js?v=20261220b';
+import { isEn, pick } from './i18n.js?v=20261220b';
 
 /* ------------------------------------------------------------------ */
 /*  1. Catálogo Arqueológico de Fragmentos (NAM Atenas Inv. X 15087)   */
@@ -39,7 +39,7 @@ export const FRAGMENTS = {
 			'f1', 'f2', 'g1', 'g2', 'h1', 'h2', 'i1', 'k1', 'k2', 'l1', 'l2', 'm1', 'm2', 'n1'
 		],
 		// Encuadre cinematográfico al inspeccionar el fragmento
-		pose: { rotY: 0.72, caseState: 'extracted', explode: 0.42 },
+		pose: { rotY: 0.40, caseState: 'extracted', explode: 0.44 },
 		es: {
 			short: 'Frag. A (27 ruedas)',
 			title: 'Fragmento A · El Núcleo Mecánico Principal (27 engranajes)',
@@ -105,7 +105,7 @@ export const FRAGMENTS = {
 		dims: '45 × 41 × 15 mm',
 		survivingGearsCount: 1,
 		gears: ['cosmos_sun63'],
-		pose: { rotY: 0.64, caseState: 'extracted', explode: 0.56 },
+		pose: { rotY: 0.38, caseState: 'extracted', explode: 0.54 },
 		es: {
 			short: 'Frag. D (Rueda de 63 dientes)',
 			title: 'Fragmento D · La Rueda Aislada de 63 Dientes y el Ciclo de Venus',
